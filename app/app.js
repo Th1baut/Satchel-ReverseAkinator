@@ -19,7 +19,7 @@ const R = { // race : peau, traits du visage, échelle x et y de la tête, éche
  'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.75,.6075,.65],
  'Goliath':['#b9c2cc','marks colle'], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair colle'], 'Nain':['#e8a48f','beard helm colle',.8,.8,.85],
  'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','feuille carre hair'],
- 'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
+ 'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout museau'], 'Gobelin':['#a7c957','big nose'],
 };
 function face(race){
   const [skin, f, sx = 1, sy = 1] = R[race], h = k => f.includes(k), p = [];
@@ -47,6 +47,7 @@ function face(race){
   const rx = 5.5 * Math.sqrt(sy / sx), ry = 5.5 * Math.sqrt(sx / sy); // yeux ronds malgré une tête écrasée
   p.push(`<ellipse cx="38" cy="48" rx="${rx}" ry="${ry}"/><ellipse cx="62" cy="48" rx="${rx}" ry="${ry}"/>`);
   if(h('nose')) p.push('<path d="M50 48 61 68H39Z" fill="#141415" fill-opacity=".22"/>');
+  if(h('museau')) p.push('<path d="M43 59h14l-7 8Z" fill="#e8749f" stroke="#e8749f" stroke-width="3" stroke-linejoin="round"/>');
   p.push(`<rect x="39" y="${h('beard') ? 70 : h('stache') ? 79 : 73}" width="22" height="5" rx="2.5"/>`);
   if(h('stache')) p.push('<path d="M50 66c10-4 18 0 24 12-10 1-18-1-24-6-6 5-14 7-24 6 6-12 14-16 24-12Z" fill="#6f3a1f"/>');
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
