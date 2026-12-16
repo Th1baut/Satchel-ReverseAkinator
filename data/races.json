@@ -1,0 +1,17 @@
+[
+  {"id":"aasimar","nom":"Aasimar","description":"Tu as du sang céleste et il t'arrive d'éclairer la pièce, littéralement.","mj":false,"classiques":["clerc","paladin","occultiste"],"exotiques":["roublard","barbare","barde"]},
+  {"id":"drakeide","nom":"Drakéide","description":"Tu descends des dragons, avec les écailles, le souffle et l'ego assorti.","mj":false,"classiques":["paladin","guerrier","ensorceleur"],"exotiques":["barde","roublard","druide"]},
+  {"id":"elfe","nom":"Elfe","description":"Tu as des oreilles pointues, des siècles devant toi et un avis sur la déco des autres.","mj":false,"classiques":["rodeur","magicien","druide"],"exotiques":["barbare","paladin","moine"]},
+  {"id":"gnome","nom":"Gnome","description":"Tu tiens dans un tonneau et tu as douze idées par minute, dont une bonne.","mj":false,"classiques":["magicien","roublard","barde"],"exotiques":["barbare","paladin","guerrier"]},
+  {"id":"goliath","nom":"Goliath","description":"Tu as du sang de géant et les linteaux de porte sont tes ennemis personnels.","mj":false,"classiques":["barbare","guerrier","paladin"],"exotiques":["magicien","barde","roublard"]},
+  {"id":"halfelin","nom":"Halfelin","description":"Tu fais un mètre de haut et tu as une chance franchement insultante.","mj":false,"classiques":["roublard","barde","rodeur"],"exotiques":["barbare","occultiste","paladin"]},
+  {"id":"humain","nom":"Humain","description":"Tu n'as ni cornes ni ailes, alors tu compenses avec de l'ambition.","mj":false,"classiques":["guerrier","clerc","magicien"],"exotiques":["moine","druide","occultiste"]},
+  {"id":"nain","nom":"Nain","description":"Tu as la solidité d'une enclume et la mémoire précise de chaque offense.","mj":false,"classiques":["guerrier","clerc","barbare"],"exotiques":["barde","ensorceleur","moine"]},
+  {"id":"orc","nom":"Orc","description":"Tu as des défenses, du souffle et le talent de rester debout quand tout dit de tomber.","mj":false,"classiques":["barbare","guerrier","rodeur"],"exotiques":["magicien","barde","moine"]},
+  {"id":"tieffelin","nom":"Tieffelin","description":"Tu as du sang fiélon, des cornes et l'habitude qu'on t'accuse en premier.","mj":false,"classiques":["occultiste","ensorceleur","roublard"],"exotiques":["clerc","paladin","druide"]},
+  {"id":"kobold","nom":"Kobold","description":"Tu es un petit reptile qui adore les dragons, les tunnels et les pièges de sa fabrication.","mj":true,"classiques":["roublard","ensorceleur","rodeur"],"exotiques":["paladin","barbare","moine"]},
+  {"id":"centaure","nom":"Centaure","description":"Tu es à moitié cheval, donc parfait en plaine et catastrophique sur une échelle.","mj":true,"classiques":["rodeur","druide","guerrier"],"exotiques":["roublard","moine","magicien"]},
+  {"id":"fee","nom":"Fée","description":"Tu as des ailes, la taille d'une théière et une notion très souple des promesses.","mj":true,"classiques":["barde","druide","ensorceleur"],"exotiques":["barbare","guerrier","paladin"]},
+  {"id":"tabaxi","nom":"Tabaxi","description":"Tu es un félin sur deux pattes, très rapide et incapable de laisser un mystère tranquille.","mj":true,"classiques":["roublard","moine","barde"],"exotiques":["paladin","clerc","barbare"]},
+  {"id":"gobelin","nom":"Gobelin","description":"Tu es petit, vert, vif, et ta meilleure tactique reste de ne plus être là.","mj":true,"classiques":["roublard","rodeur","guerrier"],"exotiques":["clerc","paladin","magicien"]}
+]

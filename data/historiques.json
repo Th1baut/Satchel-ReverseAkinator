@@ -1,0 +1,18 @@
+[
+  {"id":"acolyte","nom":"Acolyte","description":"Tu as balayé un temple assez longtemps pour que le dieu connaisse ton prénom.","classes":["clerc","paladin","moine","occultiste"]},
+  {"id":"artisan","nom":"Artisan","description":"Tes mains savent fabriquer un truc, et ta bouche sait le vendre trop cher.","classes":["guerrier","magicien","roublard"]},
+  {"id":"artiste","nom":"Artiste","description":"On t'a déjà lancé des légumes, et aussi des pièces.","classes":["barde","roublard","paladin"]},
+  {"id":"charlatan","nom":"Charlatan","description":"Tu as eu trois noms cette année et un remède miracle pour chacun.","classes":["barde","ensorceleur","occultiste","roublard"]},
+  {"id":"criminel","nom":"Criminel","description":"Tu repères la sortie de secours avant de dire bonjour.","classes":["roublard","moine","occultiste"]},
+  {"id":"ermite","nom":"Ermite","description":"Tu as réfléchi très longtemps dans une cabane, parce que les gens ça va un moment.","classes":["druide","moine","clerc","occultiste"]},
+  {"id":"fermier","nom":"Fermier","description":"Tu as déjà gagné un combat contre une oie, et depuis rien ne t'impressionne.","classes":["barbare","druide","rodeur","clerc"]},
+  {"id":"garde","nom":"Garde","description":"Tu as dit « halte » des milliers de fois et quelques personnes ont obéi.","classes":["guerrier","paladin","rodeur"]},
+  {"id":"guide","nom":"Guide","description":"Tu as grandi dehors et tu sais quel champignon ne pas lécher.","classes":["rodeur","druide","moine","barbare"]},
+  {"id":"marchand","nom":"Marchand","description":"Tu as appris très tôt que tout a un prix, et qu'il se négocie.","classes":["barde","ensorceleur","magicien"]},
+  {"id":"marin","nom":"Marin","description":"Tu connais une bagarre par port et tu marches bizarre sur la terre ferme.","classes":["barbare","guerrier","moine","rodeur"]},
+  {"id":"noble","nom":"Noble","description":"Quelqu'un a toujours porté tes valises, et tu découvres qu'elles sont lourdes.","classes":["paladin","guerrier","barde","ensorceleur"]},
+  {"id":"sage","nom":"Sage","description":"Tu as lu tous les livres, y compris les notes de bas de page.","classes":["magicien","clerc","druide","occultiste","ensorceleur"]},
+  {"id":"scribe","nom":"Scribe","description":"Tu as recopié tant de documents que les fautes des autres te font mal physiquement.","classes":["magicien","clerc","barde"]},
+  {"id":"soldat","nom":"Soldat","description":"Tu as fait la guerre et tu en gardes la capacité de dormir debout.","classes":["barbare","guerrier","paladin"]},
+  {"id":"voyageur","nom":"Voyageur","description":"Tu as grandi dans la rue et aucune ville n'a réussi à te garder.","classes":["roublard","barde","moine","rodeur"]}
+]
