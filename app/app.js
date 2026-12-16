@@ -16,8 +16,8 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage, échelle x et y de la tête, échelle du corps
- 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.75,.6075,.65],
- 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard helm',.8,.8,.85],
+ 'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.75,.6075,.65],
+ 'Goliath':['#b9c2cc','marks colle'], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair colle'], 'Nain':['#e8a48f','beard helm colle',.8,.8,.85],
  'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','feuille carre hair'],
  'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
 };
@@ -33,6 +33,7 @@ function face(race){
   const oreilles = (x, rx, ry) => p.push([x, 100 - x].map(cx => `<ellipse cx="${cx}" cy="51" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${cx}" cy="51" rx="${rx * .55}" ry="${ry * .6}" fill="#141415" fill-opacity=".14"/>`).join(''));
   if(h('feuille')) oreilles(18, 12, 15);
   if(h('mini')) oreilles(20, 10, 13);
+  if(h('colle')) oreilles(22, 6, 10);
   p.push(h('carre') ? `<path d="M24 42a26 26 0 0 1 52 0V84q0 4-4 4H28q-4 0-4-4Z" fill="${skin}"/>`
     : `<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
   if(h('hair')) p.push('<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="#4a3228"/>');
