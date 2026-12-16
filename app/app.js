@@ -15,18 +15,19 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Rôdeur':['#b8c94a','<path d="M26 6c58 18 58 70 0 88" fill="none" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M26 6v88M6 50h76" stroke="#141415" stroke-width="5"/><path d="m96 50-26-17v34Z"/>'],
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
-const R = { // race : peau, traits du visage
- 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#cfe3b4','point'], 'Gnome':['#f2a98c','point nose'],
- 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls'], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard'],
+const R = { // race : peau, traits du visage, échelle x et y de la tête
+ 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#cfe3b4','point'], 'Gnome':['#f2a98c','lobe nose stache',.5,.45],
+ 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls',.5,.5], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard helm',.8,.8],
  'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','cat hair'],
  'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
 };
 function face(race){
-  const [skin, f] = R[race], h = k => f.includes(k), p = [];
+  const [skin, f, sx = 1, sy = 1] = R[race], h = k => f.includes(k), p = [];
   if(h('halo')) p.push('<ellipse cx="50" cy="10" rx="30" ry="7" fill="none" stroke="#f2c14e" stroke-width="5"/>');
   if(h('wings')) p.push('<g fill="#9ad7f0"><ellipse cx="11" cy="42" rx="12" ry="28" transform="rotate(-20 11 42)"/><ellipse cx="89" cy="42" rx="12" ry="28" transform="rotate(20 89 42)"/></g>');
   if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
   if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/>`);
+  if(h('lobe')) p.push(`<path d="M27 46 13 35l14 21ZM73 46l14-11-14 21Z" fill="${skin}"/>`);
   if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/>`);
   if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${skin}"/>`);
   p.push(`<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
@@ -34,12 +35,14 @@ function face(race){
   if(h('curls')) p.push('<g fill="#6f3a1f"><circle cx="31" cy="25" r="13"/><circle cx="50" cy="17" r="14"/><circle cx="69" cy="25" r="13"/></g>');
   if(h('marks')) p.push('<path d="M38 18v18M50 16v14M62 18v18" stroke="#4c5663" stroke-width="5" stroke-linecap="round"/>');
   if(h('beard')) p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/>');
+  if(h('helm')) p.push('<path d="M20 38a30 33 0 0 1 60 0Z" fill="#a9b4c2"/><path d="M46 6h8v32h-8Z" fill="#7d8896"/><rect x="16" y="31" width="68" height="10" rx="5" fill="#7d8896"/>');
   if(h('snout')) p.push('<ellipse cx="50" cy="70" rx="21" ry="15" fill="#fff" fill-opacity=".35"/>');
   p.push('<circle cx="38" cy="48" r="5.5"/><circle cx="62" cy="48" r="5.5"/>');
   if(h('nose')) p.push('<path d="M50 48 61 68H39Z" fill="#141415" fill-opacity=".22"/>');
-  p.push(`<rect x="39" y="${h('beard') ? 70 : 73}" width="22" height="5" rx="2.5"/>`);
+  p.push(`<rect x="39" y="${h('beard') ? 70 : h('stache') ? 79 : 73}" width="22" height="5" rx="2.5"/>`);
+  if(h('stache')) p.push('<path d="M50 66c10-4 18 0 24 12-10 1-18-1-24-6-6 5-14 7-24 6 6-12 14-16 24-12Z" fill="#6f3a1f"/>');
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
-  return p.join('');
+  return `<g transform="translate(50 52) scale(${sx} ${sy}) translate(-50 -52)">${p.join('')}</g>`;
 }
 const fig = (race, classe) => `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/><g transform="translate(40 6) scale(1.2)">${face(race)}</g>
   <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></svg>`;
