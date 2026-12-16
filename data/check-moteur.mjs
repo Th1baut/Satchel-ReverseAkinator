@@ -107,6 +107,18 @@ for (let p = 0; p < 20; p++) assert.equal(carte(P, p).type, p % 2 ? 'petrin' : '
 const n3 = lot(4, 'guerrier','orc','magie'), n4 = lot(11, 'guerrier','orc','magie');
 P = paquets([[], [], n3, n4, []], moi, {serieux:3.5, type:'quete'});
 for (let p = 0; p < 60; p += 2) { assert.ok(n3.includes(carte(P, p))); assert.ok(n4.includes(carte(P, p + 1))); }
+// porte D : les points du quiz classent les backstories, sans en écarter, hasard à score égal
+const trois = [...lot(4, 'guerrier','orc','autre'), ...lot(4, 'guerrier','orc','magie'), ...lot(4, 'guerrier','orc','bagarre')];
+for (const [amb, q1, q2, q3] of [['bagarre','0','0','1'], ['magie','2','1','0'], ['autre','1','2','2']]) {
+  t = tire(trois, {door:'D', q1, q2, q3});
+  assert.equal(t.length, 12);
+  assert.ok(t.slice(0, 4).every(x => x.ambiances[0] === amb), amb);
+}
+const bag = {door:'D', q1:'0', q2:'0', q3:'1'};
+assert.ok(new Set(Array.from({length:200}, () => tire(trois, bag)[0])).size > 1);
+// la race choisie après coup passe avant le score
+t = tire([...lot(5, 'guerrier','elfe','bagarre'), ...lot(5, 'guerrier','orc','magie')], {...bag, race:'orc'});
+assert.ok(t.length === 5 && t.every(x => x.races[0] === 'orc'));
 // vraies données : quels que soient classe et réglages, toute main de 5 est sans doublon, en boucle
 const BS = [1,2,3,4,5].map(n => json(`backstories/${n}`));
 let mains = 0;
@@ -114,11 +126,13 @@ for (const classe of [undefined, ...CL.map(c => c.id)])
   for (const race of [undefined, 'orc', 'fee'])
     for (let serieux = 1; serieux <= 5; serieux += .5)
       for (const type of ['quete','mix','petrin']) {
-        P = paquets(BS, {classe, race, amb:'bagarre'}, {serieux, type});
-        for (let h = 0; h < 40; h++, mains++) {
-          const main = [0,1,2,3,4].map(i => carte(P, h * 5 + i));
-          assert.equal(new Set(main).size, 5, `${classe} ${race} ${serieux} ${type}`);
-          assert.ok(main.every(x => !classe || x.classes.includes(classe)));
+        for (const etat of [{classe, race, amb:'bagarre'}, {...bag, classe, race}]) {
+          P = paquets(BS, etat, {serieux, type});
+          for (let h = 0; h < 40; h++, mains++) {
+            const main = [0,1,2,3,4].map(i => carte(P, h * 5 + i));
+            assert.equal(new Set(main).size, 5, `${etat.door} ${classe} ${race} ${serieux} ${type}`);
+            assert.ok(main.every(x => !classe || x.classes.includes(classe)));
+          }
         }
       }
 

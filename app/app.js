@@ -1,4 +1,4 @@
-import { LATER, SAC, carte, paquets, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
+import { LATER, QUIZ, SAC, carte, paquets, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -92,8 +92,8 @@ function indiceClasses(){
 }
 const provisoire = titre => ({titre, sous:'Étape provisoire (CRA-12)', kind:'list', plusTard:true,
   options:() => [{v:'provisoire', l:'Continuer'}]});
-const quiz = (n, titre, reponses) => ({titre, sous:`Question ${n} sur 3 (provisoire, CRA-11)`, kind:'cards',
-  options:() => reponses.map((l, i) => ({v:String(i), l}))});
+const quiz = n => ({titre:QUIZ[n-1].titre, sous:`Question ${n} sur 3`, kind:'list',
+  options:() => QUIZ[n-1].reponses.map(([l, p], i) => ({v:String(i), l, ...(C[p] ? {c:C[p][0], p:emb(p)} : {c:COL[p], p:glyph(p)})}))});
 
 // Un écran par étape de l'arbre (l'ordre et les branches sont dans moteur.js).
 // options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}. Les écrans « provisoire » sont à remplacer par leur tâche.
@@ -138,9 +138,7 @@ const ECRANS = {
      return DATA.races.filter(r => !p || p.includes(r.id) || r.id === s.race)
        .map(r => ({v:r.id, l:r.nom + (r.mj ? '<i class="badge">demande à ton MJ</i>' : ''), cls:r.mj ? 'race mj' : 'race',
          p:svg(face(r.nom), '-4 -6 108 110'), pre:p && p.length === 1 && !s.race})); }},
- q1:quiz(1, 'Une porte fermée, tu fais quoi ?', ['Je la défonce', 'Je la crochète', 'Je lui parle', 'Je la fais exploser']),
- q2:quiz(2, 'On dira quoi à ton enterrement ?', ['Quel courage', 'Quel génie', 'Quel escroc', 'Mais c’était qui ?']),
- q3:quiz(3, 'Ton pire ennemi ?', ['Un dieu', 'Ta famille', 'Un canard', 'Toi']),
+ q1:quiz(1), q2:quiz(2), q3:quiz(3),
  hist:provisoire('D’où tu sors ?'),
  trait:provisoire('Un trait qui te ressemble'),
  defaut:provisoire('Ton plus beau défaut'),

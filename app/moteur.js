@@ -3,6 +3,36 @@ export const LATER = '__later';
 // Étapes qui remplissent la sacoche et le récap ; les autres ne servent qu'à aiguiller.
 export const SAC = ['classe','race','bs','hist','trait','defaut','but','secret','physique','vetements','equip'];
 
+// Quiz de la porte D. Réponse : [libellé, illustration (classe ou icône de la sacoche), points par ambiance].
+export const QUIZ = [
+  {titre:'Une porte fermée. Tu fais quoi ?', reponses:[
+    ['Je la défonce', 'Barbare', {bagarre:2}],
+    ['Je la crochète', 'Roublard', {autre:2}],
+    ['Je lui parle', 'Barde', {magie:1, autre:1}],
+    ['Je la fais exploser', 'Ensorceleur', {magie:1, bagarre:1}],
+  ]},
+  {titre:'On dira quoi à ton enterrement ?', reponses:[
+    ['« Quel courage »', 'Paladin', {bagarre:2}],
+    ['« Quel génie »', 'Magicien', {magie:2}],
+    ['« Quel escroc »', 'secret', {autre:2}],
+    ['« Attends, il bouge encore »', 'Occultiste', {magie:1, bagarre:1}],
+  ]},
+  {titre:'C’est qui, ton pire ennemi ?', reponses:[
+    ['Un dieu rancunier', 'Clerc', {magie:2}],
+    ['Ma propre famille', 'hist', {bagarre:1, autre:1}],
+    ['Un canard. Il sait pourquoi.', 'Druide', {autre:2}],
+    ['Moi, mais du futur', 'physique', {magie:1, autre:1}],
+  ]},
+];
+// Note d'une backstory : sa meilleure ambiance (le max, pour ne pas avantager celles qui en cumulent).
+function note(s){
+  const t = {};
+  if(s.door === 'D') QUIZ.forEach((q, i) => {
+    for(const [a, n] of Object.entries(q.reponses[s[`q${i+1}`]]?.[2] ?? {})) t[a] = (t[a] ?? 0) + n;
+  });
+  return b => Math.max(0, ...b.ambiances.map(a => t[a] ?? 0));
+}
+
 export function etapes(s){
   const L = ['door'], d = s.door;
   if(d==='A'){ L.push('classe','a2'); if(s.a2==='oui') L.push('race'); if(s.a2==='histoire') L.push('amb'); }
@@ -66,12 +96,13 @@ export function paquets(backstories, s, {serieux, type}, rng = Math.random){
   const part = Math.ceil(5 / (niveaux.length * types.length));
   const amb = b => !s.amb || s.amb === 'hasard' || b.ambiances.includes(s.amb);
   const race = b => !s.race || b.races.includes(s.race);
+  const score = note(s);
   return niveaux.flatMap(n => types.map(t => {
     const paliers = [[], [], [], []];
     for(const b of backstories[n-1])
       if(b.type === t && (!s.classe || b.classes.includes(s.classe)))
-        paliers[(race(b) ? 0 : 2) + (amb(b) ? 0 : 1)].push([rng(), b]);
-    const [exact, sansAmb, ...sansRace] = paliers.map(p => p.sort((x, y) => x[0] - y[0]).map(x => x[1]));
+        paliers[(race(b) ? 0 : 2) + (amb(b) ? 0 : 1)].push([score(b), rng(), b]);
+    const [exact, sansAmb, ...sansRace] = paliers.map(p => p.sort((x, y) => y[0] - x[0] || x[1] - y[1]).map(x => x[2]));
     const out = exact;
     if(out.length < part) out.push(...sansAmb);
     if(out.length < part) out.push(...sansRace.flat());

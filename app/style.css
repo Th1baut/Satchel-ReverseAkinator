@@ -50,7 +50,6 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 #etape h1{max-width:20ch}
 .sub{color:var(--t2);text-align:center;margin-top:8px;font-size:15px}
 .grid{display:grid;gap:8px;width:100%;margin-top:24px}
-.grid.cards{grid-template-columns:repeat(3,1fr);max-width:860px}
 .grid.duo{grid-template-columns:repeat(2,1fr);max-width:560px}
 .grid.list{grid-template-columns:1fr;max-width:480px}
 .tile{position:relative;border-radius:16px;background:var(--c);color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:8px;gap:4px;font-weight:500;transition:transform 150ms var(--ease)}
@@ -61,8 +60,6 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .tile small{display:block;font-weight:400;font-size:14px;line-height:1.3}
 .tile:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .tile[aria-pressed=true]{outline:3px solid var(--t1);outline-offset:2px}
-.cards .tile{min-height:52px;justify-content:center;text-align:center;background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line);font-weight:400;font-size:15px}
-.cards .tile:hover{box-shadow:inset 0 0 0 1px #ededed4d}
 .grid.illus{grid-template-columns:repeat(3,1fr)}
 .illus .tile{aspect-ratio:3/4;font-size:14px;text-align:center}
 .illus .tile.race{background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
@@ -136,7 +133,6 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
   .home .txt{justify-items:start;text-align:left;gap:28px}
   .home h1{font-size:68px;text-align:left}
   .fan{transform:scale(1.5)}
-  .grid.cards{grid-template-columns:repeat(5,1fr)}
   .grid.illus{grid-template-columns:repeat(6,1fr)}
   .grid.illus.few{grid-template-columns:repeat(4,1fr);max-width:720px}
   .grid.duo{grid-template-columns:repeat(4,1fr);max-width:960px}
