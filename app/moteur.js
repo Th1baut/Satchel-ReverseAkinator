@@ -57,3 +57,26 @@ export function repondre(s, k, v, historiques){
   }
   // shortcut: trait/défaut/but/secret/look survivent à un changement de classe ou race, filtrer sur leurs tags quand CRA-12 posera les vraies propositions
 }
+
+// Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.
+// Un paquet trop maigre pour sa part d'une main de 5 lâche l'ambiance, puis la race. Jamais la classe.
+export function paquets(backstories, s, {serieux, type}, rng = Math.random){
+  const niveaux = [...new Set([Math.floor(serieux), Math.ceil(serieux)])];
+  const types = type === 'mix' ? ['quete','petrin'] : [type];
+  const part = Math.ceil(5 / (niveaux.length * types.length));
+  const amb = b => !s.amb || s.amb === 'hasard' || b.ambiances.includes(s.amb);
+  const race = b => !s.race || b.races.includes(s.race);
+  return niveaux.flatMap(n => types.map(t => {
+    const paliers = [[], [], [], []];
+    for(const b of backstories[n-1])
+      if(b.type === t && (!s.classe || b.classes.includes(s.classe)))
+        paliers[(race(b) ? 0 : 2) + (amb(b) ? 0 : 1)].push([rng(), b]);
+    const [exact, sansAmb, ...sansRace] = paliers.map(p => p.sort((x, y) => x[0] - y[0]).map(x => x[1]));
+    const out = exact;
+    if(out.length < part) out.push(...sansAmb);
+    if(out.length < part) out.push(...sansRace.flat());
+    return out;
+  })).filter(p => p.length);
+}
+// Carte en position p (p >= 0, sans fin) : les paquets servent à tour de rôle et bouclent chacun de leur côté.
+export const carte = (P, p) => { const l = P[p % P.length]; return l[Math.floor(p / P.length) % l.length]; };

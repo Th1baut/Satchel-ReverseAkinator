@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import { LATER, carte, paquets, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const prop = s => classesProposees(s, RA, CL);
@@ -76,4 +76,50 @@ assert.equal(racesProposees({door:'A', a2:'oui', bs}), null);
 assert.equal(racesProposees({door:'B', bs}), null);
 assert.equal(racesProposees({door:'C', bs:{own:'ma vie'}}), null);
 
-console.log(`OK : ${branches.length} branches jusqu'au récap, retour et dépendances`);
+// backstories proposées
+const b = (titre, classes, races, ambiances, type = 'quete') => ({titre, classes:[classes], races:[races], ambiances:[ambiances], type});
+const lot = (n, ...a) => Array.from({length:n}, (_, i) => b(`${a.join('-')}-${i}`, ...a));
+const tire = (entrees, etat, cfg = {serieux:3, type:'quete'}) => paquets([[], [], entrees, [], []], etat, cfg).flat();
+const moi = {classe:'guerrier', race:'orc', amb:'magie'};
+const exact = lot(5, 'guerrier','orc','magie'), autreAmb = lot(2, 'guerrier','orc','bagarre'), autreRace = lot(3, 'guerrier','elfe','magie'), autreClasse = lot(9, 'barde','orc','magie');
+// assez de matchs exacts : eux seuls
+assert.deepEqual(new Set(tire([...exact, ...autreAmb, ...autreRace, ...autreClasse], moi)), new Set(exact));
+// trop peu : on lâche l'ambiance d'abord, meilleurs matchs en tête, la race tient
+let t = tire([...autreAmb, ...autreRace, ...exact.slice(0, 3)], moi);
+assert.deepEqual(new Set(t), new Set([...exact.slice(0, 3), ...autreAmb]));
+assert.deepEqual(new Set(t.slice(0, 3)), new Set(exact.slice(0, 3)));
+// toujours trop peu : puis la race
+t = tire([...autreRace, exact[0], ...autreAmb], moi);
+assert.equal(t[0], exact[0]);
+assert.deepEqual(new Set(t.slice(1, 3)), new Set(autreAmb));
+assert.deepEqual(new Set(t.slice(3)), new Set(autreRace));
+// jamais la classe
+assert.deepEqual(tire(autreClasse, moi), []);
+// hasard : pas de filtre d'ambiance
+assert.equal(tire([...exact, ...autreAmb], {...moi, amb:'hasard'}).length, 7);
+// type
+const deux = [...lot(6, 'guerrier','orc','magie'), ...lot(6, 'guerrier','orc','magie','petrin')];
+assert.ok(tire(deux, moi).every(x => x.type === 'quete'));
+assert.ok(tire(deux, moi, {serieux:3, type:'petrin'}).every(x => x.type === 'petrin'));
+let P = paquets([[], [], deux, [], []], moi, {serieux:3, type:'mix'});
+for (let p = 0; p < 20; p++) assert.equal(carte(P, p).type, p % 2 ? 'petrin' : 'quete');
+// demi-cran : parts égales des deux niveaux voisins, même avec des paquets de tailles différentes
+const n3 = lot(4, 'guerrier','orc','magie'), n4 = lot(11, 'guerrier','orc','magie');
+P = paquets([[], [], n3, n4, []], moi, {serieux:3.5, type:'quete'});
+for (let p = 0; p < 60; p += 2) { assert.ok(n3.includes(carte(P, p))); assert.ok(n4.includes(carte(P, p + 1))); }
+// vraies données : quels que soient classe et réglages, toute main de 5 est sans doublon, en boucle
+const BS = [1,2,3,4,5].map(n => json(`backstories/${n}`));
+let mains = 0;
+for (const classe of [undefined, ...CL.map(c => c.id)])
+  for (const race of [undefined, 'orc', 'fee'])
+    for (let serieux = 1; serieux <= 5; serieux += .5)
+      for (const type of ['quete','mix','petrin']) {
+        P = paquets(BS, {classe, race, amb:'bagarre'}, {serieux, type});
+        for (let h = 0; h < 40; h++, mains++) {
+          const main = [0,1,2,3,4].map(i => carte(P, h * 5 + i));
+          assert.equal(new Set(main).size, 5, `${classe} ${race} ${serieux} ${type}`);
+          assert.ok(main.every(x => !classe || x.classes.includes(classe)));
+        }
+      }
+
+console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

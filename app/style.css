@@ -1,4 +1,4 @@
-:root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#ededed14;--t1:#ededed;--t2:#a1a1a6;--ink:#141415;
+:root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#ededed14;--t1:#ededed;--t2:#a1a1a6;--t3:#919197;--ink:#141415;
   --ease:cubic-bezier(.22,1,.36,1);--display:'Grenze Gotisch',Georgia,serif}
 *{box-sizing:border-box;margin:0;caret-color:transparent}
 input,textarea,[contenteditable]{caret-color:auto}
@@ -69,6 +69,40 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .illus .tile.race:hover{box-shadow:inset 0 0 0 1px #ededed4d}
 .badge{position:absolute;top:4px;left:4px;right:4px;background:var(--t1);color:var(--ink);border-radius:12px 12px 6px 6px;font-size:11px;line-height:14px;padding:3px 2px;font-weight:500;font-style:normal}
 .tile.race.mj svg{margin-top:28px}
+
+/* backstory */
+#etape.fixe>*{animation:none}
+.chip{margin-top:12px;min-height:44px;font-size:14px;font-weight:400}
+.range{display:grid;gap:4px;margin-top:24px}
+.range>span{color:var(--t2);font-size:14px}
+.range output{font-weight:500}
+.range input{width:100%;height:44px;accent-color:var(--t1);cursor:pointer}
+.range small{display:flex;justify-content:space-between;color:var(--t3);font-size:12px}
+.deck{position:relative;width:min(100%,328px);height:clamp(360px,calc(100dvh - 470px),440px);margin-top:20px}
+.deck .under{position:absolute;inset:0;border-radius:20px;background:var(--raised);transform:rotate(3deg)}
+.deck .under+.under{transform:rotate(-2deg);background:var(--card)}
+.swipe{position:absolute;inset:0;border-radius:20px;background:var(--c);color:var(--ink);display:flex;flex-direction:column;padding:16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transform-origin:50% 120%}
+.swipe.choisie{outline:3px solid var(--t1);outline-offset:2px}
+.swipe.drag{cursor:grabbing}
+.swipe.back{transition:transform 300ms var(--ease),opacity 300ms var(--ease)}
+.swipe svg{width:100%;flex:1;min-height:0;pointer-events:none}
+.swipe b{font:600 27px/1.05 var(--display);text-align:center;margin-top:8px}
+.swipe p{text-align:center;margin-top:8px;font-size:16px;line-height:1.35;text-wrap:balance}
+.swipe .links{font-size:13px;text-align:center;margin-top:12px}
+.stamp{position:absolute;top:20px;padding:8px 14px;border-radius:10px;background:var(--ink);color:var(--t1);font-weight:500;opacity:0;pointer-events:none}
+.stamp.yes{left:16px;transform:rotate(-8deg)}
+.stamp.no{right:16px;transform:rotate(8deg)}
+.count{color:var(--t3);font-size:13px;font-variant-numeric:tabular-nums;margin-top:12px;min-height:1.4em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,328px);margin-top:8px}
+.pair .btn{padding:8px}
+.pair+.row{margin-top:4px}
+.write{width:min(100%,328px);margin-top:20px;border-radius:20px;background:var(--c);color:var(--ink);padding:16px;display:grid;gap:12px}
+.write label{font-weight:500}
+.write textarea{width:100%;height:176px;resize:none;border:0;border-radius:8px;padding:12px;background:var(--t1);color:var(--ink);font:400 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+.write textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.write .btn{background:var(--ink);color:var(--t1)}
+.write .btn.quiet{background:none;color:var(--ink)}
+.write .btn.quiet:hover{background:#14141514}
 
 /* sacoche */
 .bag{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);z-index:5;pointer-events:none}

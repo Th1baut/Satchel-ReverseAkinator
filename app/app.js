@@ -1,4 +1,4 @@
-import { LATER, SAC, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
+import { LATER, SAC, carte, paquets, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -129,11 +129,6 @@ const ECRANS = {
  q1:quiz(1, 'Une porte fermée, tu fais quoi ?', ['Je la défonce', 'Je la crochète', 'Je lui parle', 'Je la fais exploser']),
  q2:quiz(2, 'On dira quoi à ton enterrement ?', ['Quel courage', 'Quel génie', 'Quel escroc', 'Mais c’était qui ?']),
  q3:quiz(3, 'Ton pire ennemi ?', ['Un dieu', 'Ta famille', 'Un canard', 'Toi']),
- // provisoire : 5 titres du niveau 3, sans cartes, réglages, ambiance ni « 5 autres »
- bs:{titre:'Laquelle est ta vie', sous:'Étape provisoire (CRA-10)', kind:'list', options:() => DATA.backstories[2]
-   .filter(b => !s.classe || b.classes.includes(s.classe))
-   .sort((a, b) => b.races.includes(s.race) - a.races.includes(s.race))
-   .slice(0, 5).map(b => ({v:b, l:b.titre}))},
  hist:provisoire('D’où tu sors ?'),
  trait:provisoire('Un trait qui te ressemble'),
  defaut:provisoire('Ton plus beau défaut'),
@@ -159,7 +154,68 @@ function montre(k){
   if(k === 'equip') return classe() ? `Pack ${v} : ${pack(classe().packs.find(p => p.option === v))}` : `Pack ${v}`;
   return v;
 }
+// Backstory : cartes à garder ou à jeter, par mains de 5. p = position dans le tirage, -1 = le choix actuel s'il n'en fait pas partie.
+const NIVEAUX = ['Délire','Loufoque','Décalé','Aventure','Grave'];
+const TYPES = [['petrin','Drôle de pétrin'],['mix','Un peu des deux'],['quete','Quête d’une vie']];
+const CFG0 = {serieux:3, type:'quete'};
+let cfg = {...CFG0}, P = [], p = 0, ecrire = false;
+const virgule = n => String(n).replace('.', ',');
+const nomType = v => TYPES.find(t => t[0] === v)[1];
+const nomSerieux = v => Number.isInteger(v) ? NIVEAUX[v-1] : `Entre ${NIVEAUX[Math.floor(v)-1].toLowerCase()} et ${NIVEAUX[Math.ceil(v)-1].toLowerCase()}`;
+function tirer(){
+  P = paquets(DATA.backstories, s, cfg);
+  p = 0;
+  if(!s.bs || s.bs.own !== undefined) return;
+  const n = P.length * Math.max(0, ...P.map(l => l.length));
+  p = [...Array(n).keys()].find(i => carte(P, i) === s.bs) ?? -1;
+}
+const icone = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+function ecranBs(){
+  const titre = '<h1 tabindex="-1">Laquelle est ta vie</h1>';
+  if(ecrire){
+    const texte = s.bs?.own ?? '';
+    return `${titre}<form class="write" style="--c:${COL.bs}"><label for="own">Écris la tienne</label>
+      <textarea id="own" maxlength="500">${esc(texte)}</textarea>
+      <button class="btn" ${texte.trim() ? '' : 'disabled'}>Valider</button>
+      <button class="btn quiet" type="button" data-do="cards">Revenir aux cartes</button></form>`;
+  }
+  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)} · ${nomType(cfg.type)}${icone('M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6')}`, 'chip');
+  const ecris = btn('write', icone('M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z') + 'Écris la tienne');
+  if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
+  const b = p < 0 ? s.bs : carte(P, p), nom = (liste, id) => liste.find(e => e.id === id).nom;
+  const cl = nom(DATA.classes, s.classe || b.classes[0]), ra = nom(DATA.races, s.race || b.races[0]);
+  return `${titre}${reglages}
+    <div class="deck"><div class="under"></div><div class="under"></div>
+      <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${C[cl][0]}" aria-live="polite">${fig(ra, cl)}
+        <b>${b.titre}</b><p>${b.texte}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
+        <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
+      </div></div>
+    <div class="count">${[p < 0 ? '' : `${p % 5 + 1} sur 5`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
+    <div class="pair">
+      ${btn('no', icone('m12 19-7-7 7-7M19 12H5') + 'Pas celle-là')}
+      ${btn('yes', 'Je la prends' + icone('m12 5 7 7-7 7M5 12h14'), 'primary')}
+    </div>
+    <div class="row">${ecris}${btn('more', '5 autres', 'quiet')}</div>`;
+}
+function decide(oui){
+  const carteDom = etape.querySelector('.swipe');
+  if(!carteDom || carteDom.dataset.busy) return;
+  if(oui) return reponse(p < 0 ? s.bs : carte(P, p));
+  carteDom.dataset.busy = 1;
+  const suite = () => { p = P.length ? p + 1 : -1; redessine('no'); };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return suite();
+  carteDom.classList.add('back');
+  carteDom.style.transform = 'translateX(-130%) rotate(-18deg)'; carteDom.style.opacity = 0;
+  setTimeout(() => { if(carteDom.isConnected) suite(); }, 240);
+}
+// Le rendu remplace les boutons : on rend le focus à celui qui vient de servir.
+function redessine(a){
+  render();
+  etape.querySelector(`[data-do=${a}]`)?.focus({preventScroll:true});
+}
+
 function ecran(k){
+  if(k === 'bs') return ecranBs();
   // provisoire : liste des réponses, sans carte de perso ni impression
   if(k === 'recap') return `<h1 tabindex="-1">Ton perso</h1><p class="sub">Récap provisoire (CRA-13)</p>
     <dl class="recap">${SAC.map(x => { const t = montre(x); return `<div class="f"><div><dt>${NOM[x]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
@@ -167,9 +223,8 @@ function ecran(k){
   const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x;
   options = e.options();
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
-  const choisi = v => k === 'bs' ? s.bs?.titre === v.titre : s[k] === v;
   return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}
-    <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
+    <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || s[k] === o.v}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${btn('later', 'Je verrai plus tard', 'quiet')}</div>` : ''}
     ${e.auHasard ? `<div class="row">${btn('random', 'Je sais pas, choisis pour moi')}</div>` : ''}`;
@@ -180,7 +235,8 @@ slots.innerHTML = SAC.map(k => `<button class="slot" style="--c:${COL[k]}" data-
 
 function render(){
   if(cur !== 'home'){ const L = etapes(s), o = ouverte(s); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(o)) cur = o; }
-  if(cur !== last) tout = false;
+  if(cur !== last){ tout = false; if(cur === 'bs'){ tirer(); ecrire = s.bs?.own !== undefined; } }
+  etape.classList.toggle('fixe', cur === last);
   const accueil = cur === 'home';
   home.hidden = !accueil; etape.hidden = accueil;
   document.querySelector('header .nav').hidden = accueil;
@@ -211,16 +267,76 @@ document.addEventListener('click', e => {
   if(b.dataset.edit){ cur = b.dataset.edit; return render(); }
   const a = b.dataset.do;
   if(a === 'start'){ cur = ouverte(s); render(); }
-  else if(a === 'back'){ cur = precedente(s, cur); render(); }
+  else if(a === 'back'){
+    if(cur === 'bs' && ecrire && s.bs?.own === undefined){ ecrire = false; return redessine('write'); }
+    cur = precedente(s, cur); render();
+  }
+  else if(a === 'yes' || a === 'no') decide(a === 'yes');
+  else if(a === 'more'){ p = p < 0 ? 0 : p - p % 5 + 5; redessine('more'); }
+  else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
+  else if(a === 'cards'){ ecrire = false; redessine('write'); }
+  else if(a === 'cfg'){
+    rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0] === cfg.type);
+    montreCfg(); dlg.showModal();
+  }
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
   else if(a === 'reset'){
     const d = document.getElementById('ask');
     d.returnValue = '';
-    d.onclose = () => { if(d.returnValue === 'ok'){ s = {}; cur = 'home'; render(); } };
+    d.onclose = () => { if(d.returnValue === 'ok'){ s = {}; cfg = {...CFG0}; cur = 'home'; render(); } };
     d.showModal();
   }
+});
+
+const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type');
+let cfgAvant;
+function montreCfg(){
+  cfgAvant ??= {...cfg};
+  document.getElementById('o-serieux').textContent = `${virgule(cfg.serieux)} · ${nomSerieux(cfg.serieux)}`;
+  document.getElementById('o-type').textContent = nomType(cfg.type);
+}
+dlg.addEventListener('input', () => { cfg = {serieux:+rS.value, type:TYPES[rT.value][0]}; montreCfg(); });
+dlg.addEventListener('close', () => {
+  if(cfg.serieux !== cfgAvant.serieux || cfg.type !== cfgAvant.type){ P = paquets(DATA.backstories, s, cfg); p = 0; }
+  cfgAvant = undefined;
+  redessine('cfg');
+});
+
+etape.addEventListener('input', e => {
+  if(e.target.id === 'own') e.target.form.querySelector('.btn').disabled = !e.target.value.trim();
+});
+etape.addEventListener('submit', e => {
+  e.preventDefault();
+  const texte = e.target.own.value.trim();
+  if(texte) reponse(s.bs?.own === texte ? s.bs : {own:texte});
+});
+etape.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.swipe');
+  if(!el || el.dataset.busy || e.button) return;
+  const x0 = e.clientX, lim = Math.min(110, el.offsetWidth * .3), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dx = 0;
+  el.setPointerCapture(e.pointerId);
+  el.classList.remove('back'); el.classList.add('drag');
+  const [oui, non] = el.querySelectorAll('.stamp');
+  const move = ev => {
+    dx = ev.clientX - x0;
+    el.style.transform = `translateX(${dx}px)` + (calme ? '' : ` rotate(${dx / 16}deg)`);
+    oui.style.opacity = Math.max(0, Math.min(1, dx / lim));
+    non.style.opacity = Math.max(0, Math.min(1, -dx / lim));
+  };
+  const end = ev => {
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end);
+    el.classList.remove('drag');
+    if(ev.type === 'pointerup' && Math.abs(dx) >= lim) return decide(dx > 0);
+    el.classList.add('back'); el.style.transform = ''; oui.style.opacity = non.style.opacity = 0;
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+});
+document.addEventListener('keydown', e => {
+  if(cur !== 'bs' || ecrire || document.querySelector('dialog[open]') || e.target.closest?.('textarea,input') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); decide(e.key === 'ArrowRight'); }
 });
 
 // Chemins relatifs : l'app est servie sous /charactergenerator/.
