@@ -1,6 +1,6 @@
 // node data/check.mjs
 import { readFileSync } from 'node:fs';
-const load = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
+const load = f => JSON.parse(readFileSync(new URL('../app/data/' + f, import.meta.url), 'utf8'));
 const [classes, races, historiques] = ['classes.json', 'races.json', 'historiques.json'].map(load);
 const errs = [], ok = (c, m) => c || errs.push(m);
 const str = v => typeof v === 'string' && v.trim();

@@ -1,4 +1,4 @@
-// Copie de data/backstories/*.json pour le mockup (ouvrable en file://).
+// Copie de app/data/backstories/*.json pour le mockup (ouvrable en file://).
 const BACKSTORIES = [
 {"niveau":1,"titre":"Fiançailles avec un volcan","texte":"Pour gagner un pari, tu as demandé un volcan en mariage. Il a dit oui, et la date approche beaucoup trop vite.","classes":["ensorceleur","barde","paladin"],"races":["goliath","drakeide","tieffelin","nain"],"ambiances":["magie","autre"],"type":"petrin"},
 {"niveau":1,"titre":"L'ombre en grève","texte":"Ton ombre s'est syndiquée. Elle refuse de te suivre tant que ses revendications, dont deux siestes par jour, ne sont pas satisfaites.","classes":["roublard","occultiste","moine"],"races":["tabaxi","elfe","humain","tieffelin"],"ambiances":["magie","autre"],"type":"petrin"},
