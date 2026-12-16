@@ -175,7 +175,7 @@ function tirer(){
 }
 const icone = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 function ecranBs(){
-  const titre = '<h1 tabindex="-1">Laquelle est ta vie</h1>';
+  const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
   if(ecrire){
     const texte = s.bs?.own ?? '';
     return `${titre}<form class="write" style="--c:${COL.bs}"><label for="own">Écris la tienne</label>
