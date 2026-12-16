@@ -1,4 +1,4 @@
-import { LATER, SAC, classesProposees, etapes, ouverte, precedente, repondre } from './moteur.js';
+import { LATER, SAC, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -16,17 +16,29 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage
- 'Kobold':['#d8894f','snout big'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
+ 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#cfe3b4','point'], 'Gnome':['#f2a98c','point nose'],
+ 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls'], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard'],
+ 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','cat hair'],
+ 'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
 };
 function face(race){
   const [skin, f] = R[race], h = k => f.includes(k), p = [];
+  if(h('halo')) p.push('<ellipse cx="50" cy="10" rx="30" ry="7" fill="none" stroke="#f2c14e" stroke-width="5"/>');
+  if(h('wings')) p.push('<g fill="#9ad7f0"><ellipse cx="11" cy="42" rx="12" ry="28" transform="rotate(-20 11 42)"/><ellipse cx="89" cy="42" rx="12" ry="28" transform="rotate(20 89 42)"/></g>');
+  if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
+  if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/>`);
   if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/>`);
   if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${skin}"/>`);
   p.push(`<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
+  if(h('hair')) p.push('<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="#4a3228"/>');
+  if(h('curls')) p.push('<g fill="#6f3a1f"><circle cx="31" cy="25" r="13"/><circle cx="50" cy="17" r="14"/><circle cx="69" cy="25" r="13"/></g>');
+  if(h('marks')) p.push('<path d="M38 18v18M50 16v14M62 18v18" stroke="#4c5663" stroke-width="5" stroke-linecap="round"/>');
+  if(h('beard')) p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/>');
   if(h('snout')) p.push('<ellipse cx="50" cy="70" rx="21" ry="15" fill="#fff" fill-opacity=".35"/>');
   p.push('<circle cx="38" cy="48" r="5.5"/><circle cx="62" cy="48" r="5.5"/>');
   if(h('nose')) p.push('<path d="M50 48 61 68H39Z" fill="#141415" fill-opacity=".22"/>');
-  p.push('<rect x="39" y="73" width="22" height="5" rx="2.5"/>');
+  p.push(`<rect x="39" y="${h('beard') ? 70 : 73}" width="22" height="5" rx="2.5"/>`);
+  if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
   return p.join('');
 }
 const fig = (race, classe) => `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/><g transform="translate(40 6) scale(1.2)">${face(race)}</g>
@@ -35,7 +47,7 @@ const fig = (race, classe) => `<svg viewBox="0 0 200 200" fill="#141415" aria-hi
 document.querySelector('.fan').innerHTML = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]]
   .map(([c,r,k,a]) => `<div style="--c:${c};transform:rotate(${a}deg)">${fig(r,k)}</div>`).join('');
 
-const svg = body => `<svg viewBox="0 0 100 100" fill="#141415" aria-hidden="true">${body}</svg>`;
+const svg = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" fill="#141415" aria-hidden="true">${body}</svg>`;
 const emb = c => svg(C[c][1]);
 const tete = r => svg(face(r));
 
@@ -55,7 +67,13 @@ const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(
 let DATA, s = {}, cur = 'home', last = 'home', options = [], tout = false;
 const classe = () => DATA.classes.find(c => c.id === s.classe);
 const pack = p => [...p.objets, `${p.po} po`].join(', ');
-const simples = liste => liste.map(e => ({v:e.id, l:e.nom}));
+const proposees = () => classesProposees(s, DATA.races, DATA.classes);
+function indiceClasses(){
+  if(s.door === 'B' && s.style === 'classique') return `Habituelles pour ta race : ${montre('race')}`;
+  if(s.door === 'B' && s.style === 'exotique') return `Inattendues pour ta race : ${montre('race')}`;
+  if(s.door === 'B' && s.faire !== 'aucune') return 'Celles qui font ça bien';
+  return `Celles qui collent à « ${s.bs.titre} »`;
+}
 const provisoire = titre => ({titre, sous:'Étape provisoire (CRA-12)', kind:'list', plusTard:true,
   options:() => [{v:'provisoire', l:'Continuer'}]});
 const quiz = (n, titre, reponses) => ({titre, sous:`Question ${n} sur 3 (provisoire, CRA-11)`, kind:'cards',
@@ -92,13 +110,18 @@ const ECRANS = {
    {v:'aucune', l:'Aucune idée', c:'#a9b4c2', p:glyph('secret')},
  ]},
  classe:{titre:'Quelle classe ?', kind:() => options.length < 6 ? 'illus few' : 'illus',
-   sous:() => !tout && classesProposees(s) ? `Celles qui collent à « ${s.bs.titre} »` : '',
-   voirTout:() => !tout && classesProposees(s) && `Voir les ${DATA.classes.length}`,
-   options:() => { const p = !tout && classesProposees(s);
+   sous:() => !tout && proposees() ? indiceClasses() : '',
+   voirTout:() => !tout && proposees() && `Voir les ${DATA.classes.length}`,
+   options:() => { const p = !tout && proposees();
      return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
        .map(c => ({v:c.id, l:c.nom, c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
- // provisoire : liste brute, sans cartes illustrées, filtrage ni badge MJ
- race:{titre:'Quelle race ?', sous:'Étape provisoire (CRA-9)', kind:'cards', options:() => simples(DATA.races)},
+ race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus',
+   sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${s.bs.titre} »` : '',
+   voirTout:() => !tout && racesProposees(s) && `Voir les ${DATA.races.length}`,
+   options:() => { const p = !tout && racesProposees(s);
+     return DATA.races.filter(r => !p || p.includes(r.id) || r.id === s.race)
+       .map(r => ({v:r.id, l:r.nom + (r.mj ? '<i class="badge">demande à ton MJ</i>' : ''), cls:r.mj ? 'race mj' : 'race',
+         p:svg(face(r.nom), '-4 -6 108 110'), pre:p && p.length === 1 && !s.race})); }},
  q1:quiz(1, 'Une porte fermée, tu fais quoi ?', ['Je la défonce', 'Je la crochète', 'Je lui parle', 'Je la fais exploser']),
  q2:quiz(2, 'On dira quoi à ton enterrement ?', ['Quel courage', 'Quel génie', 'Quel escroc', 'Mais c’était qui ?']),
  q3:quiz(3, 'Ton pire ennemi ?', ['Un dieu', 'Ta famille', 'Un canard', 'Toi']),
@@ -142,7 +165,7 @@ function ecran(k){
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
   const choisi = v => k === 'bs' ? s.bs?.titre === v.titre : s[k] === v;
   return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}
-    <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
+    <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${btn('later', 'Je verrai plus tard', 'quiet')}</div>` : ''}
     ${e.auHasard ? `<div class="row">${btn('random', 'Je sais pas, choisis pour moi')}</div>` : ''}`;

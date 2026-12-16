@@ -14,8 +14,16 @@ export function etapes(s){
   if(!L.includes('race')) L.push('race');
   return L.concat('hist','trait','defaut','but','secret','physique','vetements','equip','recap');
 }
-// Classe demandée après une backstory de la liste : ses classes. Sinon null (les 12).
-export const classesProposees = s => s.bs && !ecrit(s.bs) && etapes(s).indexOf('classe') > etapes(s).indexOf('bs') ? s.bs.classes : null;
+// Étape demandée après une backstory de la liste : ses classes ou ses races. Sinon null (tout).
+const deLaBs = (s, k, cle) => s.bs && !ecrit(s.bs) && etapes(s).indexOf(k) > etapes(s).indexOf('bs') ? s.bs[cle] : null;
+export const racesProposees = s => deLaBs(s, 'race', 'races');
+export function classesProposees(s, races, classes){
+  if(s.door === 'B'){
+    if(s.style === 'classique' || s.style === 'exotique') return races.find(r => r.id === s.race)?.[s.style + 's'] ?? null;
+    if(s.faire && s.faire !== 'aucune') return classes.filter(c => c.famille === s.faire).map(c => c.id);
+  }
+  return deLaBs(s, 'classe', 'classes');
+}
 export const ouverte = s => etapes(s).find(k => k==='recap' || s[k]===undefined);
 export function precedente(s, k){
   const L = etapes(s), i = L.indexOf(k);

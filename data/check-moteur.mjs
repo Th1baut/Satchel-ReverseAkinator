@@ -1,8 +1,10 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, classesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
-const H = JSON.parse(readFileSync(new URL('../app/data/historiques.json', import.meta.url), 'utf8'));
+import { LATER, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
+const H = json('historiques'), RA = json('races'), CL = json('classes');
+const prop = s => classesProposees(s, RA, CL);
 const bs = {classes:['guerrier'], races:['orc']};
 const va = (s, ...paires) => { for (const [k, v] of paires) { assert.equal(ouverte(s), k); repondre(s, k, v, H); } return s; };
 const tronc = [['hist','soldat'],['trait',LATER],['defaut',LATER],['but',LATER],['secret',LATER],['physique',LATER],['vetements',LATER],['equip','A']];
@@ -59,9 +61,19 @@ s = fini(); s.bs = {own:'ma vie'}; repondre(s, 'classe', 'magicien', H); assert.
 assert.ok(etapes({door:'B', style:'classique'}).indexOf('classe') < etapes({door:'B', style:'classique'}).indexOf('bs'));
 
 // classes proposées : seulement après une backstory de la liste
-assert.equal(classesProposees({door:'C', bs}), bs.classes);
-assert.equal(classesProposees({door:'B', style:'sais', faire:'aucune', bs}), bs.classes);
-assert.equal(classesProposees({door:'A', bs}), null);
-assert.equal(classesProposees({door:'C', bs:{own:'ma vie'}}), null);
+assert.equal(prop({door:'C', bs}), bs.classes);
+assert.equal(prop({door:'B', style:'sais', faire:'aucune', bs}), bs.classes);
+assert.equal(prop({door:'A', bs}), null);
+assert.equal(prop({door:'C', bs:{own:'ma vie'}}), null);
+// porte Race : classes selon le style, puis selon ce qu'on veut faire
+assert.deepEqual(prop({door:'B', race:'orc', style:'classique'}), ['barbare','guerrier','rodeur']);
+assert.deepEqual(prop({door:'B', race:'orc', style:'exotique'}), ['magicien','barde','moine']);
+assert.deepEqual(prop({door:'B', race:'orc', style:'sais', faire:'magie'}), ['clerc','ensorceleur','magicien','occultiste']);
+// races proposées : seulement après une backstory de la liste
+assert.equal(racesProposees({door:'C', bs}), bs.races);
+assert.equal(racesProposees({door:'A', a2:'sais', bs}), bs.races);
+assert.equal(racesProposees({door:'A', a2:'oui', bs}), null);
+assert.equal(racesProposees({door:'B', bs}), null);
+assert.equal(racesProposees({door:'C', bs:{own:'ma vie'}}), null);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour et dépendances`);
