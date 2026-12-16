@@ -107,6 +107,8 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
   .grid.illus.few{grid-template-columns:repeat(4,1fr);max-width:720px}
   .grid.duo{grid-template-columns:repeat(4,1fr);max-width:960px}
 }
+/* races.json liste les 10 races de base puis les 5 exotiques : 5 colonnes suffisent à les aligner */
+@media (min-width:600px){.grid.illus.races{grid-template-columns:repeat(5,1fr);max-width:780px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }

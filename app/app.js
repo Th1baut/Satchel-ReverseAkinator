@@ -118,7 +118,7 @@ const ECRANS = {
    options:() => { const p = !tout && proposees();
      return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
        .map(c => ({v:c.id, l:c.nom, c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
- race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus',
+ race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus races',
    sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${s.bs.titre} »` : '',
    voirTout:() => !tout && racesProposees(s) && `Voir les ${DATA.races.length}`,
    options:() => { const p = !tout && racesProposees(s);
