@@ -1,0 +1,64 @@
+# Phase OVH (provisoire, avant le NAS) : envoie app/ dans www/charactergenerator, et nulle part ailleurs.
+
+name: Déployer sur OVH
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/deploy.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Vérifier les données
+        run: node data/check.mjs
+
+      - name: Installer lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Envoyer sur OVH
+        env:
+          HOST: ${{ secrets.OVH_FTP_HOST }}
+          USER: ${{ secrets.OVH_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
+          PROTOCOL: ${{ vars.OVH_PROTOCOL || 'sftp' }}
+        # Dépôt public, journaux publics : pas de set -x, et la sortie de lftp est jetée.
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Secrets OVH_FTP_HOST, OVH_FTP_USER ou OVH_FTP_PASSWORD manquants"; exit 1
+          fi
+          case "$PROTOCOL" in
+            sftp|ftp|ftps) ;;
+            *) echo "::error::Variable OVH_PROTOCOL invalide : sftp, ftp ou ftps"; exit 1 ;;
+          esac
+          # Une source absente ou incomplète ne doit jamais arriver jusqu'au --delete.
+          for f in app/index.html app/app.js app/style.css app/data/classes.json; do
+            if [ ! -s "$f" ]; then
+              echo "::error::$f absent ou vide : rien n'est envoyé"; exit 1
+            fi
+          done
+          # mkdir -f avant fail-exit : le dossier existe déjà dès le 2e déploiement.
+          # La destination du --delete est en dur : ne jamais la remonter ni la rendre variable.
+          if ! lftp --env-password -u "$USER" "$PROTOCOL://$HOST" >/dev/null 2>&1 -e "
+            set sftp:auto-confirm yes;
+            set ssl:verify-certificate no;
+            set net:max-retries 2;
+            mkdir -p -f www/charactergenerator;
+            set cmd:fail-exit yes;
+            mirror -R --delete app www/charactergenerator;
+            bye"; then
+            echo "::error::Envoi sur OVH échoué (sortie de lftp masquée, journaux publics)"; exit 1
+          fi
