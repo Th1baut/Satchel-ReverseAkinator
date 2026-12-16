@@ -16,7 +16,7 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage, échelle x et y de la tête
- 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#cfe3b4','point'], 'Gnome':['#f2a98c','lobe nose stache',.625,.5625],
+ 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point',.85,1], 'Gnome':['#f2a98c','lobe nose stache',.625,.5625],
  'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls',.625,.625], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard helm',.8,.8],
  'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','cat hair'],
  'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
