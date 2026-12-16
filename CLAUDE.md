@@ -16,7 +16,7 @@ Outil web public qui guide un joueur, question par question, vers un perso DD5 (
 - Ne jamais créer de tâches sans validation : les idées passent d'abord par la BAI, je propose les tâches, je crée après son OK.
 - Backlog : `Ordre` en entiers consécutifs (insertion en N = +1 sur toutes les tâches ≥ N). Après commit + push d'une tâche : Statut « Live » + « Mise en ligne » = date du jour.
 - BAI : pour lier une idée à une tâche, écrire dans la relation « Tâche (lien) » (« Tâche liée » est une formule).
-- Ne commit/push que sur demande.
+- Tâche finie = commit + push sur `main` sans demander (déploie par FTP via GitHub Actions), Thibaut teste en ligne sur https://thibaut-charron.com/charactergenerator/. Hors fin de tâche, ne commit/push que sur demande.
 - Commandes npm à faire lancer par Thibaut : `npm.cmd`, jamais `npm`.
 - Utiliser les sous-agents de `.claude/agents/` dès que c'est pertinent, sans demander : `dev` pour implémenter une tâche, `plume` pour le contenu narratif, `deploiement` pour Docker/NAS/domaine.
 

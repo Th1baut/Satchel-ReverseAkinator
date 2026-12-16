@@ -1,8 +1,16 @@
-// Illustrations de l'accueil : uniquement les classes, races et traits de visage de l'éventail.
+import { LATER, SAC, etapes, ouverte, precedente, repondre } from './moteur.js';
+
+// Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
  'Barbare':['#e4572e','<rect x="46" y="14" width="9" height="76" rx="4"/><path d="M46 18C10 8 10 68 46 58ZM55 18c36-10 36 50 0 40Z"/>'],
+ 'Barde':['#f08cc0','<g transform="rotate(35 50 50)"><rect x="45" y="6" width="10" height="50" rx="4"/><ellipse cx="50" cy="66" rx="28" ry="30"/><circle cx="50" cy="62" r="10" fill="#fff"/></g>'],
  'Clerc':['#f2c14e','<circle cx="50" cy="50" r="22"/><path d="M50 4v16M50 80v16M4 50h16M80 50h16M17 17l12 12M71 71l12 12M83 17 71 29M29 71 17 83" stroke="#141415" stroke-width="9" stroke-linecap="round"/>'],
+ 'Druide':['#7bb661','<path d="M50 6C92 30 92 72 50 94 8 72 8 30 50 6Z"/><path d="M50 26v58M50 48l20-14M50 66 30 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>'],
+ 'Guerrier':['#a9b4c2','<path d="M50 4 88 18v32c0 24-20 38-38 46-18-8-38-22-38-46V18Z"/><path d="M50 22v54M28 42h44" stroke="#fff" stroke-width="10"/>'],
+ 'Magicien':['#6fa8f5','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="m50 34 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#fff"/>'],
  'Moine':['#4fc1b0','<circle cx="50" cy="50" r="44"/><path d="M50 14a18 18 0 0 1 0 36 18 18 0 0 0 0 36 36 36 0 0 0 0-72Z" fill="#fff"/>'],
+ 'Occultiste':['#b993e8','<path d="M4 50Q50-6 96 50 50 106 4 50Z"/><circle cx="50" cy="50" r="23" fill="#fff"/><ellipse cx="50" cy="50" rx="8" ry="21"/>'],
+ 'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage
  'Kobold':['#d8894f','snout big'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
@@ -24,6 +32,158 @@ const fig = (race, classe) => `<svg viewBox="0 0 200 200" fill="#141415" aria-hi
 document.querySelector('.fan').innerHTML = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]]
   .map(([c,r,k,a]) => `<div style="--c:${c};transform:rotate(${a}deg)">${fig(r,k)}</div>`).join('');
 
+const svg = body => `<svg viewBox="0 0 100 100" fill="#141415" aria-hidden="true">${body}</svg>`;
+const emb = c => svg(C[c][1]);
+const tete = r => svg(face(r));
+
+// Étapes qui remplissent la sacoche : nom, couleur, icône.
+const NOM = {classe:'Classe',race:'Race',bs:'Backstory',hist:'Historique',trait:'Trait',defaut:'Défaut',but:'But',secret:'Secret',physique:'Physique',vetements:'Vêtements',equip:'Équipement'};
+const COL = {classe:'#9ad7f0',race:'#f2a98c',bs:'#ff7a6b',hist:'#f2c14e',trait:'#7bb661',defaut:'#e4572e',but:'#6fa8f5',secret:'#b993e8',physique:'#4fc1b0',vetements:'#f08cc0',equip:'#a9b4c2'};
+const ICO = {
+ classe:'M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z', race:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21a7 7 0 0 1 14 0',
+ bs:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zv14', hist:'M4 21V10l8-7 8 7v11ZM10 21v-6h4v6',
+ trait:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4L9.500 9Z', defaut:'M13 2 4 14h7l-1 8 9-12h-7Z',
+ but:'M5 22V3h14l-3 5 3 5H5', secret:'M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4',
+ physique:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', vetements:'M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z',
+ equip:'M14.500 17.500 3 6V3h3l11.500 11.500M13 19l6-6M16 16l5 5',
+};
+const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></g>`);
+
+let DATA, s = {}, cur = 'home', last = 'home', options = [];
+const classe = () => DATA.classes.find(c => c.id === s.classe);
+const pack = p => [...p.objets, `${p.po} po`].join(', ');
+const simples = liste => liste.map(e => ({v:e.id, l:e.nom}));
+const provisoire = titre => ({titre, sous:'Étape provisoire (CRA-12)', kind:'list', plusTard:true,
+  options:() => [{v:'provisoire', l:'Continuer'}]});
+const quiz = (n, titre, reponses) => ({titre, sous:`Question ${n} sur 3 (provisoire, CRA-11)`, kind:'cards',
+  options:() => reponses.map((l, i) => ({v:String(i), l}))});
+
+// Un écran par étape de l'arbre (l'ordre et les branches sont dans moteur.js).
+// options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}. Les écrans « provisoire » sont à remplacer par leur tâche.
+const ECRANS = {
+ door:{titre:'Tu pars de quoi ?', kind:'duo', options:() => [
+   {v:'A', l:'Une classe', c:'#6fa8f5', p:emb('Magicien')},
+   {v:'B', l:'Une race', c:'#7bb661', p:tete('Gobelin')},
+   {v:'C', l:'Une histoire', c:'#f2c14e', p:glyph('bs')},
+   {v:'D', l:'Aucune idée', c:'#f08cc0', p:svg('<circle cx="50" cy="50" r="48"/><path d="M34 38c0-22 34-22 32 0-1 12-16 12-16 27" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="81" r="7" fill="#fff"/>')},
+ ]},
+ a2:{titre:'Tu as une idée de race ?', kind:'list', options:() => [
+   {v:'oui', l:'Oui', c:'#7bb661', p:tete('Tabaxi')},
+   {v:'histoire', l:'Non, mais une idée d’histoire', c:'#f2c14e', p:glyph('bs')},
+   {v:'sais', l:'Je sais pas', c:'#a9b4c2', p:glyph('secret')},
+ ]},
+ amb:{titre:() => s.door === 'C' ? 'Quel genre d’histoire ?' : 'Plutôt quoi ?', kind:'list', options:() => [
+   {v:'bagarre', l:'Bagarre', c:'#e4572e', p:emb('Barbare')},
+   {v:'magie', l:'Magie', c:'#b993e8', p:emb('Occultiste')},
+   s.door === 'C' ? {v:'hasard', l:'Fais-moi des suggestions', c:'#f2c14e', p:glyph('trait')} : {v:'autre', l:'Autre', c:'#e39a4c', p:emb('Roublard')},
+ ]},
+ style:{titre:'Tu la joues comment ?', kind:'list', options:() => [
+   {v:'classique', l:'Classique<small>Les classes qu’on attend</small>', c:'#a9b4c2', p:emb('Guerrier')},
+   {v:'exotique', l:'Exotique<small>Les classes qu’on n’attend pas</small>', c:'#f08cc0', p:emb('Barde')},
+   {v:'sais', l:'Je sais pas', c:'#f2c14e', p:glyph('secret')},
+ ]},
+ faire:{titre:'Tu veux faire quoi ?', kind:'list', options:() => [
+   {v:'bagarre', l:'Cogner', c:'#e4572e', p:emb('Barbare')},
+   {v:'magie', l:'Lancer des sorts', c:'#b993e8', p:emb('Occultiste')},
+   {v:'autre', l:'Autre chose<small>Ruse, parole, nature</small>', c:'#7bb661', p:emb('Druide')},
+   {v:'aucune', l:'Aucune idée', c:'#a9b4c2', p:glyph('secret')},
+ ]},
+ // provisoire : listes brutes, sans cartes illustrées, filtrage ni badge MJ
+ classe:{titre:'Quelle classe ?', sous:'Étape provisoire (CRA-8)', kind:'cards', options:() => simples(DATA.classes)},
+ race:{titre:'Quelle race ?', sous:'Étape provisoire (CRA-9)', kind:'cards', options:() => simples(DATA.races)},
+ q1:quiz(1, 'Une porte fermée, tu fais quoi ?', ['Je la défonce', 'Je la crochète', 'Je lui parle', 'Je la fais exploser']),
+ q2:quiz(2, 'On dira quoi à ton enterrement ?', ['Quel courage', 'Quel génie', 'Quel escroc', 'Mais c’était qui ?']),
+ q3:quiz(3, 'Ton pire ennemi ?', ['Un dieu', 'Ta famille', 'Un canard', 'Toi']),
+ // provisoire : 5 titres du niveau 3, sans cartes, réglages, ambiance ni « 5 autres »
+ bs:{titre:'Laquelle est ta vie', sous:'Étape provisoire (CRA-10)', kind:'list', options:() => DATA.backstories[2]
+   .filter(b => !s.classe || b.classes.includes(s.classe))
+   .sort((a, b) => b.races.includes(s.race) - a.races.includes(s.race))
+   .slice(0, 5).map(b => ({v:b, l:b.titre}))},
+ hist:provisoire('D’où tu sors ?'),
+ trait:provisoire('Un trait qui te ressemble'),
+ defaut:provisoire('Ton plus beau défaut'),
+ but:provisoire('Tu cours après quoi'),
+ secret:provisoire('Personne ne doit savoir'),
+ physique:provisoire('On remarque quoi en premier'),
+ vetements:provisoire('Tu portes quoi'),
+ equip:{titre:'Tu emportes quoi ?', sous:'Étape provisoire (CRA-12)', kind:'list', auHasard:true,
+   options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}<small>${pack(p)}</small>`}))},
+};
+
+const home = document.getElementById('app'), etape = document.getElementById('etape');
+const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn = (act, label, cls = '') => `<button class="btn ${cls}" data-do="${act}">${label}</button>`;
+
+function montre(k){
+  const v = s[k];
+  if(v === undefined || v === LATER) return null;
+  if(v.own !== undefined) return v.own;
+  if(k === 'bs') return v.titre;
+  const liste = {classe:DATA.classes, race:DATA.races, hist:DATA.historiques}[k];
+  if(liste) return liste.find(e => e.id === v)?.nom ?? v;
+  if(k === 'equip') return classe() ? `Pack ${v} : ${pack(classe().packs.find(p => p.option === v))}` : `Pack ${v}`;
+  return v;
+}
+function ecran(k){
+  // provisoire : liste des réponses, sans carte de perso ni impression
+  if(k === 'recap') return `<h1 tabindex="-1">Ton perso</h1><p class="sub">Récap provisoire (CRA-13)</p>
+    <dl class="recap">${SAC.map(x => { const t = montre(x); return `<div class="f"><div><dt>${NOM[x]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
+      <button class="btn quiet" data-edit="${x}" aria-label="Modifier : ${NOM[x]}">Modifier</button></div>`; }).join('')}</dl>`;
+  const e = ECRANS[k], titre = typeof e.titre === 'function' ? e.titre() : e.titre;
+  options = e.options();
+  const choisi = v => k === 'bs' ? s.bs?.titre === v.titre : s[k] === v;
+  return `<h1 tabindex="-1">${titre}</h1>${e.sous ? `<p class="sub">${e.sous}</p>` : ''}
+    <div class="grid ${e.kind}">${options.map((o, i) => `<button class="tile" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
+    ${e.plusTard ? `<div class="row">${btn('later', 'Je verrai plus tard', 'quiet')}</div>` : ''}
+    ${e.auHasard ? `<div class="row">${btn('random', 'Je sais pas, choisis pour moi')}</div>` : ''}`;
+}
+
+const slots = document.querySelector('.slots');
+slots.innerHTML = SAC.map(k => `<button class="slot" style="--c:${COL[k]}" data-edit="${k}"><svg class="i" viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg></button>`).join('');
+
+function render(){
+  if(cur !== 'home'){ const L = etapes(s), o = ouverte(s); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(o)) cur = o; }
+  const accueil = cur === 'home';
+  home.hidden = !accueil; etape.hidden = accueil;
+  document.querySelector('header .nav').hidden = accueil;
+  document.querySelector('.bag').hidden = accueil;
+  etape.innerHTML = accueil ? '' : ecran(cur);
+  if(cur !== last){
+    scrollTo(0, 0);
+    (accueil ? home : etape).querySelector('h1')?.focus({preventScroll:true});
+    last = cur;
+  }
+  document.querySelector('.pouch .r').textContent = `${SAC.filter(k => s[k] !== undefined).length} sur ${SAC.length}`;
+  [...slots.children].forEach(b => {
+    const k = b.dataset.edit, v = s[k];
+    b.className = 'slot' + (v === LATER ? ' later' : v !== undefined ? ' on' : '') + (k === cur ? ' cur' : '');
+    b.disabled = v === undefined;
+    b.title = v === undefined ? `${NOM[k]}, pas encore choisi` : `Modifier ${NOM[k]} : ${montre(k) || 'plus tard'}`;
+    b.setAttribute('aria-label', b.title);
+  });
+}
+function reponse(v){
+  repondre(s, cur, v, DATA.historiques);
+  cur = ouverte(s); render();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.i) return reponse(options[b.dataset.i].v);
+  if(b.dataset.edit){ cur = b.dataset.edit; return render(); }
+  const a = b.dataset.do;
+  if(a === 'start'){ cur = ouverte(s); render(); }
+  else if(a === 'back'){ cur = precedente(s, cur); render(); }
+  else if(a === 'later') reponse(LATER);
+  else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
+  else if(a === 'reset'){
+    const d = document.getElementById('ask');
+    d.returnValue = '';
+    d.onclose = () => { if(d.returnValue === 'ok'){ s = {}; cur = 'home'; render(); } };
+    d.showModal();
+  }
+});
+
 // Chemins relatifs : l'app est servie sous /charactergenerator/.
 const json = async f => {
   const r = await fetch(`data/${f}.json`);
@@ -31,7 +191,9 @@ const json = async f => {
   return r.json();
 };
 const parNiveau = d => Promise.all([1,2,3,4,5].map(n => json(`${d}/${n}`)));
-let DATA;
 Promise.all([json('classes'), json('races'), json('historiques'), parNiveau('backstories'), parNiveau('narratif')])
-  .then(([classes, races, historiques, backstories, narratif]) => { DATA = {classes, races, historiques, backstories, narratif}; })
+  .then(([classes, races, historiques, backstories, narratif]) => {
+    DATA = {classes, races, historiques, backstories, narratif};
+    document.querySelector('[data-do=start]').disabled = false;
+  })
   .catch(e => { console.error(e); document.querySelector('.error').hidden = false; });

@@ -9,22 +9,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<script src="app.js" type="module"></script>
 </head>
 <body>
 <header>
   <span class="logo">Satchel</span>
+  <div class="nav" hidden>
+    <button class="icobtn" data-do="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Étape précédente</button>
+    <button class="icobtn" data-do="reset"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Recommencer au début</button>
+  </div>
 </header>
 <main id="app">
   <div class="home">
     <div class="txt">
-      <h1>Ton prochain perso ne sera pas banal</h1>
+      <h1 tabindex="-1">Ton prochain perso ne sera pas banal</h1>
       <p>Quelques questions, des cartes à garder ou à jeter, et tu repars avec un perso de niveau 1 pour DD5</p>
       <p class="error" role="alert" hidden>Impossible de charger les données du jeu. Vérifie ta connexion et recharge la page.</p>
-      <button class="btn primary">Créer un nouveau perso !</button>
+      <button class="btn primary" data-do="start" disabled>Créer un nouveau perso !</button>
     </div>
     <div class="fan"></div>
   </div>
 </main>
+<main id="etape" hidden></main>
+<dialog id="ask" aria-labelledby="ask-t">
+  <form method="dialog">
+    <h2 id="ask-t">On recommence ?</h2>
+    <p>Ta sacoche sera vidée et ton perso en cours sera perdu</p>
+    <div class="row"><button class="btn" autofocus>Annuler</button><button class="btn danger" value="ok">Recommencer</button></div>
+  </form>
+</dialog>
+<nav class="bag" hidden aria-label="Ta sacoche">
+  <div class="slots"></div>
+  <div class="pouch"><span class="l">Ta sacoche</span><i></i><span class="r"></span></div>
+</nav>
 </body>
 </html>
