@@ -1,12 +1,13 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, carte, paquets, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import { LATER, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
+const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
 const prop = s => classesProposees(s, RA, CL);
 const bs = {classes:['guerrier'], races:['orc']};
-const va = (s, ...paires) => { for (const [k, v] of paires) { assert.equal(ouverte(s), k); repondre(s, k, v, H); } return s; };
+const va = (s, ...paires) => { for (const [k, v] of paires) { assert.equal(ouverte(s), k); repondre(s, k, v, D); } return s; };
 const tronc = [['hist','soldat'],['trait',LATER],['defaut',LATER],['but',LATER],['secret',LATER],['physique',LATER],['vetements',LATER],['equip','A']];
 const C = ['classe','guerrier'], R = ['race','orc'], B = ['bs',bs];
 
@@ -31,32 +32,32 @@ assert.equal(precedente({}, 'door'), 'home');
 assert.equal(precedente(fini(), 'recap'), 'equip');
 assert.equal(precedente({door:'C'}, 'bs'), 'amb');
 // même réponse : rien ne bouge
-s = fini(); repondre(s, 'door', 'A', H); assert.deepEqual(s, fini());
+s = fini(); repondre(s, 'door', 'A', D); assert.deepEqual(s, fini());
 // autre porte : tout saute, sauf les textes écrits
-s = fini(); s.secret = {own:'x'}; repondre(s, 'door', 'C', H);
+s = fini(); s.secret = {own:'x'}; repondre(s, 'door', 'C', D);
 assert.equal(ouverte(s), 'amb'); assert.deepEqual(s.secret, {own:'x'}); assert.equal(s.trait, undefined);
 // ce qui ne dépend pas reste
-s = fini(); repondre(s, 'trait', 'calme', H); assert.equal(ouverte(s), 'recap');
-s = fini(); repondre(s, 'a2', 'sais', H);
+s = fini(); repondre(s, 'trait', 'calme', D); assert.equal(ouverte(s), 'recap');
+s = fini(); repondre(s, 'a2', 'sais', D);
 assert.equal(s.race, undefined); assert.equal(s.bs, undefined); assert.equal(s.classe, 'guerrier'); assert.equal(s.equip, 'A');
 // classe incompatible : backstory, pack et historique suggéré sautent
-s = fini(); repondre(s, 'classe', 'magicien', H);
+s = fini(); repondre(s, 'classe', 'magicien', D);
 assert.deepEqual([s.bs, s.equip, s.hist, s.race, s.trait], [undefined, undefined, undefined, 'orc', LATER]);
 // historique pris hors suggestions : gardé
-s = fini(); s.hist = 'sage'; repondre(s, 'classe', 'clerc', H); assert.equal(s.hist, 'sage');
+s = fini(); s.hist = 'sage'; repondre(s, 'classe', 'clerc', D); assert.equal(s.hist, 'sage');
 // classe effacée par une dépendance puis rechoisie : même classe garde le pack, autre classe non
 for (const [c, pack] of [['guerrier','A'], ['magicien',undefined]]) {
-  s = va({}, ...branches[3], ...tronc); repondre(s, 'style', 'exotique', H);
+  s = va({}, ...branches[3], ...tronc); repondre(s, 'style', 'exotique', D);
   assert.equal(s.classe, undefined);
-  repondre(s, 'classe', c, H); assert.equal(s.equip, pack);
+  repondre(s, 'classe', c, D); assert.equal(s.equip, pack);
 }
 // première classe choisie après la backstory, hors de ses classes : backstory gardée
 s = va({}, ['door','C'], ['amb','magie'], B, ['classe','barde']); assert.equal(s.bs, bs);
 // race : efface la backstory seulement si elle a été choisie avant elle
-s = fini(); repondre(s, 'race', 'elfe', H); assert.equal(s.bs, undefined);
-s = va({}, ...branches[7], ...tronc); repondre(s, 'race', 'elfe', H); assert.equal(s.bs, bs);
+s = fini(); repondre(s, 'race', 'elfe', D); assert.equal(s.bs, undefined);
+s = va({}, ...branches[7], ...tronc); repondre(s, 'race', 'elfe', D); assert.equal(s.bs, bs);
 // backstory écrite : jamais effacée
-s = fini(); s.bs = {own:'ma vie'}; repondre(s, 'classe', 'magicien', H); assert.deepEqual(s.bs, {own:'ma vie'});
+s = fini(); s.bs = {own:'ma vie'}; repondre(s, 'classe', 'magicien', D); assert.deepEqual(s.bs, {own:'ma vie'});
 // plus de « faire = aucune » : la classe repasse avant la backstory
 assert.ok(etapes({door:'B', style:'classique'}).indexOf('classe') < etapes({door:'B', style:'classique'}).indexOf('bs'));
 
@@ -135,5 +136,32 @@ for (const classe of [undefined, ...CL.map(c => c.id)])
           }
         }
       }
+
+// narratif : filtre par tags
+const moiN = {classe:'guerrier', race:'orc'};
+for (const [e, ok] of [['libre', true], [['x','guerrier'], true], [['x','barde bagarre'], true], [['x','magie'], false], [['x','barde'], false], [['x','elfe orc'], true], [['x','elfe'], false]])
+  assert.equal(colle(e, moiN, CL), ok, JSON.stringify(e));
+// niveau : un cran ne tire que dans son niveau, un demi-cran alterne les deux voisins
+const faux = [1,2,3,4,5].map(n => ({trait:[n+'a', n+'b', n+'c', [n+'non', 'barde'], [n+'oui', 'orc']]}));
+assert.deepEqual(propositions(faux, 'trait', moiN, CL, 3).map(l => [...l].sort()), [['3a','3b','3c','3oui']]);
+P = propositions(faux, 'trait', moiN, CL, 3.5);
+for (let p = 0; p < 40; p++) assert.equal(carte(P, p)[0], p % 2 ? '4' : '3');
+// vraies données : toute page de 3 est sans doublon, en boucle
+for (const c of CL) for (let serieux = 1; serieux <= 5; serieux += .5) for (const k of Object.keys(NA[0])) {
+  P = propositions(NA, k, {classe:c.id, race:'orc'}, CL, serieux);
+  for (let p = 0; p < 300; p += 3) assert.equal(new Set([0,1,2].map(i => carte(P, p + i))).size, 3);
+}
+// changement de classe ou de race : seules les réponses dont les tags ne collent plus sautent
+const nar = {...D, narratif:[{trait:[['de guerrier','guerrier']], defaut:[['de bagarre','bagarre']], but:[['d’orc','orc']], secret:['libre'], physique:[['de guerrier 2','guerrier']], vetements:[['d’elfe','elfe']]}]};
+const avant = () => ({classe:'guerrier', race:'orc', trait:'de guerrier', defaut:'de bagarre', but:'d’orc', secret:'libre', physique:{own:'de guerrier 2'}, vetements:LATER});
+const apres = (k, v) => { const e = avant(); repondre(e, k, v, nar); return [e.trait, e.defaut, e.but, e.secret, e.physique, e.vetements]; };
+const garde = [{own:'de guerrier 2'}, LATER];
+assert.deepEqual(apres('classe', 'barbare'), [undefined, 'de bagarre', 'd’orc', 'libre', ...garde]);
+assert.deepEqual(apres('classe', 'magicien'), [undefined, undefined, 'd’orc', 'libre', ...garde]);
+assert.deepEqual(apres('race', 'elfe'), ['de guerrier', 'de bagarre', undefined, 'libre', ...garde]);
+// race effacée par une dépendance : rien n'est jugé avant qu'elle soit rechoisie
+s = avant(); delete s.race; repondre(s, 'classe', 'barbare', nar);
+assert.equal(s.but, 'd’orc');
+repondre(s, 'race', 'elfe', nar); assert.equal(s.but, undefined);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

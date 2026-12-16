@@ -68,7 +68,7 @@ const DEPEND = {
 const ecrit = v => v?.own !== undefined; // texte écrit par le joueur : {own}, jamais effacé
 
 // Enregistre la réponse et efface ce qui en dépend. Modifie s.
-export function repondre(s, k, v, historiques){
+export function repondre(s, k, v, {historiques, classes, narratif}){
   if(s[k]===v) return;
   const premier = s[k]===undefined, apresBs = etapes(s).indexOf(k) > etapes(s).indexOf('bs');
   for(const x of DEPEND[k] || []) if(!ecrit(s[x])) delete s[x];
@@ -85,7 +85,23 @@ export function repondre(s, k, v, historiques){
     }
     s._classe = v;
   }
-  // shortcut: trait/défaut/but/secret/look survivent à un changement de classe ou race, filtrer sur leurs tags quand CRA-12 posera les vraies propositions
+  // tant que l'une des deux manque, on ne juge pas les tags : le filtre passera quand elle sera choisie
+  if((k==='classe' || k==='race') && s.classe && s.race)
+    for(const x of NARRATIF){
+      const e = typeof s[x]==='string' && narratif.flatMap(n => n[x]).find(e => texte(e) === s[x]);
+      if(e && !colle(e, s, classes)) delete s[x];
+    }
+}
+
+const NARRATIF = ['trait','defaut','but','secret','physique','vetements'];
+const texte = e => Array.isArray(e) ? e[0] : e;
+// Entrée narrative : "texte" ou [texte, tags]. Taguée, elle colle si un tag est la classe, sa famille ou la race.
+export const colle = (e, s, classes) => !Array.isArray(e) ||
+  e[1].split(' ').some(t => t === s.classe || t === s.race || t === classes.find(c => c.id === s.classe)?.famille);
+// Propositions d'une étape narrative : un paquet mélangé par niveau retenu, à lire avec carte().
+export function propositions(narratif, k, s, classes, serieux, rng = Math.random){
+  return [...new Set([Math.floor(serieux), Math.ceil(serieux)])].map(n =>
+    narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
 }
 
 // Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.

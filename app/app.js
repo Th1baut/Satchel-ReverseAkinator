@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, carte, paquets, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
+import { LATER, QUIZ, SAC, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -90,13 +90,17 @@ function indiceClasses(){
   if(s.door === 'B' && s.faire !== 'aucune') return 'Celles qui font ça bien';
   return `Celles qui collent à « ${s.bs.titre} »`;
 }
-const provisoire = titre => ({titre, sous:'Étape provisoire (CRA-12)', kind:'list', plusTard:true,
-  options:() => [{v:'provisoire', l:'Continuer'}]});
+// Étape narrative : 3 propositions, plus le choix actuel s'il n'en fait pas partie. mine : libellé du champ libre.
+const narratif = (titre, mine) => ({titre, mine, kind:'list', plusTard:true, options:() => {
+  const l = [0,1,2].map(i => carte(P, p + i)), v = s[cur];
+  if(v !== undefined && v !== LATER && !l.includes(v)) l.push(v);
+  return l.map(v => ({v, l:esc(v.own ?? v), p:glyph(cur)}));
+}});
 const quiz = n => ({titre:QUIZ[n-1].titre, sous:`Question ${n} sur 3`, kind:'list',
   options:() => QUIZ[n-1].reponses.map(([l, p], i) => ({v:String(i), l, ...(C[p] ? {c:C[p][0], p:emb(p)} : {c:COL[p], p:glyph(p)})}))});
 
 // Un écran par étape de l'arbre (l'ordre et les branches sont dans moteur.js).
-// options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}. Les écrans « provisoire » sont à remplacer par leur tâche.
+// options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}.
 const ECRANS = {
  door:{titre:'Tu pars de quoi ?', kind:'duo', options:() => [
    {v:'A', l:'Une classe', c:'#6fa8f5', p:emb('Magicien')},
@@ -139,14 +143,18 @@ const ECRANS = {
        .map(r => ({v:r.id, l:r.nom + (r.mj ? '<i class="badge">demande à ton MJ</i>' : ''), cls:r.mj ? 'race mj' : 'race',
          p:svg(face(r.nom), '-4 -6 108 110'), pre:p && p.length === 1 && !s.race})); }},
  q1:quiz(1), q2:quiz(2), q3:quiz(3),
- hist:provisoire('D’où tu sors ?'),
- trait:provisoire('Un trait qui te ressemble'),
- defaut:provisoire('Ton plus beau défaut'),
- but:provisoire('Tu cours après quoi'),
- secret:provisoire('Personne ne doit savoir'),
- physique:provisoire('On remarque quoi en premier'),
- vetements:provisoire('Tu portes quoi'),
- equip:{titre:'Tu emportes quoi ?', sous:'Étape provisoire (CRA-12)', kind:'list', auHasard:true,
+ hist:{titre:'D’où tu sors ?', sous:'Ton historique officiel', kind:'list', plusTard:true,
+   voirTout:() => !tout && `Voir les ${DATA.historiques.length}`,
+   options:() => { const p = DATA.historiques.filter(h => h.classes.includes(s.classe)).slice(0, 3);
+     return DATA.historiques.filter(h => tout || p.includes(h) || h.id === s.hist)
+       .map(h => ({v:h.id, l:`${h.nom}<small>${h.description}</small>`, p:glyph('hist')})); }},
+ trait:narratif('Un trait qui te ressemble', 'Écris le tien'),
+ defaut:narratif('Ton plus beau défaut', 'Écris le tien'),
+ but:narratif('Tu cours après quoi', 'Écris le tien'),
+ secret:narratif('Personne ne doit savoir', 'Écris le tien'),
+ physique:narratif('On remarque quoi en premier', 'Écris le tien'),
+ vetements:narratif('Tu portes quoi', 'Écris les tiens'),
+ equip:{titre:'Tu emportes quoi ?', kind:'list', auHasard:true,
    options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}<small>${pack(p)}</small>`}))},
 };
 
@@ -180,17 +188,19 @@ function tirer(){
   p = [...Array(n).keys()].find(i => carte(P, i) === s.bs) ?? -1;
 }
 const icone = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
-function ecranBs(){
-  const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
-  if(ecrire){
-    const texte = s.bs?.own ?? '';
-    return `${titre}<form class="write" style="--c:${COL.bs}"><label for="own">Écris la tienne</label>
+const crayon = icone('M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z');
+function formulaire(k, label, retour){
+  const texte = s[k]?.own ?? '';
+  return `<form class="write" style="--c:${COL[k]}"><label for="own">${label}</label>
       <textarea id="own" maxlength="500">${esc(texte)}</textarea>
       <button class="btn" ${texte.trim() ? '' : 'disabled'}>Valider</button>
-      <button class="btn quiet" type="button" data-do="cards">Revenir aux cartes</button></form>`;
-  }
+      <button class="btn quiet" type="button" data-do="cards">${retour}</button></form>`;
+}
+function ecranBs(){
+  const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
+  if(ecrire) return titre + formulaire('bs', 'Écris la tienne', 'Revenir aux cartes');
   const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)} · ${nomType(cfg.type)}${icone('M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6')}`, 'chip');
-  const ecris = btn('write', icone('M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z') + 'Écris la tienne');
+  const ecris = btn('write', crayon + 'Écris la tienne');
   if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
   const b = p < 0 ? s.bs : carte(P, p), nom = (liste, id) => liste.find(e => e.id === id).nom;
   const cl = nom(DATA.classes, s.classe || b.classes[0]), ra = nom(DATA.races, s.race || b.races[0]);
@@ -230,13 +240,14 @@ function ecran(k){
   if(k === 'recap') return `<h1 tabindex="-1">Ton perso</h1><p class="sub">Récap provisoire (CRA-13)</p>
     <dl class="recap">${SAC.map(x => { const t = montre(x); return `<div class="f"><div><dt>${NOM[x]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
       <button class="btn quiet" data-edit="${x}" aria-label="Modifier : ${NOM[x]}">Modifier</button></div>`; }).join('')}</dl>`;
-  const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x;
+  const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x, plusTard = btn('later', 'Je verrai plus tard', 'quiet');
+  if(e.mine && ecrire) return `<h1 tabindex="-1">${e.titre}</h1>${formulaire(k, e.mine, 'Revenir aux propositions')}<div class="row">${plusTard}</div>`;
   options = e.options();
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
   return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}
     <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || s[k] === o.v}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
-    ${e.plusTard ? `<div class="row">${btn('later', 'Je verrai plus tard', 'quiet')}</div>` : ''}
+    ${e.plusTard ? `<div class="row">${e.mine ? btn('write', crayon + e.mine) + btn('more', '3 autres', 'quiet') : ''}${plusTard}</div>` : ''}
     ${e.auHasard ? `<div class="row">${btn('random', 'Je sais pas, choisis pour moi')}</div>` : ''}`;
 }
 
@@ -245,7 +256,11 @@ slots.innerHTML = SAC.map(k => `<button class="slot" style="--c:${COL[k]}" data-
 
 function render(){
   if(cur !== 'home'){ const L = etapes(s), o = ouverte(s); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(o)) cur = o; }
-  if(cur !== last){ tout = false; if(cur === 'bs'){ tirer(); ecrire = s.bs?.own !== undefined; } }
+  if(cur !== last){
+    tout = false; ecrire = s[cur]?.own !== undefined;
+    if(cur === 'bs') tirer();
+    else if(ECRANS[cur]?.mine){ P = propositions(DATA.narratif, cur, s, DATA.classes, cfg.serieux); p = 0; }
+  }
   etape.classList.toggle('fixe', cur === last);
   const accueil = cur === 'home';
   home.hidden = !accueil; etape.hidden = accueil;
@@ -267,7 +282,7 @@ function render(){
   });
 }
 function reponse(v){
-  repondre(s, cur, v, DATA.historiques);
+  repondre(s, cur, v, DATA);
   cur = ouverte(s); render();
 }
 
@@ -278,11 +293,11 @@ document.addEventListener('click', e => {
   const a = b.dataset.do;
   if(a === 'start'){ cur = ouverte(s); render(); }
   else if(a === 'back'){
-    if(cur === 'bs' && ecrire && s.bs?.own === undefined){ ecrire = false; return redessine('write'); }
+    if((cur === 'bs' || ECRANS[cur]?.mine) && ecrire && s[cur]?.own === undefined){ ecrire = false; return redessine('write'); }
     cur = precedente(s, cur); render();
   }
   else if(a === 'yes' || a === 'no') decide(a === 'yes');
-  else if(a === 'more'){ p = p < 0 ? 0 : p - p % 5 + 5; redessine('more'); }
+  else if(a === 'more'){ p = cur !== 'bs' ? p + 3 : p < 0 ? 0 : p - p % 5 + 5; redessine('more'); }
   else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
   else if(a === 'cfg'){
@@ -320,7 +335,7 @@ etape.addEventListener('input', e => {
 etape.addEventListener('submit', e => {
   e.preventDefault();
   const texte = e.target.own.value.trim();
-  if(texte) reponse(s.bs?.own === texte ? s.bs : {own:texte});
+  if(texte) reponse(s[cur]?.own === texte ? s[cur] : {own:texte});
 });
 etape.addEventListener('pointerdown', e => {
   const el = e.target.closest('.swipe');
