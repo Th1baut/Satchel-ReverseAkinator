@@ -51,6 +51,26 @@ for (let n = 1; n <= 5; n++) {
   for (const [vals, min] of [[ids, 15], [raceIds, 10], [['bagarre', 'magie', 'autre'], 20]])
     for (const v of vals) ok((compte[v] ?? 0) >= min, `niveau ${n} : ${v} servi ${compte[v] ?? 0} fois, minimum ${min}`);
 }
+const tagsCl = new Set([...ids, 'bagarre', 'magie', 'autre']), vus = new Set();
+for (let n = 1; n <= 5; n++) {
+  let listes = {};
+  try { listes = load(`narratif/${n}.json`); } catch (e) { errs.push(`narratif/${n}.json : ${e.message}`); continue; }
+  for (const k of ['trait', 'defaut', 'but', 'secret', 'physique', 'vetements']) {
+    const l = listes[k] ?? [];
+    ok(l.length >= 40, `narratif/${n} ${k} : ${l.length} entrées, minimum 40`);
+    ok(l.filter(e => typeof e === 'string').length >= 20, `narratif/${n} ${k} : moins de 20 entrées sans tag`);
+    for (const e of l) {
+      const [t, tags] = Array.isArray(e) ? e : [e], ou = `narratif/${n} ${k} « ${t} »`;
+      ok(str(t), `${ou} : texte vide`);
+      ok(!vus.has(t?.toLowerCase?.()), `${ou} : en double`);
+      vus.add(t?.toLowerCase?.());
+      if (Array.isArray(e)) {
+        const g = tags?.split(' ') ?? [];
+        ok(g.length && (g.every(x => tagsCl.has(x)) || g.every(x => raceIds.has(x))), `${ou} : tags invalides « ${tags} »`);
+      }
+    }
+  }
+}
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`OK : ${classes.length} classes, ${races.length} races, ${historiques.length} historiques`);
 for (const c of classes) console.log(`  ${c.id} : ${historiques.filter(h => h.classes.includes(c.id)).map(h => h.id).join(', ')}`);

@@ -221,6 +221,7 @@ h1:focus-visible{outline:none}
 </nav>
 
 <script src="backstories.js"></script>
+<script src="listes.js"></script>
 <script>
 // Données de démo. L'app réelle aura ses propres fichiers (CRA-3 à CRA-5).
 const C = { // classe : couleur, famille, emblème (viewBox 100)
@@ -272,28 +273,13 @@ const CFG0 = {serieux:3, type:'quete'};
 let cfg = {...CFG0};
 const nomSerieux = v => Number.isInteger(v) ? NIVEAUX[v-1] : `Entre ${NIVEAUX[Math.floor(v)-1].toLowerCase()} et ${NIVEAUX[Math.ceil(v)-1].toLowerCase()}`;
 const nomType = v => TYPES.find(t => t[0]===v)[1];
-// Listes : texte seul = pour tout le monde, [texte, tags] = réservé à ces familles, classes ou races.
-const LISTES = {
- trait:['Tu donnes un surnom à tous les monstres','Tu notes tes repas dans un carnet, avec une note sur 20','Tu dis toujours la vérité aux animaux','Tu salues les portes avant de les ouvrir','Tu connais une anecdote sur chaque champignon','Tu ris une seconde après tout le monde',
-  'Tu collectionnes les cailloux de chaque donjon','Tu racontes la fin des histoires en premier','Tu as un proverbe pour tout, souvent faux','Tu fais confiance aux chats et à personne d’autre','Tu dors n’importe où, y compris debout','Tu remercies les gens deux fois','Tu comptes les marches de tous les escaliers',
-  ['Tu évalues chaque pièce selon les meubles à lancer','bagarre'],['Tu t’échauffes avant une conversation difficile','bagarre'],['Tu corriges la prononciation des incantations ennemies','magie'],['Tu parles à ta magie comme à un chien','magie'],['Tu sais où est la sortie avant d’être entré','autre'],['Tu as un faux nom prêt pour chaque occasion','autre']],
- defaut:['Tu ne peux pas laisser un levier non tiré','Tu mens sur ton âge, dans les deux sens','Tu prêtes de l’argent que tu n’as pas','Tu te vexes quand un ennemi ne te cible pas','Tu fais confiance à quiconque porte un beau chapeau','Tu as le mal de mer, de cheval et d’escalier',
-  'Tu adoptes toutes les créatures blessées','Tu ne retiens aucun prénom','Tu dis « qu’est-ce qui pourrait mal tourner »','Tu négocies même quand on t’offre','Tu goûtes les potions pour vérifier','Tu gardes rancune aux objets','Tu promets avant de réfléchir',
-  ['Tu ne sais pas refuser un bras de fer','bagarre'],['Tu casses une chaise par auberge, par principe','bagarre'],['Tu lances un sort là où un « pardon » suffisait','magie'],['Tu lis les inscriptions maudites à voix haute','magie'],['Tu empoches les cuillères','autre'],['Tu mens même quand la vérité t’arrange','autre']],
- but:['Avoir une statue de toi, ressemblante','Retrouver la personne qui t’a volé ta cuillère','Mourir très vieux et très agaçant','Ouvrir une auberge avec l’or des autres','Faire dire « pardon » à un dragon','Visiter toutes les villes dont le nom finit en -bourg',
-  'Être invité à un banquet royal, puis réinvité','Trouver le meilleur fromage du monde connu','Que ton père dise une fois « bien joué »','Donner ton nom à une montagne','Rembourser absolument tout le monde','Voir la mer au moins une fois','Avoir une retraite ennuyeuse',
-  ['Battre quelqu’un de plus grand qu’une maison','bagarre'],['Fonder une école de combat portant ton nom','bagarre'],['Inventer un sort qui plie le linge','magie'],['Avoir une conversation franche avec la source de ta magie','magie'],['Réussir le casse dont on fera une chanson','autre'],['Cartographier un endroit d’où personne ne revient','autre']],
- secret:['Tu ne sais pas lire','C’est toi qui as brûlé la bibliothèque','Ta prime est plus élevée que celle du méchant','Le mentor que tu veux venger va très bien','Tu as peur des poules',
-  'Ton nom n’est pas ton nom','Tu es fiancé dans trois villes','Tu as fini second au concours de ton propre village','Tu écris de la poésie, et elle est mauvaise','Tu sais où est enterré le maire','Tu es de sang royal et ça t’ennuie','Tu as mangé la relique','Tu envoies la moitié de ton or à ta grand-mère',
-  ['Ton arme est en bois peint','bagarre'],['Tu t’évanouis à la vue du sang','bagarre'],['Tu as déjà été une grenouille, huit mois','magie'],['Ton meilleur sort, tu ne sais pas l’arrêter','magie'],['Tu informes le guet depuis deux ans','autre'],['Ta spécialité, tu l’as apprise dans un livre pour enfants','autre']],
- physique:['Un sourcil roussi qui ne repousse pas','Des mains beaucoup trop grandes','Une cicatrice en forme de point d’interrogation','Une dent en cuivre, astiquée chaque soir','Des yeux vairons',
-  'Un nez cassé trois fois, réparé deux','Un grain de beauté qui change de joue','Une voix beaucoup trop grave','Un sourire qui inquiète les commerçants','Des taches de rousseur jusqu’aux coudes','Une mèche blanche depuis un certain mardi','Un tatouage mal orthographié','Une démarche de canard pressé',
-  ['Des phalanges couvertes de cals','bagarre'],['Un cou plus large que la tête','bagarre'],['Des doigts tachés d’encre et de soufre','magie'],['Des pupilles qui luisent quand tu mens','magie'],['Un visage qu’on oublie aussitôt','autre'],['Des mains qui ne font aucun bruit','autre'],
-  ['Une corne limée de travers','Tieffelin Drakéide'],['Une aile froissée','Fée'],['Grand, et désolé de l’être','Goliath Orc Drakéide'],['Une barbe tressée de clochettes','Nain'],['Une queue qui trahit toutes tes émotions','Tabaxi Kobold Tieffelin'],['Des sabots cirés','Centaure']],
- vetements:['Une cape coupée dans un rideau','Des bottes rouges, non négociables','Un chapeau qui a connu trois propriétaires','Onze poches, dont une que tu ne retrouves pas','Une tenue de mariage, pas la tienne',
-  'Un manteau qui sent le fromage','Une écharpe de quatre mètres','Des gants dépareillés','Une ceinture à boucle en forme de truite','Un gilet brodé par une tante vindicative','Du noir intégral, plus une chaussette jaune','Une chemise de nuit portée avec aplomb','Des badges de toutes les foires du royaume',
-  ['Une armure une taille au-dessus','bagarre'],['Une épaulière unique, très commentée','bagarre'],['Une robe à étoiles cousues à la main','magie'],['Des amulettes, beaucoup trop d’amulettes','magie'],['Une capuche pour chaque humeur','autre'],['Un uniforme de livreur, au cas où','autre']],
-};
+// Listes : les vraies (listes.js), par niveau de sérieux ; tags ramenés aux noms affichés.
+const LISTES = {};
+for(const [n, listes] of Object.entries(NARRATIF)) for(const k in listes)
+  (LISTES[k] ??= []).push(...listes[k].map((e,i) => {
+    const [t, tags] = Array.isArray(e) ? e : [e, ''];
+    return {t, niveau:+n, rang:(i*37+11)%101, tags:tags.split(' ').map(x => noms(C)[x] || noms(R)[x] || x).join(' ')};
+  }).sort((x,y) => x.rang-y.rang));
 const EQUIP = {
  'Barbare':'Une grosse hache, des hachettes et un sac de baroudeur','Barde':'Une armure de cuir, deux dagues et ton instrument','Clerc':'Cotte de mailles, bouclier, masse et symbole sacré',
  'Druide':'Armure de cuir, faucille, bâton et herbier','Ensorceleur':'Une lance, deux dagues et un cristal','Guerrier':'Cotte de mailles, grande épée et fléau',
@@ -354,7 +340,12 @@ function fits(tags){
   const t = tags.split(' '), cl = t.filter(x => FAM.includes(x) || C[x]), ra = t.filter(x => R[x]);
   return (!s.classe || !cl.length || cl.includes(s.classe) || cl.includes(C[s.classe][1])) && (!s.race || !ra.length || ra.includes(s.race));
 }
-const items = k => LISTES[k].filter(e => fits(Array.isArray(e) ? e[1] : '')).map(e => Array.isArray(e) ? e[0] : e);
+function items(k){
+  // à tour de rôle entre les deux niveaux d'un demi-cran
+  const p = [...new Set([Math.floor(cfg.serieux), Math.ceil(cfg.serieux)])].map(n => LISTES[k].filter(e => e.niveau===n && fits(e.tags))), out = [];
+  for(let i = 0; p.some(l => i < l.length); i++) p.forEach(l => l[i] && out.push(l[i].t));
+  return out;
+}
 const post = k => !steps().slice(0, steps().indexOf('bs')).includes(k);
 function steps(){
   const L = ['door'], d = s.door;
@@ -381,7 +372,7 @@ function set(k, v){
     // changement après coup : les choix de liste devenus incompatibles sautent, pas les textes écrits
     if(bs && k==='classe' && !(first && post(k)) && !bs.c.includes(v)) delete s.bs;
     if(k==='classe' && oldSugg?.includes(s.hist) && !SUGG[C[v][1]].includes(s.hist)) delete s.hist;
-    for(const x in LISTES) if(typeof s[x]==='string' && s[x]!==LATER && !items(x).includes(s[x])) delete s[x];
+    for(const x in LISTES) if(typeof s[x]==='string' && s[x]!==LATER && !LISTES[x].some(e => e.t===s[x] && fits(e.tags))) delete s[x];
   }
 }
 function answer(k, v, from){
@@ -494,7 +485,7 @@ function swipeScreen(k){
   return title(SWIPE_Q[k]) + (bs ? btn('cfg', `Sérieux ${String(cfg.serieux).replace('.',',')} · ${nomType(cfg.type)}<svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>`, 'chip') : '') +
     `<div class="deck"><div class="under"></div><div class="under"></div>
       <div class="swipe" style="--c:${color}" aria-live="polite">${pic}
-        ${bs ? `<b>${it.t}</b><p>${it.d}</p><div class="links">${it.c.join(', ')}</div>` : `<p class="big">${it}</p>`}
+        ${bs ? `<b>${it.t}</b><p>${it.d}</p><div class="links">${it.c.join(', ')}</div>` : `<p class="big">${esc(it)}</p>`}
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
     <div class="count">${deck[k]+1} sur ${all.length}</div>
