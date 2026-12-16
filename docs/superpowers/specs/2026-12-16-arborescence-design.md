@@ -98,6 +98,20 @@ Une backstory est liée à une ou plusieurs classes et races. Après le choix :
 - une seule possibilité → proposée déjà cochée
 - un choix déjà fait par le joueur n'est jamais écrasé
 
+## Niveau de sérieux
+
+Chaque backstory a un niveau : 1 délire, 2 loufoque, 3 décalé, 4 aventure, 5 grave (dramatique, avec un détail décalé). Au moins 100 backstories par niveau, dont au moins 50 « quête d'une vie ».
+
+Le joueur règle le niveau de 1 à 5 par demi-crans, défaut 3. Un cran entier ne tire que dans son niveau ; un demi-cran mélange à parts égales le niveau d'en dessous et celui d'au-dessus. Le filtre de sérieux s'ajoute aux filtres classe, race et ambiance.
+
+## Type d'histoire
+
+Chaque backstory a un type :
+- `petrin`, « Je suis dans un drôle de pétrin, moi » : situation de départ qui se résout assez vite et ne se reproduira pas de la même manière, directement utilisable par le MJ.
+- `quete`, « La quête d'une vie » : ce qui emporte le perso toute sa vie, long terme, rebondissements imprévisibles. C'est ce qu'on vise en priorité.
+
+Réglage joueur : quête (défaut), pétrin, ou un intermédiaire qui sert un peu des deux.
+
 ## Tronc commun
 
 ```

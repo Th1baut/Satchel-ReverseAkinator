@@ -29,6 +29,28 @@ for (const r of races) {
 }
 ok(races.filter(r => r.mj).map(r => r.id).sort().join() === 'centaure,fee,gobelin,kobold,tabaxi', 'badges MJ inattendus');
 for (const h of historiques) refs(h.classes, `${h.id}.classes`);
+const raceIds = new Set(races.map(r => r.id)), titres = new Set();
+for (let n = 1; n <= 5; n++) {
+  let bs = [];
+  try { bs = load(`backstories/${n}.json`); } catch (e) { errs.push(`backstories/${n}.json : ${e.message}`); continue; }
+  ok(bs.length >= 100, `niveau ${n} : ${bs.length} backstories, minimum 100`);
+  const q = bs.filter(b => b.type === 'quete').length;
+  ok(q >= 50, `niveau ${n} : ${q} quêtes, minimum 50`);
+  const compte = {};
+  for (const b of bs) {
+    const ou = `backstories/${n} « ${b.titre} »`;
+    ok(str(b.titre) && str(b.texte), `${ou} : titre ou texte vide`);
+    ok(['petrin', 'quete'].includes(b.type), `${ou} : type invalide`);
+    ok(!titres.has(b.titre?.toLowerCase()), `${ou} : titre en double`);
+    titres.add(b.titre?.toLowerCase());
+    for (const [k, valide] of [['classes', ids], ['races', raceIds], ['ambiances', new Set(['bagarre', 'magie', 'autre'])]]) {
+      ok(b[k]?.length && new Set(b[k]).size === b[k].length && b[k].every(v => valide.has(v)), `${ou} : ${k} invalide ${JSON.stringify(b[k])}`);
+      for (const v of b[k] ?? []) compte[v] = (compte[v] ?? 0) + 1;
+    }
+  }
+  for (const [vals, min] of [[ids, 15], [raceIds, 10], [['bagarre', 'magie', 'autre'], 20]])
+    for (const v of vals) ok((compte[v] ?? 0) >= min, `niveau ${n} : ${v} servi ${compte[v] ?? 0} fois, minimum ${min}`);
+}
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log(`OK : ${classes.length} classes, ${races.length} races, ${historiques.length} historiques`);
 for (const c of classes) console.log(`  ${c.id} : ${historiques.filter(h => h.classes.includes(c.id)).map(h => h.id).join(', ')}`);

@@ -46,6 +46,13 @@ h1:focus-visible{outline:none}
 .btn.quiet:hover{background:var(--raised);color:var(--t1)}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 
+.chip{margin-top:12px;min-height:44px;font-size:14px;font-weight:400}
+.range{display:grid;gap:4px;margin-top:24px}
+.range>span{color:var(--t2);font-size:14px}
+.range output{font-weight:500}
+.range input{width:100%;height:44px;accent-color:var(--t1);cursor:pointer}
+.range small{display:flex;justify-content:space-between;color:var(--t3);font-size:12px}
+
 /* tuiles : grilles et questions courtes */
 .grid{display:grid;gap:8px;width:100%;margin-top:24px}
 .grid.cards{grid-template-columns:repeat(3,1fr)}
@@ -196,11 +203,24 @@ h1:focus-visible{outline:none}
     <div class="row"><button class="btn" autofocus>Annuler</button><button class="btn danger" value="ok">Recommencer</button></div>
   </form>
 </dialog>
+<dialog id="cfg" aria-labelledby="cfg-t">
+  <form method="dialog">
+    <h2 id="cfg-t">Quel genre d’histoire ?</h2>
+    <label class="range"><span>Niveau de sérieux</span><output id="o-serieux"></output>
+      <input type="range" id="r-serieux" min="1" max="5" step="0.5">
+      <small><span>Délire</span><span>Grave</span></small></label>
+    <label class="range"><span>De pétrin à quête</span><output id="o-type"></output>
+      <input type="range" id="r-type" min="0" max="2" step="1">
+      <small><span>Drôle de pétrin</span><span>Quête d’une vie</span></small></label>
+    <div class="row"><button class="btn primary">Voir les histoires</button></div>
+  </form>
+</dialog>
 <nav class="bag" hidden aria-label="Ta sacoche">
   <div class="slots"></div>
   <div class="pouch"><span class="l">Ta sacoche</span><i></i><span class="r"></span></div>
 </nav>
 
+<script src="backstories.js"></script>
 <script>
 // Données de démo. L'app réelle aura ses propres fichiers (CRA-3 à CRA-5).
 const C = { // classe : couleur, famille, emblème (viewBox 100)
@@ -241,57 +261,17 @@ const SUGG = {
  autre:['Charlatan','Guide','Artiste','Criminel','Voyageur','Marchand'],
 };
 const H_DESC = {Acolyte:'Tu as balayé un temple pendant des années',Artisan:'Tes mains savent faire un truc vendable',Artiste:'On t’a déjà lancé des légumes, et des pièces',Charlatan:'Tu as eu trois noms cette année',Criminel:'Tu connais la sortie de secours',Ermite:'Les gens, ça va un moment',Fermier:'Tu as déjà gagné contre une oie',Garde:'Tu as dit « halte » des milliers de fois',Guide:'Tu sais quel champignon ne pas lécher',Marchand:'Tout a un prix, même ça',Marin:'Tu marches bizarre sur la terre ferme',Noble:'Quelqu’un a toujours porté tes valises',Sage:'Tu as lu la note de bas de page',Scribe:'Ton écriture est ta meilleure arme',Soldat:'Tu dors debout, au choix',Voyageur:'Aucune ville ne t’a gardé longtemps'};
-// Backstories : [titre, texte, famille ou classes, races qui collent bien]. Une famille vaut pour ses 4 classes.
+// Backstories : les vraies (backstories.js), ramenées aux noms affichés.
 const FAM = ['bagarre','magie','autre'];
-const BS = [
- ['Le duel repoussé','Tu as provoqué un champion en duel à dix ans. Il a dit « reviens quand tu seras grand ». Tu es grand.','bagarre','Goliath Humain Orc Nain'],
- ['Dernier de la portée','Tes onze frères sont devenus de terribles seigneurs de guerre. Toi tu voudrais juste un bain chaud, mais la famille insiste.','bagarre','Kobold Orc Gobelin Drakéide'],
- ['Le serment bête','Tu as juré de ne jamais reculer devant une porte. Personne ne t’avait parlé des portes tambour.','bagarre','Nain Centaure Goliath Aasimar'],
- ['L’erreur de bannière','Tu as chargé héroïquement pendant toute une bataille. Du mauvais côté. Les deux camps veulent te parler.','bagarre','Centaure Humain Tabaxi'],
- ['La revanche de la taverne','Une grand-mère t’a mis au tapis en une gifle. Tu t’entraînes depuis six ans pour la revanche.','bagarre','Halfelin Gnome Nain'],
- ['Le champion de rien','Tu es invaincu en tournoi parce que tes adversaires tombent malades. Ça commence à se savoir.','bagarre','Elfe Fée Tieffelin'],
- ['Prime familiale','Ta propre mère a mis ta tête à prix, pour que tu rentres dîner. La somme est flatteuse.','bagarre','Orc Drakéide Gobelin'],
- ['Le pont','On t’a ordonné de tenir un pont jusqu’à nouvel ordre. C’était il y a neuf ans et la rivière a séché.','bagarre','Nain Goliath Aasimar'],
- ['Doublure','Tu remplaçais un héros célèbre quand il avait la flemme. Il est mort et personne n’a remarqué.','bagarre','Humain Tabaxi Halfelin'],
- ['Le colis','Tu escortes une caisse jusqu’à la capitale. Interdit de l’ouvrir. Depuis trois jours elle ronronne.','bagarre','Kobold Centaure Gnome'],
- ['Force tranquille','Tu as renversé une charrette pour sauver un chat. Le chat était au marquis, la charrette aussi.','bagarre','Goliath Orc Fée'],
- ['La liste','Tu tiens la liste de ceux qui ont ri de ton casque. Elle est longue et tu as commencé par la fin.','bagarre','Elfe Tieffelin Drakéide'],
-
- ['Service après-vente','Ton patron d’outre-monde t’a donné des pouvoirs contre une petite faveur. La faveur est à sa septième version.','Occultiste Ensorceleur','Tieffelin Aasimar Humain'],
- ['Héritage explosif','Ta grand-mère t’a légué son grimoire. Elle a collé des recettes de tarte dedans et tu ne sais plus lequel des deux tu lances.','Magicien','Gnome Elfe Kobold'],
- ['Faux prophète','Tu as inventé un dieu pour vendre des bougies. Le dieu existe, et il veut sa part.','Clerc','Aasimar Humain Tabaxi'],
- ['L’ombre en grève','Ton ombre a cessé de te suivre après un sort raté. Elle envoie des cartes postales.','magie','Tieffelin Elfe Fée'],
- ['Prophétie à deux places','Une prophétie annonce ta gloire ou celle de ta voisine. Ta voisine prend une avance inquiétante.','magie','Humain Gnome Halfelin'],
- ['Le premier miracle','Ton premier prodige a transformé un mariage en pluie de harengs. On t’a prié d’aller progresser ailleurs.','magie','Kobold Gobelin Aasimar'],
- ['Le familier déçu','Une créature ancienne devait se lier à un élu. Elle est tombée sur toi et elle le vit mal.','magie','Drakéide Tabaxi Nain'],
- ['Trois vœux','Un génie t’a accordé trois vœux. Tu as utilisé les deux premiers pour annuler le premier.','magie','Centaure Orc Humain'],
- ['Allergie','La magie coule en toi et elle te fait éternuer. Certains éternuements ont rasé des granges.','magie','Fée Goliath Gnome'],
- ['La date','Tu as lu le jour de ta mort dans une flaque. C’est un mardi. Depuis tu es insupportable le lundi.','magie','Elfe Tieffelin Halfelin'],
- ['Lettre au mauvais destinataire','Un pouvoir immense devait aller à ton cousin. Il y a eu une faute dans le prénom.','magie','Nain Orc Drakéide'],
- ['La tour louée','Tu loues une chambre dans une tour arcane. Les étages changent de place et le loyer augmente.','magie','Gobelin Kobold Humain'],
- ['L’étoile têtue','Une étoile filante s’est plantée dans ton jardin. Elle te parle la nuit et elle a des opinions.','magie','Aasimar Centaure Fée'],
- ['Exorcisme partiel','Un esprit t’a possédé, on en a retiré les trois quarts. Le dernier quart commente tes repas.','magie','Tabaxi Goliath Tieffelin'],
- ['Le cierge','Tant qu’une certaine bougie brûle, tu ne peux pas mourir. Il en reste quatre centimètres.','magie','Halfelin Humain Gnome'],
-
- ['L’enterré par erreur','Ton village t’a enterré avec les honneurs. Tu dormais. Depuis, revenir serait franchement gênant.','autre','Halfelin Nain Gnome'],
- ['Le canard','Un canard sait ce que tu as fait. Il te suit de ville en ville et il devient plus gros.','Druide Rôdeur Barde','Elfe Gobelin Fée Centaure'],
- ['Vol à la bonne adresse','Tu as cambriolé la maison d’un capitaine du guet. Il t’a trouvé du potentiel.','Roublard','Tabaxi Halfelin Tieffelin'],
- ['Tube de l’été','Ta chanson sur un baron incapable a fait le tour du royaume. Le baron a les moyens d’embaucher des assassins mélomanes.','Barde','Fée Tabaxi Elfe'],
- ['La carte fausse','Tu as vendu cent cartes d’un trésor inventé. Quelqu’un l’a trouvé. Tu exiges des explications.','autre','Kobold Gobelin Humain'],
- ['Ville suivante','Tu as été poliment prié de quitter dix-sept villes. Tu vises la collection complète.','autre','Tabaxi Halfelin Tieffelin'],
- ['Témoin de trop','Tu as vu le duc enterrer quelque chose à trois heures du matin. Il t’a vu le voir. Vous vous saluez.','autre','Elfe Gnome Aasimar'],
- ['Le sosie','Tu ressembles trait pour trait à une personne recherchée. Elle vit très bien sous ton nom.','autre','Humain Drakéide Orc'],
- ['Dette de jeu','Tu dois une vache, deux ans de loyer et un coude à une confrérie. Ils acceptent les acomptes.','autre','Nain Gobelin Centaure'],
- ['La saison de trop','Tu as suivi une piste si longtemps que tu as oublié ce que tu cherchais. Tu es très proche du but.','autre','Centaure Elfe Goliath'],
- ['Élevé par les blaireaux','Des blaireaux t’ont élevé jusqu’à tes huit ans. Tes manières de table font débat.','autre','Orc Kobold Fée'],
- ['L’héritage encombrant','Ton oncle t’a légué une auberge, ses dettes et un ours. L’ours a un contrat de travail.','autre','Gnome Nain Humain'],
- ['Porte-malheur','On t’embauche pour aller porter malheur chez la concurrence. Les affaires marchent fort.','autre','Tieffelin Fée Gobelin'],
- ['Le messager','Tu portes une lettre d’amour depuis onze ans. Les deux destinataires déménagent sans cesse.','autre','Aasimar Tabaxi Drakéide'],
- ['Guide officiel','Tu fais visiter des ruines en inventant leur histoire. Une de tes inventions vient de se réveiller.','autre','Goliath Halfelin Kobold'],
-].map(([t,d,c,r])=>{
-  const cl = FAM.includes(c) ? Object.keys(C).filter(k => C[k][1]===c) : c.split(' ');
-  return {t, d, c:cl, r:r.split(' '), a:C[cl[0]][1]};
-});
+const slug = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const noms = o => Object.fromEntries(Object.keys(o).map(k => [slug(k), k]));
+const BS = BACKSTORIES.map(b => ({t:b.titre, d:b.texte, c:b.classes.map(x => noms(C)[x]), r:b.races.map(x => noms(R)[x]), a:b.ambiances, niveau:b.niveau, type:b.type}));
+const NIVEAUX = ['Délire','Loufoque','Décalé','Aventure','Grave'];
+const TYPES = [['petrin','Drôle de pétrin'],['mix','Un peu des deux'],['quete','Quête d’une vie']];
+const CFG0 = {serieux:3, type:'quete'};
+let cfg = {...CFG0};
+const nomSerieux = v => Number.isInteger(v) ? NIVEAUX[v-1] : `Entre ${NIVEAUX[Math.floor(v)-1].toLowerCase()} et ${NIVEAUX[Math.ceil(v)-1].toLowerCase()}`;
+const nomType = v => TYPES.find(t => t[0]===v)[1];
 // Listes : texte seul = pour tout le monde, [texte, tags] = réservé à ces familles, classes ou races.
 const LISTES = {
  trait:['Tu donnes un surnom à tous les monstres','Tu notes tes repas dans un carnet, avec une note sur 20','Tu dis toujours la vérité aux animaux','Tu salues les portes avant de les ouvrir','Tu connais une anecdote sur chaque champignon','Tu ris une seconde après tout le monde',
@@ -419,18 +399,22 @@ function drop(k, a){
 }
 function bsDeck(){
   const q = {q1:['bagarre','autre','autre','magie'], q2:['bagarre','magie','autre','autre'], q3:['magie','bagarre','autre','magie']};
-  // la classe est un filtre dur ; race puis ambiance ne font que trier, donc ce sont elles qu'on lâche
-  const amb = FAM.includes(s.amb) ? s.amb : null, scored = BS.filter(b => !s.classe || b.c.includes(s.classe)).map((b,i) => {
-    let n = 0, full = true;
-    if(s.race){ if(b.r.includes(s.race)) n += 20; }
-    if(amb){ if(b.a===amb) n += 10; else full = false; }
-    if(s.door==='D') for(const k in q) if(b.a===q[k][s[k]]) n += 3;
-    if(s.amb==='hasard') n += (i*7+3)%10;
-    return {b, n, i, full};
-  }).sort((x,y) => y.n-x.n || x.i-y.i);
-  const full = scored.filter(x => x.full), rest = scored.filter(x => !x.full);
-  const size = s.door==='D' ? 12 : Math.max(12, full.length);
-  return full.concat(rest).slice(0, size).map(x => x.b);
+  const amb = FAM.includes(s.amb) ? s.amb : null;
+  const score = b => {
+    let n = s.race && b.r.includes(s.race) ? 20 : 0;
+    if(amb && b.a.includes(amb)) n += 10;
+    if(s.door==='D') for(const k in q) if(b.a.includes(q[k][s[k]])) n += 3;
+    return n;
+  };
+  // classe, sérieux et type filtrent ; race et ambiance ne font que trier
+  const niveaux = [...new Set([Math.floor(cfg.serieux), Math.ceil(cfg.serieux)])], types = cfg.type==='mix' ? ['quete','petrin'] : [cfg.type];
+  const paquets = niveaux.flatMap(n => types.map(t => BS
+    .filter(b => b.niveau===n && b.type===t && (!s.classe || b.c.includes(s.classe)))
+    .map((b,i) => [b, score(b), (i*37+11)%101]).sort((x,y) => y[1]-x[1] || x[2]-y[2]).map(x => x[0])));
+  // à tour de rôle, pour qu'un demi-cran ou « un peu des deux » mélange à parts égales
+  const out = [];
+  for(let i = 0; paquets.some(p => i < p.length); i++) paquets.forEach(p => p[i] && out.push(p[i]));
+  return out;
 }
 
 // Rendu
@@ -507,7 +491,7 @@ function swipeScreen(k){
   const color = bs ? C[cl][0] : COL[k];
   const pic = bs ? fig(s.race || it.r[0], cl)
     : k==='physique' ? fig(s.race, null) : k==='vetements' ? fig(s.race, s.classe) : glyph(k);
-  return title(SWIPE_Q[k]) +
+  return title(SWIPE_Q[k]) + (bs ? btn('cfg', `Sérieux ${String(cfg.serieux).replace('.',',')} · ${nomType(cfg.type)}<svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"/></svg>`, 'chip') : '') +
     `<div class="deck"><div class="under"></div><div class="under"></div>
       <div class="swipe" style="--c:${color}" aria-live="polite">${pic}
         ${bs ? `<b>${it.t}</b><p>${it.d}</p><div class="links">${it.c.join(', ')}</div>` : `<p class="big">${it}</p>`}
@@ -634,12 +618,25 @@ document.addEventListener('click', e => {
     if(cur==='hist') deck.hist = (deck.hist+3) % SUGG[C[s.classe][1]].length;
     else { const n = cur==='bs'?5:3, next = deck[cur] - deck[cur]%n + n; deck[cur] = next < pool(cur).length ? next : 0; }
   }
+  else if(a==='cfg') return openCfg();
   else if(a==='print') return print();
   else if(a==='edit-classe' || a==='edit-race'){ cur = a.slice(5); showAll = true; }
-  else if(a==='reset'){ const d = document.getElementById('ask'); d.returnValue = ''; d.onclose = () => { if(d.returnValue==='ok'){ s = {}; go('home'); render(); } }; d.showModal(); }
+  else if(a==='reset'){ const d = document.getElementById('ask'); d.returnValue = ''; d.onclose = () => { if(d.returnValue==='ok'){ s = {}; cfg = {...CFG0}; go('home'); render(); } }; d.showModal(); }
   render();
   if(a==='write') app.querySelector('textarea').focus();
 });
+
+const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type');
+function showCfg(){
+  document.getElementById('o-serieux').textContent = `${String(cfg.serieux).replace('.',',')} · ${nomSerieux(cfg.serieux)}`;
+  document.getElementById('o-type').textContent = nomType(cfg.type);
+}
+function openCfg(){
+  rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0]===cfg.type);
+  showCfg(); dlg.showModal();
+}
+dlg.addEventListener('input', () => { cfg = {serieux:+rS.value, type:TYPES[rT.value][0]}; showCfg(); });
+dlg.addEventListener('close', () => { deck.bs = 0; render(); });
 
 app.addEventListener('input', e => {
   if(e.target.id==='own') e.target.form.querySelector('.btn').disabled = !e.target.value.trim();
