@@ -15,9 +15,9 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Rôdeur':['#b8c94a','<path d="M26 6c58 18 58 70 0 88" fill="none" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M26 6v88M6 50h76" stroke="#141415" stroke-width="5"/><path d="m96 50-26-17v34Z"/>'],
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
-const R = { // race : peau, traits du visage, échelle x et y de la tête
- 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point',.935,1], 'Gnome':['#f2a98c','lobe nose stache',.75,.6075],
- 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls',.75,.75], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard helm',.8,.8],
+const R = { // race : peau, traits du visage, échelle x et y de la tête, échelle du corps
+ 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point',.935,1], 'Gnome':['#f2a98c','lobe nose stache',.75,.6075,.65],
+ 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls',.75,.75,.65], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard helm',.8,.8,.85],
  'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','cat hair'],
  'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
 };
@@ -45,8 +45,12 @@ function face(race){
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
   return `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
 }
-const fig = (race, classe) => `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/><g transform="translate(40 6) scale(1.2)">${face(race)}</g>
-  <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></svg>`;
+const fig = (race, classe) => {
+  const k = R[race][4] ?? 1; // le haut du corps est à 84 du bas : la tête descend d'autant
+  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/>
+  <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></g>
+  <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race)}</g></svg>`;
+};
 
 document.querySelector('.fan').innerHTML = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]]
   .map(([c,r,k,a]) => `<div style="--c:${c};transform:rotate(${a}deg)">${fig(r,k)}</div>`).join('');
