@@ -235,12 +235,24 @@ function redessine(a){
   etape.querySelector(`[data-do=${a}]`)?.focus({preventScroll:true});
 }
 
+function ecranRecap(){
+  const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
+    const t = k === 'bs' && s.bs?.titre ? `${s.bs.titre}. ${s.bs.texte}` : montre(k);
+    return `<div class="f"><div><dt>${NOM[k]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
+      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button></div>`;
+  }).join('');
+  const cl = montre('classe'), ra = montre('race');
+  return `<h1 tabindex="-1">Ta carte de perso</h1>
+    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl)}<b>${cl}</b><span>${ra}, niveau 1</span><div class="name">Nom<i></i></div></div>
+      <dl class="fields">${rows}</dl></div>
+    <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
+      <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
+      ${btn('reset', 'Recommencer au début', 'danger')}</div>`;
+}
+
 function ecran(k){
   if(k === 'bs') return ecranBs();
-  // provisoire : liste des réponses, sans carte de perso ni impression
-  if(k === 'recap') return `<h1 tabindex="-1">Ton perso</h1><p class="sub">Récap provisoire (CRA-13)</p>
-    <dl class="recap">${SAC.map(x => { const t = montre(x); return `<div class="f"><div><dt>${NOM[x]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
-      <button class="btn quiet" data-edit="${x}" aria-label="Modifier : ${NOM[x]}">Modifier</button></div>`; }).join('')}</dl>`;
+  if(k === 'recap') return ecranRecap();
   const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x, plusTard = btn('later', 'Je verrai plus tard', 'quiet');
   if(e.mine && ecrire) return `<h1 tabindex="-1">${e.titre}</h1>${formulaire(k, e.mine, 'Revenir aux propositions')}<div class="row">${plusTard}</div>`;
   options = e.options();
@@ -307,6 +319,7 @@ document.addEventListener('click', e => {
   }
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
+  else if(a === 'print') print();
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
   else if(a === 'reset'){
     const d = document.getElementById('ask');
