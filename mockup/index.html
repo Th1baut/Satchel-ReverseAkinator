@@ -17,11 +17,19 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webki
 :focus-visible{outline:2px solid var(--t1);outline-offset:2px}
 svg{display:block}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px}
-.logo{font:600 32px/1 var(--display)}
-.icobtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 8px;border-radius:10px;color:var(--t2);min-width:96px;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
-.icobtn:hover{background:var(--raised);color:var(--t1)}
-header .sp{width:96px}
+header{display:grid;gap:8px;padding:12px 16px 8px}
+.logo{font:600 32px/1 var(--display);justify-self:start}
+header .nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.icobtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:10px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;transition:background-color 150ms var(--ease)}
+.icobtn:hover{background:#2e2e31}
+@media(max-width:480px){.icobtn{padding:0 12px;font-size:14px}.icobtn .i{display:none}}
+.icobtn[data-do=reset],.btn.danger{background:#e8807b;color:var(--ink);box-shadow:none}
+.icobtn[data-do=reset]:hover,.btn.danger:hover{background:#ee9793}
+dialog{margin:auto;width:min(360px,calc(100% - 32px));padding:24px;border:0;border-radius:16px;background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+dialog::backdrop{background:#000a}
+dialog h2{font:600 32px/1.05 var(--display)}
+dialog p{color:var(--t2);margin-top:8px}
+dialog .row{margin-top:24px}
 .i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:8px 16px 144px;display:flex;flex-direction:column;align-items:center}
 main.enter>*{animation:enter 320ms var(--ease) both}
@@ -109,7 +117,6 @@ h1:focus-visible{outline:none}
 /* accueil */
 .home{flex:1;display:grid;gap:32px;align-content:center;justify-items:center;width:100%;padding:16px 24px 48px}
 .home h1{font-size:44px;max-width:14ch}
-.home .logo{font-size:64px}
 .home .txt{display:grid;gap:20px;justify-items:center;text-align:center}
 .home .txt p{color:var(--t2);max-width:32ch;font-size:17px}
 .home .btn{min-height:64px;font-size:20px;padding:12px 28px;border-radius:14px}
@@ -144,7 +151,6 @@ h1:focus-visible{outline:none}
   .home{grid-template-columns:1fr 1fr;align-items:center;max-width:1160px;margin:0 auto;gap:64px}
   .home .txt{justify-items:start;text-align:left;gap:28px}
   .home h1{font-size:68px;text-align:left}
-  .home .logo{font-size:80px}
   .fan{transform:scale(1.5)}
   .sheet{display:grid;grid-template-columns:320px 1fr}
   .hero{justify-content:center}
@@ -175,11 +181,21 @@ h1:focus-visible{outline:none}
 </style>
 </head>
 <body>
-<header hidden>
-  <button class="icobtn" data-do="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Retour</button>
-  <span class="logo">Satchel</span><span class="sp"></span>
+<header>
+  <span class="logo">Satchel</span>
+  <div class="nav">
+    <button class="icobtn" data-do="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Étape précédente</button>
+    <button class="icobtn" data-do="reset"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Recommencer au début</button>
+  </div>
 </header>
 <main id="app"></main>
+<dialog id="ask" aria-labelledby="ask-t">
+  <form method="dialog">
+    <h2 id="ask-t">On recommence ?</h2>
+    <p>Ta sacoche sera vidée et ton perso en cours sera perdu</p>
+    <div class="row"><button class="btn" autofocus>Annuler</button><button class="btn danger" value="ok">Recommencer</button></div>
+  </form>
+</dialog>
 <nav class="bag" hidden aria-label="Ta sacoche">
   <div class="slots"></div>
   <div class="pouch"><span class="l">Ta sacoche</span><i></i><span class="r"></span></div>
@@ -514,11 +530,11 @@ function recapScreen(){
   return title('Ta carte de perso') +
     `<div class="sheet"><div class="hero" style="--c:${C[s.classe][0]}">${fig(s.race, s.classe)}<b>${s.classe}</b><span>${s.race}, niveau 1</span><div class="name">Nom<i></i></div></div>
       <dl class="fields">${rows}</dl></div>
-    <div class="row acts">${btn('print','<svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z"/></svg>Imprimer','primary')}${btn('edit-classe','Changer de classe')}${btn('edit-race','Changer de race')}${btn('reset','Recommencer','quiet')}</div>`;
+    <div class="row acts">${btn('print','<svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z"/></svg>Imprimer','primary')}${btn('edit-classe','Changer de classe')}${btn('edit-race','Changer de race')}${btn('reset','Recommencer au début','danger')}</div>`;
 }
 function homeScreen(){
   const fan = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]];
-  return `<div class="home"><div class="txt"><span class="logo">Satchel</span>
+  return `<div class="home"><div class="txt">
       <h1 tabindex="-1">Ton prochain perso ne sera pas banal</h1>
       <p>Quelques questions, des cartes à garder ou à jeter, et tu repars avec un perso de niveau 1 pour DD5</p>
       ${btn('start','Créer un nouveau perso !','primary')}</div>
@@ -529,7 +545,7 @@ let last = null;
 function render(){
   if(cur!=='home'){ const L = steps(), open = firstOpen(); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(open)) cur = open; }
   const home = cur==='home';
-  document.querySelector('header').hidden = home;
+  document.querySelector('header .nav').hidden = home;
   document.querySelector('.bag').hidden = home;
   app.style.cssText = home ? 'max-width:none;padding:0' : '';
   app.innerHTML = home ? homeScreen()
@@ -620,7 +636,7 @@ document.addEventListener('click', e => {
   }
   else if(a==='print') return print();
   else if(a==='edit-classe' || a==='edit-race'){ cur = a.slice(5); showAll = true; }
-  else if(a==='reset'){ s = {}; go('home'); }
+  else if(a==='reset'){ const d = document.getElementById('ask'); d.returnValue = ''; d.onclose = () => { if(d.returnValue==='ok'){ s = {}; go('home'); render(); } }; d.showModal(); }
   render();
   if(a==='write') app.querySelector('textarea').focus();
 });
@@ -635,7 +651,7 @@ app.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if(!SWIPE_Q[cur] || writing===cur || e.target.closest?.('textarea,input') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(!SWIPE_Q[cur] || writing===cur || document.querySelector('dialog[open]') || e.target.closest?.('textarea,input') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ e.preventDefault(); decide(e.key==='ArrowRight'); }
 });
 
