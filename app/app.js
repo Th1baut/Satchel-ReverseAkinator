@@ -31,7 +31,7 @@ function face(race){
   if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/>`);
   if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${skin}"/>`);
   const oreilles = (x, rx, ry) => p.push([x, 100 - x].map(cx => `<ellipse cx="${cx}" cy="51" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${cx}" cy="51" rx="${rx * .55}" ry="${ry * .6}" fill="#141415" fill-opacity=".14"/>`).join(''));
-  if(h('feuille')) oreilles(15, 15, 20);
+  if(h('feuille')) oreilles(18, 12, 15);
   if(h('mini')) oreilles(20, 10, 13);
   p.push(h('carre') ? `<path d="M24 42a26 26 0 0 1 52 0V84q0 4-4 4H28q-4 0-4-4Z" fill="${skin}"/>`
     : `<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
