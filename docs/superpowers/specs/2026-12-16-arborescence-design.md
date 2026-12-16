@@ -123,7 +123,10 @@ T8. Équipement             [packs de la classe] + [je sais pas, choisis pour mo
 
 - « ← Retour » sur tous les écrans ; changer un choix ne réinitialise que ce qui en dépend
 - Pas de « plus tard » sur classe, race et backstory : la suite en dépend
-- Moins de 5 backstories pour un filtre : on complète en lâchant d'abord l'ambiance, puis la race, puis la classe
+- Moins de 5 backstories pour un filtre : on complète en lâchant d'abord l'ambiance, puis la race. Jamais la classe
+- Toutes les propositions collent aux choix déjà faits (pas d'histoire de guerrier pour un magicien), historiques suggérés compris
+- Les propositions tournent en boucle : on ne tombe jamais à court
+- Champ libre « écris la tienne » sur backstory, trait, défaut, but, secret, look physique et vêtements
 
 ## Ce que ça impose aux tâches suivantes
 

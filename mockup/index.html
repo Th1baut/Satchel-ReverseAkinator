@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satchel, ton prochain perso DD5</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#ededed14;--t1:#ededed;--t2:#a1a1a6;--t3:#919197;--ink:#141415;
+  --ease:cubic-bezier(.22,1,.36,1);--display:'Grenze Gotisch',Georgia,serif;--bag:#8a4b2a;--bag2:#6f3a1f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t1);font:400 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--t1);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px}
+.logo{font:600 32px/1 var(--display)}
+.icobtn{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 8px;border-radius:10px;color:var(--t2);min-width:96px;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
+.icobtn:hover{background:var(--raised);color:var(--t1)}
+header .sp{width:96px}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:8px 16px 144px;display:flex;flex-direction:column;align-items:center}
+main.enter>*{animation:enter 320ms var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;max-width:20ch;outline:none}
+h1:focus-visible{outline:none}
+.sub{color:var(--t2);text-align:center;margin-top:8px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 20px;border-radius:10px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;transition:background-color 150ms var(--ease),transform 150ms var(--ease)}
+.btn:hover{background:#2e2e31}
+.btn:active,.tile:active{transform:scale(.98)}
+.btn.primary{background:var(--t1);color:var(--ink)}
+.btn.primary:hover{background:#fff}
+.btn.quiet{background:none;box-shadow:none;color:var(--t2);font-weight:400}
+.btn.quiet:hover{background:var(--raised);color:var(--t1)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+
+/* tuiles : grilles et questions courtes */
+.grid{display:grid;gap:8px;width:100%;margin-top:24px}
+.grid.cards{grid-template-columns:repeat(3,1fr)}
+.grid.duo{grid-template-columns:repeat(2,1fr);max-width:560px}
+.grid.list{grid-template-columns:1fr;max-width:480px}
+.tile{position:relative;border-radius:16px;background:var(--c);color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:8px;gap:4px;font-weight:500;transition:transform 150ms var(--ease)}
+.tile svg{width:100%;flex:1;min-height:0}
+.cards .tile{aspect-ratio:3/4;font-size:14px;text-align:center}
+.cards .tile.race{background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.duo .tile{aspect-ratio:4/5;padding:12px;font-size:17px;line-height:1.2}
+.list .tile{flex-direction:row;align-items:center;gap:16px;min-height:88px;font-size:18px;padding:12px}
+.list .tile svg{width:64px;height:64px;flex:none}
+.tile small{display:block;font-weight:400;font-size:14px;line-height:1.3}
+.tile:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.cards .tile.race:hover{box-shadow:inset 0 0 0 1px #ededed4d}
+.tile[aria-pressed=true]{outline:3px solid var(--t1);outline-offset:2px}
+.badge{position:absolute;top:4px;left:4px;right:4px;background:var(--t1);color:var(--ink);border-radius:12px 12px 6px 6px;font-size:11px;line-height:14px;padding:3px 2px;font-weight:500}
+.tile.race.mj svg{margin-top:28px}
+.plain .tile{aspect-ratio:auto;min-height:52px;justify-content:center;text-align:center;background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line);font-weight:400;font-size:15px}
+
+/* swipe */
+.deck{position:relative;width:min(100%,328px);height:clamp(280px,calc(100dvh - 470px),440px);margin-top:20px}
+.deck .under{position:absolute;inset:0;border-radius:20px;background:var(--raised);transform:rotate(3deg)}
+.deck .under+.under{transform:rotate(-2deg);background:var(--card)}
+.swipe{position:absolute;inset:0;border-radius:20px;background:var(--c);color:var(--ink);display:flex;flex-direction:column;padding:16px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;transform-origin:50% 120%}
+.swipe.drag{cursor:grabbing}
+.swipe.back{transition:transform 300ms var(--ease),opacity 300ms var(--ease)}
+.swipe svg{width:100%;flex:1;min-height:0;pointer-events:none}
+.swipe b{font:600 27px/1.05 var(--display);text-align:center;margin-top:8px}
+.swipe p{text-align:center;margin-top:8px;font-size:16px;line-height:1.35;text-wrap:balance}
+.swipe p.big{font-size:20px;font-weight:500}
+.swipe .links{font-size:13px;text-align:center;margin-top:12px}
+.stamp{position:absolute;top:20px;padding:8px 14px;border-radius:10px;background:var(--ink);color:var(--t1);font-weight:500;opacity:0;pointer-events:none}
+.stamp.yes{left:16px;transform:rotate(-8deg)}
+.stamp.no{right:16px;transform:rotate(8deg)}
+.count{color:var(--t3);font-size:13px;font-variant-numeric:tabular-nums;margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,328px);margin-top:8px}
+.pair .btn{padding:8px 8px}
+.pair+.row{margin-top:4px}
+
+.write{width:min(100%,328px);margin-top:20px;border-radius:20px;background:var(--c);color:var(--ink);padding:16px;display:grid;gap:12px}
+.write label{font-weight:500}
+.write textarea{width:100%;height:176px;resize:none;border:0;border-radius:8px;padding:12px;background:var(--t1);color:var(--ink);font:400 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+.write textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.write .btn{background:var(--ink);color:var(--t1)}
+.write .btn:disabled{opacity:.35;cursor:default}
+.write .btn.quiet{background:none;color:var(--ink)}
+.write .btn.quiet:hover{background:#14141514}
+
+/* sacoche */
+.bag{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);z-index:5;pointer-events:none}
+.slots{display:flex;justify-content:center;gap:2px;padding:0 8px;pointer-events:auto}
+.slot{position:relative;width:31px;height:52px;border-radius:7px 7px 0 0;display:flex;justify-content:center;padding-top:8px;background:var(--raised);color:var(--t3);transform:translateY(20px);transition:transform 300ms var(--ease),background-color 300ms var(--ease)}
+.slot:disabled{cursor:default}
+.slot.on{background:var(--c);color:var(--ink);box-shadow:0 0 0 1px var(--bg);transform:translateY(0)}
+.slot.on:hover,.slot.on:focus-visible{transform:translateY(-6px)}
+.slot.later{background:var(--bg);box-shadow:inset 0 0 0 1.5px #ededed59;color:var(--t2);transform:translateY(8px)}
+.slot.cur{color:var(--t1);box-shadow:inset 0 0 0 1.5px var(--t1)}
+.slot.on.cur{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.slot .i{width:20px;height:20px}
+.pouch{position:relative;margin-top:-16px;height:64px;background:var(--bag);border-radius:20px 20px 0 0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:auto}
+.pouch::before{content:"";position:absolute;inset:6px 8px auto;height:40px;border-radius:14px 14px 28px 28px;background:var(--bag2)}
+.pouch span{position:relative;font-size:13px;font-variant-numeric:tabular-nums}
+.pouch i{position:absolute;top:36px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:6px;background:#f2c14e}
+.pouch span.l{margin-right:auto;padding:0 0 4px 28px}
+.pouch span.r{padding:0 28px 4px 0}
+.fly{position:fixed;z-index:10;border-radius:12px;pointer-events:none;transform-origin:0 0}
+
+/* accueil */
+.home{flex:1;display:grid;gap:32px;align-content:center;justify-items:center;width:100%;padding:16px 24px 48px}
+.home h1{font-size:44px;max-width:14ch}
+.home .logo{font-size:64px}
+.home .txt{display:grid;gap:20px;justify-items:center;text-align:center}
+.home .txt p{color:var(--t2);max-width:32ch;font-size:17px}
+.home .btn{min-height:64px;font-size:20px;padding:12px 28px;border-radius:14px}
+.fan{position:relative;width:300px;height:270px}
+.fan div{position:absolute;left:66px;top:12px;width:168px;height:236px;border-radius:18px;padding:12px;background:var(--c);transform-origin:50% 130%;box-shadow:0 8px 24px #0006}
+.fan svg{width:100%;height:100%}
+
+/* récap */
+.sheet{width:100%;max-width:880px;margin-top:20px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.hero{background:var(--c);color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:16px 20px 20px;text-align:center}
+.hero svg{width:200px;height:200px}
+.hero b{font:600 40px/1 var(--display);margin-top:8px}
+.hero span{margin-top:4px}
+.name{width:100%;display:flex;gap:8px;align-items:flex-end;margin-top:20px;font-size:14px}
+.name i{flex:1;border-bottom:1.5px solid currentColor}
+.fields{padding:8px 12px 12px}
+.f{display:grid;grid-template-columns:1fr 44px;align-items:start;padding:12px 0 8px 8px;border-top:1px solid var(--line)}
+.f:first-child{border-top:0}
+.f dt{font-size:13px;color:var(--t3)}
+.f dd{margin-top:2px;overflow-wrap:anywhere}
+.f>div{min-width:0}
+.f .blank{height:52px;background:linear-gradient(var(--line) 0 0) 0 25px/100% 1px no-repeat,linear-gradient(var(--line) 0 0) 0 51px/100% 1px no-repeat}
+.f button{height:44px;display:grid;place-items:center;border-radius:10px;color:var(--t2)}
+.f button:hover{background:var(--raised);color:var(--t1)}
+
+@media (min-width:900px){
+  .grid.cards{grid-template-columns:repeat(6,1fr)}
+  .grid.cards.n15{grid-template-columns:repeat(5,1fr);max-width:860px}
+  .grid.cards.few{grid-template-columns:repeat(4,1fr);max-width:720px}
+  .grid.duo{grid-template-columns:repeat(4,1fr);max-width:960px}
+  .deck{height:clamp(300px,calc(100dvh - 430px),440px)}
+  .home{grid-template-columns:1fr 1fr;align-items:center;max-width:1160px;margin:0 auto;gap:64px}
+  .home .txt{justify-items:start;text-align:left;gap:28px}
+  .home h1{font-size:68px;text-align:left}
+  .home .logo{font-size:80px}
+  .fan{transform:scale(1.5)}
+  .sheet{display:grid;grid-template-columns:320px 1fr}
+  .hero{justify-content:center}
+  .row.acts{order:1;margin-top:20px}
+  h1:has(~.sheet){order:0}
+  .sheet{order:2}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff;color:#000;display:block;min-height:0;font-size:11pt}
+  header,.bag,.row,.f button,h1,.sub,.fly{display:none!important}
+  main{padding:0;display:block;max-width:none}
+  main>*{animation:none!important}
+  .sheet{display:block;margin:0;max-width:none;background:#fff;box-shadow:none;border:1.5pt solid #000;border-radius:5mm}
+  .hero{background:#fff;color:#000;border-bottom:1.5pt solid #000;padding:4mm 8mm}
+  .hero svg{width:34mm;height:34mm;filter:grayscale(1) contrast(1.1)}
+  .hero b{font-size:26pt;margin-top:2mm}
+  .name{margin-top:6mm}
+  .fields{padding:1mm 6mm 2mm;columns:2;column-gap:8mm}
+  .f{display:block;padding:2.5mm 0;border-top:.5pt solid #999;break-inside:avoid}
+  .f dt{color:#444;font-size:9pt}
+  .f dd{font-size:10.5pt}
+  .f .blank{height:15mm;background:none;border-bottom:.5pt solid #000}
+}
+</style>
+</head>
+<body>
+<header hidden>
+  <button class="icobtn" data-do="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Retour</button>
+  <span class="logo">Satchel</span><span class="sp"></span>
+</header>
+<main id="app"></main>
+<nav class="bag" hidden aria-label="Ta sacoche">
+  <div class="slots"></div>
+  <div class="pouch"><span class="l">Ta sacoche</span><i></i><span class="r"></span></div>
+</nav>
+
+<script>
+// Données de démo. L'app réelle aura ses propres fichiers (CRA-3 à CRA-5).
+const C = { // classe : couleur, famille, emblème (viewBox 100)
+ 'Barbare':['#e4572e','bagarre','<rect x="46" y="14" width="9" height="76" rx="4"/><path d="M46 18C10 8 10 68 46 58ZM55 18c36-10 36 50 0 40Z"/>'],
+ 'Barde':['#f08cc0','autre','<g transform="rotate(35 50 50)"><rect x="45" y="6" width="10" height="50" rx="4"/><ellipse cx="50" cy="66" rx="28" ry="30"/><circle cx="50" cy="62" r="10" fill="#fff"/></g>'],
+ 'Clerc':['#f2c14e','magie','<circle cx="50" cy="50" r="22"/><path d="M50 4v16M50 80v16M4 50h16M80 50h16M17 17l12 12M71 71l12 12M83 17 71 29M29 71 17 83" stroke="#141415" stroke-width="9" stroke-linecap="round"/>'],
+ 'Druide':['#7bb661','autre','<path d="M50 6C92 30 92 72 50 94 8 72 8 30 50 6Z"/><path d="M50 26v58M50 48l20-14M50 66 30 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>'],
+ 'Ensorceleur':['#ff7a6b','magie','<path d="M50 4c6 24 34 34 34 62a34 30 0 0 1-68 0C16 46 30 36 32 20c10 8 12 16 12 24 8-12 10-26 6-40Z"/><circle cx="50" cy="70" r="13" fill="#fff"/>'],
+ 'Guerrier':['#a9b4c2','bagarre','<path d="M50 4 88 18v32c0 24-20 38-38 46-18-8-38-22-38-46V18Z"/><path d="M50 22v54M28 42h44" stroke="#fff" stroke-width="10"/>'],
+ 'Magicien':['#6fa8f5','magie','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="m50 34 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#fff"/>'],
+ 'Moine':['#4fc1b0','bagarre','<circle cx="50" cy="50" r="44"/><path d="M50 14a18 18 0 0 1 0 36 18 18 0 0 0 0 36 36 36 0 0 0 0-72Z" fill="#fff"/>'],
+ 'Occultiste':['#b993e8','magie','<path d="M4 50Q50-6 96 50 50 106 4 50Z"/><circle cx="50" cy="50" r="23" fill="#fff"/><ellipse cx="50" cy="50" rx="8" ry="21"/>'],
+ 'Paladin':['#9ad7f0','bagarre','<path d="M50 2 62 18v48H38V18Z"/><rect x="16" y="62" width="68" height="13" rx="6"/><rect x="44" y="72" width="12" height="18"/><circle cx="50" cy="91" r="9"/>'],
+ 'Rôdeur':['#b8c94a','autre','<path d="M26 6c58 18 58 70 0 88" fill="none" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M26 6v88M6 50h76" stroke="#141415" stroke-width="5"/><path d="m96 50-26-17v34Z"/>'],
+ 'Roublard':['#e39a4c','autre','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
+};
+const R = { // race : peau, traits du visage
+ 'Aasimar':['#f4d9a6','halo'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#cfe3b4','point'], 'Gnome':['#f2a98c','point nose'],
+ 'Goliath':['#b9c2cc','marks'], 'Halfelin':['#eebd9b','curls'], 'Humain':['#d99a78','hair'], 'Nain':['#e8a48f','beard'],
+ 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f','snout big'], 'Centaure':['#c28a5e','cat hair'],
+ 'Fée':['#d9b6f2','wings point'], 'Tabaxi':['#f0b24f','cat snout'], 'Gobelin':['#a7c957','big nose'],
+};
+const MJ = ['Kobold','Centaure','Fée','Tabaxi','Gobelin'];
+const HABITUEL = { // [classiques, exotiques]
+ 'Aasimar':['Clerc Paladin Occultiste','Roublard Barbare Barde'], 'Drakéide':['Paladin Guerrier Ensorceleur','Barde Roublard Druide'],
+ 'Elfe':['Rôdeur Magicien Druide','Barbare Paladin Moine'], 'Gnome':['Magicien Roublard Barde','Barbare Paladin Guerrier'],
+ 'Goliath':['Barbare Guerrier Paladin','Magicien Barde Roublard'], 'Halfelin':['Roublard Barde Rôdeur','Barbare Occultiste Paladin'],
+ 'Humain':['Guerrier Clerc Magicien','Moine Druide Occultiste'], 'Nain':['Guerrier Clerc Barbare','Barde Ensorceleur Moine'],
+ 'Orc':['Barbare Guerrier Rôdeur','Magicien Barde Moine'], 'Tieffelin':['Occultiste Ensorceleur Roublard','Clerc Paladin Druide'],
+ 'Kobold':['Roublard Ensorceleur Rôdeur','Paladin Barbare Moine'], 'Centaure':['Rôdeur Druide Guerrier','Roublard Moine Magicien'],
+ 'Fée':['Barde Druide Ensorceleur','Barbare Guerrier Paladin'], 'Tabaxi':['Roublard Moine Barde','Paladin Clerc Barbare'],
+ 'Gobelin':['Roublard Rôdeur Guerrier','Clerc Paladin Magicien'],
+};
+const HIST = 'Acolyte Artisan Artiste Charlatan Criminel Ermite Fermier Garde Guide Marchand Marin Noble Sage Scribe Soldat Voyageur'.split(' ');
+const SUGG = {
+ bagarre:['Soldat','Fermier','Garde','Marin','Noble','Artisan'],
+ magie:['Sage','Acolyte','Ermite','Scribe','Noble','Charlatan'],
+ autre:['Charlatan','Guide','Artiste','Criminel','Voyageur','Marchand'],
+};
+const H_DESC = {Acolyte:'Tu as balayé un temple pendant des années',Artisan:'Tes mains savent faire un truc vendable',Artiste:'On t’a déjà lancé des légumes, et des pièces',Charlatan:'Tu as eu trois noms cette année',Criminel:'Tu connais la sortie de secours',Ermite:'Les gens, ça va un moment',Fermier:'Tu as déjà gagné contre une oie',Garde:'Tu as dit « halte » des milliers de fois',Guide:'Tu sais quel champignon ne pas lécher',Marchand:'Tout a un prix, même ça',Marin:'Tu marches bizarre sur la terre ferme',Noble:'Quelqu’un a toujours porté tes valises',Sage:'Tu as lu la note de bas de page',Scribe:'Ton écriture est ta meilleure arme',Soldat:'Tu dors debout, au choix',Voyageur:'Aucune ville ne t’a gardé longtemps'};
+// Backstories : [titre, texte, famille ou classes, races qui collent bien]. Une famille vaut pour ses 4 classes.
+const FAM = ['bagarre','magie','autre'];
+const BS = [
+ ['Le duel repoussé','Tu as provoqué un champion en duel à dix ans. Il a dit « reviens quand tu seras grand ». Tu es grand.','bagarre','Goliath Humain Orc Nain'],
+ ['Dernier de la portée','Tes onze frères sont devenus de terribles seigneurs de guerre. Toi tu voudrais juste un bain chaud, mais la famille insiste.','bagarre','Kobold Orc Gobelin Drakéide'],
+ ['Le serment bête','Tu as juré de ne jamais reculer devant une porte. Personne ne t’avait parlé des portes tambour.','bagarre','Nain Centaure Goliath Aasimar'],
+ ['L’erreur de bannière','Tu as chargé héroïquement pendant toute une bataille. Du mauvais côté. Les deux camps veulent te parler.','bagarre','Centaure Humain Tabaxi'],
+ ['La revanche de la taverne','Une grand-mère t’a mis au tapis en une gifle. Tu t’entraînes depuis six ans pour la revanche.','bagarre','Halfelin Gnome Nain'],
+ ['Le champion de rien','Tu es invaincu en tournoi parce que tes adversaires tombent malades. Ça commence à se savoir.','bagarre','Elfe Fée Tieffelin'],
+ ['Prime familiale','Ta propre mère a mis ta tête à prix, pour que tu rentres dîner. La somme est flatteuse.','bagarre','Orc Drakéide Gobelin'],
+ ['Le pont','On t’a ordonné de tenir un pont jusqu’à nouvel ordre. C’était il y a neuf ans et la rivière a séché.','bagarre','Nain Goliath Aasimar'],
+ ['Doublure','Tu remplaçais un héros célèbre quand il avait la flemme. Il est mort et personne n’a remarqué.','bagarre','Humain Tabaxi Halfelin'],
+ ['Le colis','Tu escortes une caisse jusqu’à la capitale. Interdit de l’ouvrir. Depuis trois jours elle ronronne.','bagarre','Kobold Centaure Gnome'],
+ ['Force tranquille','Tu as renversé une charrette pour sauver un chat. Le chat était au marquis, la charrette aussi.','bagarre','Goliath Orc Fée'],
+ ['La liste','Tu tiens la liste de ceux qui ont ri de ton casque. Elle est longue et tu as commencé par la fin.','bagarre','Elfe Tieffelin Drakéide'],
+
+ ['Service après-vente','Ton patron d’outre-monde t’a donné des pouvoirs contre une petite faveur. La faveur est à sa septième version.','Occultiste Ensorceleur','Tieffelin Aasimar Humain'],
+ ['Héritage explosif','Ta grand-mère t’a légué son grimoire. Elle a collé des recettes de tarte dedans et tu ne sais plus lequel des deux tu lances.','Magicien','Gnome Elfe Kobold'],
+ ['Faux prophète','Tu as inventé un dieu pour vendre des bougies. Le dieu existe, et il veut sa part.','Clerc','Aasimar Humain Tabaxi'],
+ ['L’ombre en grève','Ton ombre a cessé de te suivre après un sort raté. Elle envoie des cartes postales.','magie','Tieffelin Elfe Fée'],
+ ['Prophétie à deux places','Une prophétie annonce ta gloire ou celle de ta voisine. Ta voisine prend une avance inquiétante.','magie','Humain Gnome Halfelin'],
+ ['Le premier miracle','Ton premier prodige a transformé un mariage en pluie de harengs. On t’a prié d’aller progresser ailleurs.','magie','Kobold Gobelin Aasimar'],
+ ['Le familier déçu','Une créature ancienne devait se lier à un élu. Elle est tombée sur toi et elle le vit mal.','magie','Drakéide Tabaxi Nain'],
+ ['Trois vœux','Un génie t’a accordé trois vœux. Tu as utilisé les deux premiers pour annuler le premier.','magie','Centaure Orc Humain'],
+ ['Allergie','La magie coule en toi et elle te fait éternuer. Certains éternuements ont rasé des granges.','magie','Fée Goliath Gnome'],
+ ['La date','Tu as lu le jour de ta mort dans une flaque. C’est un mardi. Depuis tu es insupportable le lundi.','magie','Elfe Tieffelin Halfelin'],
+ ['Lettre au mauvais destinataire','Un pouvoir immense devait aller à ton cousin. Il y a eu une faute dans le prénom.','magie','Nain Orc Drakéide'],
+ ['La tour louée','Tu loues une chambre dans une tour arcane. Les étages changent de place et le loyer augmente.','magie','Gobelin Kobold Humain'],
+ ['L’étoile têtue','Une étoile filante s’est plantée dans ton jardin. Elle te parle la nuit et elle a des opinions.','magie','Aasimar Centaure Fée'],
+ ['Exorcisme partiel','Un esprit t’a possédé, on en a retiré les trois quarts. Le dernier quart commente tes repas.','magie','Tabaxi Goliath Tieffelin'],
+ ['Le cierge','Tant qu’une certaine bougie brûle, tu ne peux pas mourir. Il en reste quatre centimètres.','magie','Halfelin Humain Gnome'],
+
+ ['L’enterré par erreur','Ton village t’a enterré avec les honneurs. Tu dormais. Depuis, revenir serait franchement gênant.','autre','Halfelin Nain Gnome'],
+ ['Le canard','Un canard sait ce que tu as fait. Il te suit de ville en ville et il devient plus gros.','Druide Rôdeur Barde','Elfe Gobelin Fée Centaure'],
+ ['Vol à la bonne adresse','Tu as cambriolé la maison d’un capitaine du guet. Il t’a trouvé du potentiel.','Roublard','Tabaxi Halfelin Tieffelin'],
+ ['Tube de l’été','Ta chanson sur un baron incapable a fait le tour du royaume. Le baron a les moyens d’embaucher des assassins mélomanes.','Barde','Fée Tabaxi Elfe'],
+ ['La carte fausse','Tu as vendu cent cartes d’un trésor inventé. Quelqu’un l’a trouvé. Tu exiges des explications.','autre','Kobold Gobelin Humain'],
+ ['Ville suivante','Tu as été poliment prié de quitter dix-sept villes. Tu vises la collection complète.','autre','Tabaxi Halfelin Tieffelin'],
+ ['Témoin de trop','Tu as vu le duc enterrer quelque chose à trois heures du matin. Il t’a vu le voir. Vous vous saluez.','autre','Elfe Gnome Aasimar'],
+ ['Le sosie','Tu ressembles trait pour trait à une personne recherchée. Elle vit très bien sous ton nom.','autre','Humain Drakéide Orc'],
+ ['Dette de jeu','Tu dois une vache, deux ans de loyer et un coude à une confrérie. Ils acceptent les acomptes.','autre','Nain Gobelin Centaure'],
+ ['La saison de trop','Tu as suivi une piste si longtemps que tu as oublié ce que tu cherchais. Tu es très proche du but.','autre','Centaure Elfe Goliath'],
+ ['Élevé par les blaireaux','Des blaireaux t’ont élevé jusqu’à tes huit ans. Tes manières de table font débat.','autre','Orc Kobold Fée'],
+ ['L’héritage encombrant','Ton oncle t’a légué une auberge, ses dettes et un ours. L’ours a un contrat de travail.','autre','Gnome Nain Humain'],
+ ['Porte-malheur','On t’embauche pour aller porter malheur chez la concurrence. Les affaires marchent fort.','autre','Tieffelin Fée Gobelin'],
+ ['Le messager','Tu portes une lettre d’amour depuis onze ans. Les deux destinataires déménagent sans cesse.','autre','Aasimar Tabaxi Drakéide'],
+ ['Guide officiel','Tu fais visiter des ruines en inventant leur histoire. Une de tes inventions vient de se réveiller.','autre','Goliath Halfelin Kobold'],
+].map(([t,d,c,r])=>{
+  const cl = FAM.includes(c) ? Object.keys(C).filter(k => C[k][1]===c) : c.split(' ');
+  return {t, d, c:cl, r:r.split(' '), a:C[cl[0]][1]};
+});
+// Listes : texte seul = pour tout le monde, [texte, tags] = réservé à ces familles, classes ou races.
+const LISTES = {
+ trait:['Tu donnes un surnom à tous les monstres','Tu notes tes repas dans un carnet, avec une note sur 20','Tu dis toujours la vérité aux animaux','Tu salues les portes avant de les ouvrir','Tu connais une anecdote sur chaque champignon','Tu ris une seconde après tout le monde',
+  'Tu collectionnes les cailloux de chaque donjon','Tu racontes la fin des histoires en premier','Tu as un proverbe pour tout, souvent faux','Tu fais confiance aux chats et à personne d’autre','Tu dors n’importe où, y compris debout','Tu remercies les gens deux fois','Tu comptes les marches de tous les escaliers',
+  ['Tu évalues chaque pièce selon les meubles à lancer','bagarre'],['Tu t’échauffes avant une conversation difficile','bagarre'],['Tu corriges la prononciation des incantations ennemies','magie'],['Tu parles à ta magie comme à un chien','magie'],['Tu sais où est la sortie avant d’être entré','autre'],['Tu as un faux nom prêt pour chaque occasion','autre']],
+ defaut:['Tu ne peux pas laisser un levier non tiré','Tu mens sur ton âge, dans les deux sens','Tu prêtes de l’argent que tu n’as pas','Tu te vexes quand un ennemi ne te cible pas','Tu fais confiance à quiconque porte un beau chapeau','Tu as le mal de mer, de cheval et d’escalier',
+  'Tu adoptes toutes les créatures blessées','Tu ne retiens aucun prénom','Tu dis « qu’est-ce qui pourrait mal tourner »','Tu négocies même quand on t’offre','Tu goûtes les potions pour vérifier','Tu gardes rancune aux objets','Tu promets avant de réfléchir',
+  ['Tu ne sais pas refuser un bras de fer','bagarre'],['Tu casses une chaise par auberge, par principe','bagarre'],['Tu lances un sort là où un « pardon » suffisait','magie'],['Tu lis les inscriptions maudites à voix haute','magie'],['Tu empoches les cuillères','autre'],['Tu mens même quand la vérité t’arrange','autre']],
+ but:['Avoir une statue de toi, ressemblante','Retrouver la personne qui t’a volé ta cuillère','Mourir très vieux et très agaçant','Ouvrir une auberge avec l’or des autres','Faire dire « pardon » à un dragon','Visiter toutes les villes dont le nom finit en -bourg',
+  'Être invité à un banquet royal, puis réinvité','Trouver le meilleur fromage du monde connu','Que ton père dise une fois « bien joué »','Donner ton nom à une montagne','Rembourser absolument tout le monde','Voir la mer au moins une fois','Avoir une retraite ennuyeuse',
+  ['Battre quelqu’un de plus grand qu’une maison','bagarre'],['Fonder une école de combat portant ton nom','bagarre'],['Inventer un sort qui plie le linge','magie'],['Avoir une conversation franche avec la source de ta magie','magie'],['Réussir le casse dont on fera une chanson','autre'],['Cartographier un endroit d’où personne ne revient','autre']],
+ secret:['Tu ne sais pas lire','C’est toi qui as brûlé la bibliothèque','Ta prime est plus élevée que celle du méchant','Le mentor que tu veux venger va très bien','Tu as peur des poules',
+  'Ton nom n’est pas ton nom','Tu es fiancé dans trois villes','Tu as fini second au concours de ton propre village','Tu écris de la poésie, et elle est mauvaise','Tu sais où est enterré le maire','Tu es de sang royal et ça t’ennuie','Tu as mangé la relique','Tu envoies la moitié de ton or à ta grand-mère',
+  ['Ton arme est en bois peint','bagarre'],['Tu t’évanouis à la vue du sang','bagarre'],['Tu as déjà été une grenouille, huit mois','magie'],['Ton meilleur sort, tu ne sais pas l’arrêter','magie'],['Tu informes le guet depuis deux ans','autre'],['Ta spécialité, tu l’as apprise dans un livre pour enfants','autre']],
+ physique:['Un sourcil roussi qui ne repousse pas','Des mains beaucoup trop grandes','Une cicatrice en forme de point d’interrogation','Une dent en cuivre, astiquée chaque soir','Des yeux vairons',
+  'Un nez cassé trois fois, réparé deux','Un grain de beauté qui change de joue','Une voix beaucoup trop grave','Un sourire qui inquiète les commerçants','Des taches de rousseur jusqu’aux coudes','Une mèche blanche depuis un certain mardi','Un tatouage mal orthographié','Une démarche de canard pressé',
+  ['Des phalanges couvertes de cals','bagarre'],['Un cou plus large que la tête','bagarre'],['Des doigts tachés d’encre et de soufre','magie'],['Des pupilles qui luisent quand tu mens','magie'],['Un visage qu’on oublie aussitôt','autre'],['Des mains qui ne font aucun bruit','autre'],
+  ['Une corne limée de travers','Tieffelin Drakéide'],['Une aile froissée','Fée'],['Grand, et désolé de l’être','Goliath Orc Drakéide'],['Une barbe tressée de clochettes','Nain'],['Une queue qui trahit toutes tes émotions','Tabaxi Kobold Tieffelin'],['Des sabots cirés','Centaure']],
+ vetements:['Une cape coupée dans un rideau','Des bottes rouges, non négociables','Un chapeau qui a connu trois propriétaires','Onze poches, dont une que tu ne retrouves pas','Une tenue de mariage, pas la tienne',
+  'Un manteau qui sent le fromage','Une écharpe de quatre mètres','Des gants dépareillés','Une ceinture à boucle en forme de truite','Un gilet brodé par une tante vindicative','Du noir intégral, plus une chaussette jaune','Une chemise de nuit portée avec aplomb','Des badges de toutes les foires du royaume',
+  ['Une armure une taille au-dessus','bagarre'],['Une épaulière unique, très commentée','bagarre'],['Une robe à étoiles cousues à la main','magie'],['Des amulettes, beaucoup trop d’amulettes','magie'],['Une capuche pour chaque humeur','autre'],['Un uniforme de livreur, au cas où','autre']],
+};
+const EQUIP = {
+ 'Barbare':'Une grosse hache, des hachettes et un sac de baroudeur','Barde':'Une armure de cuir, deux dagues et ton instrument','Clerc':'Cotte de mailles, bouclier, masse et symbole sacré',
+ 'Druide':'Armure de cuir, faucille, bâton et herbier','Ensorceleur':'Une lance, deux dagues et un cristal','Guerrier':'Cotte de mailles, grande épée et fléau',
+ 'Magicien':'Deux dagues, une robe, un bâton et ton grimoire','Moine':'Une lance, cinq dagues et de quoi bricoler','Occultiste':'Armure de cuir, faucille et un livre louche',
+ 'Paladin':'Cotte de mailles, bouclier, épée longue et javelines','Rôdeur':'Cuir clouté, cimeterre, épée courte et arc long','Roublard':'Armure de cuir, dagues, arc court et outils de voleur',
+};
+
+// libellés des étapes : question, nom court, icône de sacoche
+const ICO = {
+ classe:'M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z', race:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21a7 7 0 0 1 14 0',
+ bs:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zv14', hist:'M4 21V10l8-7 8 7v11ZM10 21v-6h4v6',
+ trait:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4L9.500 9Z', defaut:'M13 2 4 14h7l-1 8 9-12h-7Z',
+ but:'M5 22V3h14l-3 5 3 5H5', secret:'M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4',
+ physique:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', vetements:'M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z',
+ equip:'M14.500 17.500 3 6V3h3l11.500 11.500M13 19l6-6M16 16l5 5',
+};
+const NOM = {classe:'Classe',race:'Race',bs:'Backstory',hist:'Historique',trait:'Trait',defaut:'Défaut',but:'But',secret:'Secret',physique:'Physique',vetements:'Vêtements',equip:'Équipement'};
+const SWIPE_Q = {bs:'Laquelle est ta vie',trait:'Un trait qui te ressemble',defaut:'Ton plus beau défaut',but:'Tu cours après quoi',secret:'Personne ne doit savoir',physique:'On remarque quoi en premier',vetements:'Tu portes quoi'};
+const BAG = Object.keys(NOM), LATER = '__later';
+const COL = {race:'#f2a98c',bs:'#ff7a6b',hist:'#f2c14e',trait:'#7bb661',defaut:'#e4572e',but:'#6fa8f5',secret:'#b993e8',physique:'#4fc1b0',vetements:'#f08cc0',equip:'#a9b4c2'};
+
+// Illustrations
+const svg = (body, vb='0 0 100 100') => `<svg viewBox="${vb}" fill="#141415" aria-hidden="true">${body}</svg>`;
+function face(race){
+  const [skin, f] = R[race] || ['#ededed',''], h = k => f.includes(k), p = [];
+  if(h('halo')) p.push('<ellipse cx="50" cy="10" rx="30" ry="7" fill="none" stroke="#f2c14e" stroke-width="5"/>');
+  if(h('wings')) p.push('<g fill="#9ad7f0"><ellipse cx="11" cy="42" rx="12" ry="28" transform="rotate(-20 11 42)"/><ellipse cx="89" cy="42" rx="12" ry="28" transform="rotate(20 89 42)"/></g>');
+  if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
+  if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/>`);
+  if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/>`);
+  if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${skin}"/>`);
+  p.push(`<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
+  if(h('hair')) p.push('<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="#4a3228"/>');
+  if(h('curls')) p.push('<g fill="#6f3a1f"><circle cx="31" cy="25" r="13"/><circle cx="50" cy="17" r="14"/><circle cx="69" cy="25" r="13"/></g>');
+  if(h('marks')) p.push('<path d="M38 18v18M50 16v14M62 18v18" stroke="#4c5663" stroke-width="5" stroke-linecap="round"/>');
+  if(h('beard')) p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/>');
+  if(h('snout')) p.push('<ellipse cx="50" cy="70" rx="21" ry="15" fill="#fff" fill-opacity=".35"/>');
+  p.push('<circle cx="38" cy="48" r="5.5"/><circle cx="62" cy="48" r="5.5"/>');
+  if(h('nose')) p.push('<path d="M50 48 61 68H39Z" fill="#141415" fill-opacity=".22"/>');
+  p.push(`<rect x="39" y="${h('beard')?70:73}" width="22" height="5" rx="2.5"/>`);
+  if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
+  return p.join('');
+}
+const emb = c => C[c] ? C[c][2] : '';
+function fig(race, classe){
+  return svg(`<path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/><g transform="translate(40 6) scale(1.2)">${race&&R[race]?face(race):'<rect x="24" y="16" width="52" height="72" rx="26"/><g fill="#fff"><circle cx="38" cy="48" r="5.5"/><circle cx="62" cy="48" r="5.5"/></g>'}</g>
+  ${classe?`<circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${emb(classe)}</g>`:''}`, '0 0 200 200');
+}
+const glyph = k => svg(`<circle cx="50" cy="50" r="48" fill="#141415"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></g>`);
+
+// État et parcours
+let s = {}, cur = 'home', deck = {}, showAll = false, writing = null;
+const own = v => v?.own !== undefined;
+const go = k => { cur = k; showAll = false; deck = {}; writing = own(s[k]) ? k : null; };
+// Une entrée de liste colle si ses tags de classe/famille et ses tags de race collent aux choix faits.
+function fits(tags){
+  if(!tags) return true;
+  const t = tags.split(' '), cl = t.filter(x => FAM.includes(x) || C[x]), ra = t.filter(x => R[x]);
+  return (!s.classe || !cl.length || cl.includes(s.classe) || cl.includes(C[s.classe][1])) && (!s.race || !ra.length || ra.includes(s.race));
+}
+const items = k => LISTES[k].filter(e => fits(Array.isArray(e) ? e[1] : '')).map(e => Array.isArray(e) ? e[0] : e);
+const post = k => !steps().slice(0, steps().indexOf('bs')).includes(k);
+function steps(){
+  const L = ['door'], d = s.door;
+  if(d==='A'){ L.push('classe','a2'); if(s.a2==='oui') L.push('race'); if(s.a2==='histoire') L.push('amb'); }
+  if(d==='B'){ L.push('race','style'); if(s.style==='sais') L.push('faire'); if(s.faire!=='aucune') L.push('classe'); }
+  if(d==='C') L.push('amb');
+  if(d==='D') L.push('q1','q2','q3');
+  L.push('bs');
+  if(!L.includes('classe')) L.push('classe');
+  if(!L.includes('race')) L.push('race');
+  return L.concat('hist','trait','defaut','but','secret','physique','vetements','equip','recap');
+}
+const firstOpen = () => steps().find(k => k==='recap' || s[k]===undefined);
+const DEPEND = {door:Object.keys(NOM).concat('a2','amb','style','faire','q1','q2','q3'), a2:['race','amb','bs'], amb:['bs'], style:['faire','classe','bs'], faire:['classe','bs'], q1:['bs'], q2:['bs'], q3:['bs']};
+function set(k, v){
+  if(s[k]!==v){
+    const first = s[k]===undefined, oldSugg = s._c && SUGG[C[s._c][1]];
+    (DEPEND[k]||[]).forEach(x => { if(!own(s[x])) delete s[x]; });
+    s[k] = v; deck = {};
+    if(k!=='classe' && k!=='race') return;
+    if(k==='classe'){ delete s.equip; s._c = v; }
+    const bs = s.bs && !own(s.bs) && s.bs;
+    if(bs && k==='race' && !post(k) && !bs.r.includes(v)) delete s.bs;
+    // changement après coup : les choix de liste devenus incompatibles sautent, pas les textes écrits
+    if(bs && k==='classe' && !(first && post(k)) && !bs.c.includes(v)) delete s.bs;
+    if(k==='classe' && oldSugg?.includes(s.hist) && !SUGG[C[v][1]].includes(s.hist)) delete s.hist;
+    for(const x in LISTES) if(typeof s[x]==='string' && s[x]!==LATER && !items(x).includes(s[x])) delete s[x];
+  }
+}
+function answer(k, v, from){
+  const rect = from && from.getBoundingClientRect();
+  set(k, v); go(firstOpen()); render();
+  if(rect && BAG.includes(k) && v!==LATER) drop(k, rect);
+}
+function drop(k, a){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const slot = document.querySelector(`[data-slot=${k}]`), b = slot.getBoundingClientRect(), e = document.createElement('div');
+  e.className = 'fly';
+  Object.assign(e.style, {left:a.left+'px', top:a.top+'px', width:a.width+'px', height:a.height+'px', background:getComputedStyle(slot).getPropertyValue('--c')});
+  document.body.append(e);
+  e.animate([{}, {transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${31/a.width},${52/a.height})`, opacity:.6}], {duration:420, easing:'cubic-bezier(.22,1,.36,1)'}).onfinish = () => e.remove();
+}
+function bsDeck(){
+  const q = {q1:['bagarre','autre','autre','magie'], q2:['bagarre','magie','autre','autre'], q3:['magie','bagarre','autre','magie']};
+  // la classe est un filtre dur ; race puis ambiance ne font que trier, donc ce sont elles qu'on lâche
+  const amb = FAM.includes(s.amb) ? s.amb : null, scored = BS.filter(b => !s.classe || b.c.includes(s.classe)).map((b,i) => {
+    let n = 0, full = true;
+    if(s.race){ if(b.r.includes(s.race)) n += 20; }
+    if(amb){ if(b.a===amb) n += 10; else full = false; }
+    if(s.door==='D') for(const k in q) if(b.a===q[k][s[k]]) n += 3;
+    if(s.amb==='hasard') n += (i*7+3)%10;
+    return {b, n, i, full};
+  }).sort((x,y) => y.n-x.n || x.i-y.i);
+  const full = scored.filter(x => x.full), rest = scored.filter(x => !x.full);
+  const size = s.door==='D' ? 12 : Math.max(12, full.length);
+  return full.concat(rest).slice(0, size).map(x => x.b);
+}
+
+// Rendu
+const app = document.getElementById('app');
+const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tile = (k, v, color, pic, label, extra='') => `<button class="tile ${extra}" style="--c:${color}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${s[k]===v||extra.includes('pre')}">${pic}<span>${label}</span></button>`;
+const title = (t, sub) => `<h1 tabindex="-1">${t}</h1>${sub?`<p class="sub">${sub}</p>`:''}`;
+const btn = (act, label, cls='') => `<button class="btn ${cls}" data-do="${act}">${label}</button>`;
+const LATERBTN = btn('later','Je verrai plus tard','quiet');
+
+const Q = { // questions courtes : [valeur, libellé, couleur, illustration]
+ door:['Tu pars de quoi ?','','duo',[['A','Une classe','#6fa8f5',svg(emb('Magicien'))],['B','Une race','#7bb661',svg(face('Gobelin'))],['C','Une histoire','#f2c14e',glyph('bs')],['D','Aucune idée','#f08cc0',svg('<circle cx="50" cy="50" r="48"/><path d="M34 38c0-22 34-22 32 0-1 12-16 12-16 27" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="81" r="7" fill="#fff"/>')]]],
+ a2:['Tu as une idée de race ?','','list',[['oui','Oui','#7bb661',svg(face('Tabaxi'))],['histoire','Non, mais une idée d’histoire','#f2c14e',glyph('bs')],['sais','Je sais pas','#a9b4c2',glyph('secret')]]],
+ amb0:['Plutôt quoi ?','','list',[['bagarre','Bagarre','#e4572e',svg(emb('Barbare'))],['magie','Magie','#b993e8',svg(emb('Occultiste'))],['autre','Autre','#e39a4c',svg(emb('Roublard'))]]],
+ ambC:['Quel genre d’histoire ?','','list',[['bagarre','Bagarre','#e4572e',svg(emb('Barbare'))],['magie','Magie','#b993e8',svg(emb('Occultiste'))],['hasard','Fais-moi des suggestions','#f2c14e',glyph('trait')]]],
+ style:['Tu la joues comment ?','','list',[['classique','Classique<small>Les classes qu’on attend</small>','#a9b4c2',svg(emb('Guerrier'))],['exotique','Exotique<small>Les classes qu’on n’attend pas</small>','#f08cc0',svg(emb('Barde'))],['sais','Je sais pas','#f2c14e',glyph('secret')]]],
+ faire:['Tu veux faire quoi ?','','list',[['bagarre','Cogner','#e4572e',svg(emb('Barbare'))],['magie','Lancer des sorts','#b993e8',svg(emb('Occultiste'))],['autre','Autre chose<small>Ruse, parole, nature</small>','#7bb661',svg(emb('Druide'))],['aucune','Aucune idée','#a9b4c2',glyph('secret')]]],
+ q1:['Une porte fermée, tu fais quoi ?','Question 1 sur 3','duo',[[0,'Je la défonce','#e4572e',svg(emb('Barbare'))],[1,'Je la crochète','#e39a4c',svg(emb('Roublard'))],[2,'Je lui parle','#f08cc0',svg(emb('Barde'))],[3,'Je la fais exploser','#ff7a6b',svg(emb('Ensorceleur'))]]],
+ q2:['On dira quoi à ton enterrement ?','Question 2 sur 3','duo',[[0,'Quel courage','#a9b4c2',svg(emb('Guerrier'))],[1,'Quel génie','#6fa8f5',svg(emb('Magicien'))],[2,'Quel escroc','#e39a4c',svg(emb('Roublard'))],[3,'Mais c’était qui ?','#4fc1b0',glyph('race')]]],
+ q3:['Ton pire ennemi ?','Question 3 sur 3','duo',[[0,'Un dieu','#f2c14e',svg(emb('Clerc'))],[1,'Ta famille','#e4572e',glyph('hist')],[2,'Un canard','#b8c94a',svg('<circle cx="42" cy="36" r="27"/><path d="M62 28h36L66 50ZM8 76q42-34 84 0-42 32-84 0Z"/><circle cx="48" cy="29" r="6" fill="#fff"/>')],[3,'Toi','#b993e8',svg(emb('Occultiste'))]]],
+};
+
+function pickScreen(k){
+  const isC = k==='classe', all = Object.keys(isC?C:R);
+  let sub = null, t = isC?'Quelle classe ?':'Quelle race ?', hint = '';
+  if(post(k) && s.bs && !own(s.bs)){ sub = isC?s.bs.c:s.bs.r; hint = `Celles qui collent à « ${s.bs.t} »`; }
+  else if(isC && s.door==='B'){
+    if(s.style==='sais') sub = all.filter(c => C[c][1]===s.faire);
+    else sub = HABITUEL[s.race][s.style==='exotique'?1:0].split(' ');
+    hint = s.style==='sais' ? 'Celles qui font ça bien' : `${s.style==='exotique'?'Inattendues':'Habituelles'} pour ta race : ${s.race}`;
+  }
+  const list = sub && !showAll ? sub.concat(s[k] && !sub.includes(s[k]) ? [s[k]] : []) : all;
+  const cards = list.map(n => {
+    const pre = sub && sub.length===1 ? ' pre' : '';
+    return isC ? tile(k, n, C[n][0], svg(emb(n)), n, pre)
+      : tile(k, n, '#19191b', svg(face(n),'-4 -6 108 110'), n + (MJ.includes(n)?'<i class="badge" style="font-style:normal">demande à ton MJ</i>':''), 'race'+(MJ.includes(n)?' mj':'')+pre);
+  }).join('');
+  return title(t, sub && !showAll ? hint : '') +
+    `<div class="grid cards ${list.length<6?'few':!isC?'n15':''}">${cards}</div>` +
+    (sub && !showAll ? `<div class="row">${btn('all', `Voir les ${all.length}`)}</div>` : '');
+}
+function histScreen(){
+  if(showAll) return title('D’où tu sors ?') + `<div class="grid cards plain">${HIST.map(h => tile('hist', h, '', '', h)).join('')}</div><div class="row">${LATERBTN}</div>`;
+  const all = SUGG[C[s.classe][1]], at = deck.hist ??= 0;
+  const colors = ['#f2c14e','#4fc1b0','#f08cc0'];
+  return title('D’où tu sors ?', 'Ton historique officiel') +
+    `<div class="grid list">${colors.map((c,i) => { const h = all[(at+i) % all.length]; return tile('hist', h, c, glyph('hist'), `${h}<small>${H_DESC[h]}</small>`); }).join('')}</div>
+    <div class="row">${btn('more','3 autres')}${btn('all','Voir les 16')}${LATERBTN}</div>`;
+}
+function equipScreen(){
+  return title('Tu emportes quoi ?', `Les packs de départ : ${s.classe.toLowerCase()}`) +
+    `<div class="grid list">${tile('equip', EQUIP[s.classe], C[s.classe][0], svg(emb(s.classe)), `Le kit<small>${EQUIP[s.classe]}</small>`)}
+    ${tile('equip', 'Une bourse bien remplie, à dépenser chez le marchand', '#f2c14e', svg('<path d="M36 8h28L56 28h-12Z"/><path d="M42 28h16c46 30 46 66-8 66S-4 58 42 28Z"/><circle cx="50" cy="62" r="17" fill="#fff"/>'), 'La bourse<small>Tu achètes tout toi-même</small>')}</div>
+    <div class="row">${btn('random','Je sais pas, choisis pour moi')}</div>`;
+}
+const MINE = {bs:'Écris la tienne',trait:'Écris le tien',defaut:'Écris le tien',but:'Écris le tien',secret:'Écris le tien',physique:'Écris le tien',vetements:'Écris les tiens'};
+function pool(k){
+  const all = k==='bs' ? bsDeck() : items(k);
+  deck[k] ??= Math.max(0, all.indexOf(s[k]));
+  return all;
+}
+function writeScreen(k){
+  const text = own(s[k]) ? s[k].own : '';
+  return title(SWIPE_Q[k]) +
+    `<form class="write" style="--c:${COL[k]}"><label for="own">${MINE[k]}</label>
+      <textarea id="own" maxlength="${k==='bs'?500:240}">${esc(text)}</textarea>
+      <button class="btn" ${text.trim()?'':'disabled'}>Valider</button>
+      <button class="btn quiet" type="button" data-do="cards">Revenir aux cartes</button>
+    </form>${k==='bs' ? '' : `<div class="row">${LATERBTN}</div>`}`;
+}
+function swipeScreen(k){
+  if(writing===k) return writeScreen(k);
+  const all = pool(k), it = all[deck[k]], bs = k==='bs', cl = bs && (s.classe || it.c[0]);
+  const color = bs ? C[cl][0] : COL[k];
+  const pic = bs ? fig(s.race || it.r[0], cl)
+    : k==='physique' ? fig(s.race, null) : k==='vetements' ? fig(s.race, s.classe) : glyph(k);
+  return title(SWIPE_Q[k]) +
+    `<div class="deck"><div class="under"></div><div class="under"></div>
+      <div class="swipe" style="--c:${color}" aria-live="polite">${pic}
+        ${bs ? `<b>${it.t}</b><p>${it.d}</p><div class="links">${it.c.join(', ')}</div>` : `<p class="big">${it}</p>`}
+        <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
+      </div></div>
+    <div class="count">${deck[k]+1} sur ${all.length}</div>
+    <div class="pair">
+      ${btn('no','<svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Pas celle-là')}
+      ${btn('yes','Je la prends<svg class="i" viewBox="0 0 24 24"><path d="m12 5 7 7-7 7M5 12h14"/></svg>','primary')}
+    </div>
+    <div class="row">${btn('write', '<svg class="i" viewBox="0 0 24 24"><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' + MINE[k])}${btn('more', `${bs?5:3} autres`, 'quiet')}${bs ? '' : LATERBTN}</div>`;
+}
+const show = v => v===undefined||v===LATER ? null : own(v) ? v.own : v.t || v;
+function recapScreen(){
+  const rows = BAG.filter(k => k!=='classe' && k!=='race').map(k => {
+    const v = show(s[k]);
+    return `<div class="f"><div><dt>${NOM[k]}</dt>${v ? `<dd>${k==='bs' && !own(s.bs) ? `${s.bs.t}. ${s.bs.d}` : esc(v)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
+      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}"><svg class="i" viewBox="0 0 24 24"><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div>`;
+  }).join('');
+  return title('Ta carte de perso') +
+    `<div class="sheet"><div class="hero" style="--c:${C[s.classe][0]}">${fig(s.race, s.classe)}<b>${s.classe}</b><span>${s.race}, niveau 1</span><div class="name">Nom<i></i></div></div>
+      <dl class="fields">${rows}</dl></div>
+    <div class="row acts">${btn('print','<svg class="i" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z"/></svg>Imprimer','primary')}${btn('edit-classe','Changer de classe')}${btn('edit-race','Changer de race')}${btn('reset','Recommencer','quiet')}</div>`;
+}
+function homeScreen(){
+  const fan = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]];
+  return `<div class="home"><div class="txt"><span class="logo">Satchel</span>
+      <h1 tabindex="-1">Ton prochain perso ne sera pas banal</h1>
+      <p>Quelques questions, des cartes à garder ou à jeter, et tu repars avec un perso de niveau 1 pour DD5</p>
+      ${btn('start','Créer un nouveau perso !','primary')}</div>
+    <div class="fan">${fan.map(([c,r,k,a]) => `<div style="--c:${c};transform:rotate(${a}deg)">${fig(r,k)}</div>`).join('')}</div></div>`;
+}
+
+let last = null;
+function render(){
+  if(cur!=='home'){ const L = steps(), open = firstOpen(); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(open)) cur = open; }
+  const home = cur==='home';
+  document.querySelector('header').hidden = home;
+  document.querySelector('.bag').hidden = home;
+  app.style.cssText = home ? 'max-width:none;padding:0' : '';
+  app.innerHTML = home ? homeScreen()
+    : cur==='recap' ? recapScreen() : cur==='hist' ? histScreen() : cur==='equip' ? equipScreen()
+    : cur==='classe'||cur==='race' ? pickScreen(cur) : SWIPE_Q[cur] ? swipeScreen(cur)
+    : (() => { const [t, sub, kind, opts] = Q[cur==='amb' ? (s.door==='C'?'ambC':'amb0') : cur];
+        return title(t, sub) + `<div class="grid ${kind}">${opts.map(([v,l,c,p]) => tile(cur, String(v), c, p, l)).join('')}</div>`; })();
+  if(cur !== last){
+    app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    scrollTo(0,0); if(last) app.querySelector('h1')?.focus({preventScroll:true});
+    last = cur;
+  } else app.classList.remove('enter');
+  const done = BAG.filter(k => s[k]!==undefined).length;
+  document.querySelector('.pouch .r').textContent = `${done} sur ${BAG.length}`;
+  const slots = document.querySelector('.slots');
+  if(!slots.children.length) slots.innerHTML = BAG.map(k => `<button class="slot" data-slot="${k}" data-edit="${k}"><svg class="i" viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg></button>`).join('');
+  [...slots.children].forEach(b => {
+    const k = b.dataset.slot, v = s[k];
+    b.className = 'slot' + (v===LATER ? ' later' : v!==undefined ? ' on' : '') + (k===cur ? ' cur' : '');
+    b.disabled = v===undefined;
+    b.style.setProperty('--c', k==='classe' && C[v] ? C[v][0] : COL[k] || '#232325');
+    b.setAttribute('aria-label', v===undefined ? `${NOM[k]}, pas encore choisi` : `Modifier ${NOM[k]} : ${show(v) || 'plus tard'}`);
+    b.title = b.getAttribute('aria-label');
+  });
+}
+
+function decide(yes){
+  const k = cur, card = app.querySelector('.swipe');
+  if(!card || card.dataset.busy) return;
+  const all = pool(k);
+  card.dataset.busy = 1;
+  const done = () => {
+    if(yes) return answer(k, all[deck[k]], card);
+    deck[k] = (deck[k]+1) % all.length; render();
+  };
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  if(yes){ card.style.transform = ''; return done(); }
+  card.classList.add('back');
+  card.style.transform = 'translateX(-130%) rotate(-18deg)'; card.style.opacity = 0;
+  setTimeout(done, 240);
+}
+
+app.addEventListener('pointerdown', e => {
+  const card = e.target.closest('.swipe');
+  if(!card || card.dataset.busy || e.button) return;
+  const x0 = e.clientX, lim = Math.min(110, card.offsetWidth*.3), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dx = 0;
+  card.setPointerCapture(e.pointerId);
+  card.classList.remove('back'); card.classList.add('drag');
+  const [yes, no] = card.querySelectorAll('.stamp');
+  const move = ev => {
+    dx = ev.clientX - x0;
+    card.style.transform = `translateX(${dx}px)` + (calm ? '' : ` rotate(${dx/16}deg)`);
+    yes.style.opacity = Math.max(0, Math.min(1, dx/lim));
+    no.style.opacity = Math.max(0, Math.min(1, -dx/lim));
+  };
+  const end = ev => {
+    card.removeEventListener('pointermove', move); card.removeEventListener('pointerup', end); card.removeEventListener('pointercancel', end);
+    card.classList.remove('drag');
+    if(ev.type==='pointerup' && Math.abs(dx) >= lim) return decide(dx > 0);
+    card.classList.add('back'); card.style.transform = ''; yes.style.opacity = no.style.opacity = 0;
+  };
+  card.addEventListener('pointermove', move); card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.k){
+    const k = b.dataset.k;
+    return answer(k, /^q\d$/.test(k) ? +b.dataset.v : b.dataset.v, b);
+  }
+  if(b.dataset.edit){ go(b.dataset.edit); return render(); }
+  const a = b.dataset.do; if(!a) return;
+  if(a==='start') go(firstOpen());
+  else if(a==='back'){
+    if(writing===cur && !own(s[cur])) writing = null;
+    else { const L = steps(), i = L.indexOf(cur); go(i>0 ? L[i-1] : 'home'); }
+  }
+  else if(a==='write') writing = cur;
+  else if(a==='cards') writing = null;
+  else if(a==='all') showAll = true;
+  else if(a==='later') return answer(cur, LATER);
+  else if(a==='random') return answer('equip', EQUIP[s.classe], b);
+  else if(a==='yes' || a==='no') return decide(a==='yes');
+  else if(a==='more'){
+    if(cur==='hist') deck.hist = (deck.hist+3) % SUGG[C[s.classe][1]].length;
+    else { const n = cur==='bs'?5:3, next = deck[cur] - deck[cur]%n + n; deck[cur] = next < pool(cur).length ? next : 0; }
+  }
+  else if(a==='print') return print();
+  else if(a==='edit-classe' || a==='edit-race'){ cur = a.slice(5); showAll = true; }
+  else if(a==='reset'){ s = {}; go('home'); }
+  render();
+  if(a==='write') app.querySelector('textarea').focus();
+});
+
+app.addEventListener('input', e => {
+  if(e.target.id==='own') e.target.form.querySelector('.btn').disabled = !e.target.value.trim();
+});
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = e.target.own.value.trim();
+  if(text) answer(cur, {own:text}, e.target);
+});
+
+document.addEventListener('keydown', e => {
+  if(!SWIPE_Q[cur] || writing===cur || e.target.closest?.('textarea,input') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ e.preventDefault(); decide(e.key==='ArrowRight'); }
+});
+
+render();
+</script>
+</body>
+</html>
