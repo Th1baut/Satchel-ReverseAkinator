@@ -14,6 +14,8 @@ export function etapes(s){
   if(!L.includes('race')) L.push('race');
   return L.concat('hist','trait','defaut','but','secret','physique','vetements','equip','recap');
 }
+// Classe demandée après une backstory de la liste : ses classes. Sinon null (les 12).
+export const classesProposees = s => s.bs && !ecrit(s.bs) && etapes(s).indexOf('classe') > etapes(s).indexOf('bs') ? s.bs.classes : null;
 export const ouverte = s => etapes(s).find(k => k==='recap' || s[k]===undefined);
 export function precedente(s, k){
   const L = etapes(s), i = L.indexOf(k);

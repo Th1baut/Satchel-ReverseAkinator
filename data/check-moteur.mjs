@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import { LATER, classesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const H = JSON.parse(readFileSync(new URL('../app/data/historiques.json', import.meta.url), 'utf8'));
 const bs = {classes:['guerrier'], races:['orc']};
 const va = (s, ...paires) => { for (const [k, v] of paires) { assert.equal(ouverte(s), k); repondre(s, k, v, H); } return s; };
@@ -57,5 +57,11 @@ s = va({}, ...branches[7], ...tronc); repondre(s, 'race', 'elfe', H); assert.equ
 s = fini(); s.bs = {own:'ma vie'}; repondre(s, 'classe', 'magicien', H); assert.deepEqual(s.bs, {own:'ma vie'});
 // plus de « faire = aucune » : la classe repasse avant la backstory
 assert.ok(etapes({door:'B', style:'classique'}).indexOf('classe') < etapes({door:'B', style:'classique'}).indexOf('bs'));
+
+// classes proposées : seulement après une backstory de la liste
+assert.equal(classesProposees({door:'C', bs}), bs.classes);
+assert.equal(classesProposees({door:'B', style:'sais', faire:'aucune', bs}), bs.classes);
+assert.equal(classesProposees({door:'A', bs}), null);
+assert.equal(classesProposees({door:'C', bs:{own:'ma vie'}}), null);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour et dépendances`);

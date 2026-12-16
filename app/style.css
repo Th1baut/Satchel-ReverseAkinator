@@ -63,6 +63,8 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .tile[aria-pressed=true]{outline:3px solid var(--t1);outline-offset:2px}
 .cards .tile{min-height:52px;justify-content:center;text-align:center;background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line);font-weight:400;font-size:15px}
 .cards .tile:hover{box-shadow:inset 0 0 0 1px #ededed4d}
+.grid.illus{grid-template-columns:repeat(3,1fr)}
+.illus .tile{aspect-ratio:3/4;font-size:14px;text-align:center}
 
 /* sacoche */
 .bag{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);z-index:5;pointer-events:none}
@@ -97,6 +99,8 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
   .home h1{font-size:68px;text-align:left}
   .fan{transform:scale(1.5)}
   .grid.cards{grid-template-columns:repeat(5,1fr)}
+  .grid.illus{grid-template-columns:repeat(6,1fr)}
+  .grid.illus.few{grid-template-columns:repeat(4,1fr);max-width:720px}
   .grid.duo{grid-template-columns:repeat(4,1fr);max-width:960px}
 }
 @media (prefers-reduced-motion:reduce){

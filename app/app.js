@@ -1,4 +1,4 @@
-import { LATER, SAC, etapes, ouverte, precedente, repondre } from './moteur.js';
+import { LATER, SAC, classesProposees, etapes, ouverte, precedente, repondre } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -6,10 +6,13 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Barde':['#f08cc0','<g transform="rotate(35 50 50)"><rect x="45" y="6" width="10" height="50" rx="4"/><ellipse cx="50" cy="66" rx="28" ry="30"/><circle cx="50" cy="62" r="10" fill="#fff"/></g>'],
  'Clerc':['#f2c14e','<circle cx="50" cy="50" r="22"/><path d="M50 4v16M50 80v16M4 50h16M80 50h16M17 17l12 12M71 71l12 12M83 17 71 29M29 71 17 83" stroke="#141415" stroke-width="9" stroke-linecap="round"/>'],
  'Druide':['#7bb661','<path d="M50 6C92 30 92 72 50 94 8 72 8 30 50 6Z"/><path d="M50 26v58M50 48l20-14M50 66 30 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>'],
+ 'Ensorceleur':['#ff7a6b','<path d="M50 4c6 24 34 34 34 62a34 30 0 0 1-68 0C16 46 30 36 32 20c10 8 12 16 12 24 8-12 10-26 6-40Z"/><circle cx="50" cy="70" r="13" fill="#fff"/>'],
  'Guerrier':['#a9b4c2','<path d="M50 4 88 18v32c0 24-20 38-38 46-18-8-38-22-38-46V18Z"/><path d="M50 22v54M28 42h44" stroke="#fff" stroke-width="10"/>'],
  'Magicien':['#6fa8f5','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="m50 34 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#fff"/>'],
  'Moine':['#4fc1b0','<circle cx="50" cy="50" r="44"/><path d="M50 14a18 18 0 0 1 0 36 18 18 0 0 0 0 36 36 36 0 0 0 0-72Z" fill="#fff"/>'],
  'Occultiste':['#b993e8','<path d="M4 50Q50-6 96 50 50 106 4 50Z"/><circle cx="50" cy="50" r="23" fill="#fff"/><ellipse cx="50" cy="50" rx="8" ry="21"/>'],
+ 'Paladin':['#9ad7f0','<path d="M50 2 62 18v48H38V18Z"/><rect x="16" y="62" width="68" height="13" rx="6"/><rect x="44" y="72" width="12" height="18"/><circle cx="50" cy="91" r="9"/>'],
+ 'Rôdeur':['#b8c94a','<path d="M26 6c58 18 58 70 0 88" fill="none" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M26 6v88M6 50h76" stroke="#141415" stroke-width="5"/><path d="m96 50-26-17v34Z"/>'],
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage
@@ -49,7 +52,7 @@ const ICO = {
 };
 const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></g>`);
 
-let DATA, s = {}, cur = 'home', last = 'home', options = [];
+let DATA, s = {}, cur = 'home', last = 'home', options = [], tout = false;
 const classe = () => DATA.classes.find(c => c.id === s.classe);
 const pack = p => [...p.objets, `${p.po} po`].join(', ');
 const simples = liste => liste.map(e => ({v:e.id, l:e.nom}));
@@ -88,8 +91,13 @@ const ECRANS = {
    {v:'autre', l:'Autre chose<small>Ruse, parole, nature</small>', c:'#7bb661', p:emb('Druide')},
    {v:'aucune', l:'Aucune idée', c:'#a9b4c2', p:glyph('secret')},
  ]},
- // provisoire : listes brutes, sans cartes illustrées, filtrage ni badge MJ
- classe:{titre:'Quelle classe ?', sous:'Étape provisoire (CRA-8)', kind:'cards', options:() => simples(DATA.classes)},
+ classe:{titre:'Quelle classe ?', kind:() => options.length < 6 ? 'illus few' : 'illus',
+   sous:() => !tout && classesProposees(s) ? `Celles qui collent à « ${s.bs.titre} »` : '',
+   voirTout:() => !tout && classesProposees(s) && `Voir les ${DATA.classes.length}`,
+   options:() => { const p = !tout && classesProposees(s);
+     return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
+       .map(c => ({v:c.id, l:c.nom, c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
+ // provisoire : liste brute, sans cartes illustrées, filtrage ni badge MJ
  race:{titre:'Quelle race ?', sous:'Étape provisoire (CRA-9)', kind:'cards', options:() => simples(DATA.races)},
  q1:quiz(1, 'Une porte fermée, tu fais quoi ?', ['Je la défonce', 'Je la crochète', 'Je lui parle', 'Je la fais exploser']),
  q2:quiz(2, 'On dira quoi à ton enterrement ?', ['Quel courage', 'Quel génie', 'Quel escroc', 'Mais c’était qui ?']),
@@ -129,11 +137,13 @@ function ecran(k){
   if(k === 'recap') return `<h1 tabindex="-1">Ton perso</h1><p class="sub">Récap provisoire (CRA-13)</p>
     <dl class="recap">${SAC.map(x => { const t = montre(x); return `<div class="f"><div><dt>${NOM[x]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank" aria-label="À remplir plus tard"></dd>'}</div>
       <button class="btn quiet" data-edit="${x}" aria-label="Modifier : ${NOM[x]}">Modifier</button></div>`; }).join('')}</dl>`;
-  const e = ECRANS[k], titre = typeof e.titre === 'function' ? e.titre() : e.titre;
+  const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x;
   options = e.options();
+  const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
   const choisi = v => k === 'bs' ? s.bs?.titre === v.titre : s[k] === v;
-  return `<h1 tabindex="-1">${titre}</h1>${e.sous ? `<p class="sub">${e.sous}</p>` : ''}
-    <div class="grid ${e.kind}">${options.map((o, i) => `<button class="tile" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
+  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}
+    <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || choisi(o.v)}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
+    ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${btn('later', 'Je verrai plus tard', 'quiet')}</div>` : ''}
     ${e.auHasard ? `<div class="row">${btn('random', 'Je sais pas, choisis pour moi')}</div>` : ''}`;
 }
@@ -143,6 +153,7 @@ slots.innerHTML = SAC.map(k => `<button class="slot" style="--c:${COL[k]}" data-
 
 function render(){
   if(cur !== 'home'){ const L = etapes(s), o = ouverte(s); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(o)) cur = o; }
+  if(cur !== last) tout = false;
   const accueil = cur === 'home';
   home.hidden = !accueil; etape.hidden = accueil;
   document.querySelector('header .nav').hidden = accueil;
@@ -174,6 +185,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.do;
   if(a === 'start'){ cur = ouverte(s); render(); }
   else if(a === 'back'){ cur = precedente(s, cur); render(); }
+  else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
   else if(a === 'reset'){
