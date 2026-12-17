@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, sousClasse, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -261,5 +261,18 @@ for (const c of CL) {
   for (const v of [LATER, {own:'x'}]) assert.deepEqual(scene(SC, {...e, bs:v, trait:v}).map(x => x[0]), ['Tu entres']);
 }
 for (const t of textes(SC)) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
+
+// sous-classe niv 3 : tag respecté, sinon une des 4 de la classe, stable (aussi via le lien)
+for (const c of CL) {
+  for (const x of c.sous) assert.equal(sousClasse({classe:c.id, bs:{titre:'t', sous:{[c.id]:x.id}}}, CL), x);
+  for (const bs of [{own:'ma vie'}, {titre:'t', sous:{autre:'x'}}]) {
+    const r = sousClasse({classe:c.id, bs}, CL);
+    assert.ok(c.sous.includes(r)); assert.equal(sousClasse({classe:c.id, bs:{...bs}}, CL), r);
+  }
+  const e = {classe:c.id, bs:{own:'ma vie'}};
+  assert.equal(sousClasse(decoder(encoder(e), DL), CL), sousClasse(e, CL));
+}
+for (const v of [undefined, LATER]) assert.equal(sousClasse({classe:'barde', bs:v}, CL), null);
+assert.equal(sousClasse({bs:b0}, CL), null);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

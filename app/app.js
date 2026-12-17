@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, scene, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -436,10 +436,12 @@ const cadenas = k => {
   return `<button class="lock" data-lock="${k}" aria-pressed="${oui}" aria-label="${oui ? 'Déverrouiller' : 'Verrouiller'} : ${NOM[k]}">${icone('M6 11h12v10H6ZM8 11V7a4 4 0 0 1 ' + (oui ? '8 0v4' : '7.500-2'))}</button>`;
 };
 function ecranRecap(){
+  const sc3 = sousClasse(s, DATA.classes);
+  const niv3 = sc3 ? `<div class="f scene"><div><dt>Au niveau 3</dt><dd><i>${esc(sc3.nom)}</i><br>${esc(sc3.description)}</dd></div></div>` : '';
   const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
     const titre = k === 'bs' && s.bs?.titre, t = titre ? g(s.bs.texte) : montre(k);
     return `<div class="f"><div><dt>${NOM[k]}${titre ? ` - <i>${esc(g(titre))}</i>` : ''}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
-      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
+      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>${k === 'bs' ? niv3 : ''}`;
   }).join('');
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');

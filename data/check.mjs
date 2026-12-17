@@ -10,6 +10,24 @@ for (const [nom, liste, n] of [['classes', classes, 12], ['races', races, 15], [
   for (const e of liste) ok(str(e.id) && str(e.nom) && str(e.description), `${nom}/${e.id} : id, nom ou description vide`);
 }
 const ids = new Set(classes.map(c => c.id));
+const SOUS = {
+  barbare: 'arbre-monde berserker coeur-sauvage zelateur',
+  barde: 'danse seduction savoir vaillance',
+  clerc: 'duperie guerre lumiere vie',
+  druide: 'astres lune mers terre',
+  ensorceleur: 'aberrant draconique mecanique sauvage',
+  guerrier: 'champion chevalier-occulte maitre-de-guerre soldat-psi',
+  magicien: 'abjurateur devin evocateur illusionniste',
+  moine: 'elements main-ouverte misericorde ombre',
+  occultiste: 'archifee celeste fielon grand-ancien',
+  paladin: 'anciens devotion gloire vengeance',
+  rodeur: 'betes chasseur feerique tenebres',
+  roublard: 'ame-aceree arnaqueur-arcanique assassin voleur',
+};
+for (const c of classes) {
+  ok(c.sous?.map(x => x.id).join(' ') === SOUS[c.id], `${c.id} : sous-classes inattendues`);
+  for (const x of c.sous ?? []) ok(str(x.nom) && str(x.description), `${c.id}/${x.id} : nom ou description vide`);
+}
 const refs = (l, ou) => {
   ok(l?.length && new Set(l).size === l.length, `${ou} : liste vide ou en double`);
   for (const id of l ?? []) ok(ids.has(id), `${ou} : classe inconnue « ${id} »`);
@@ -47,6 +65,8 @@ for (let n = 1; n <= 5; n++) {
       ok(b[k]?.length && new Set(b[k]).size === b[k].length && b[k].every(v => valide.has(v)), `${ou} : ${k} invalide ${JSON.stringify(b[k])}`);
       for (const v of b[k] ?? []) compte[v] = (compte[v] ?? 0) + 1;
     }
+    ok(Object.keys(b.sous ?? {}).sort().join() === [...b.classes ?? []].sort().join(), `${ou} : sous absent ou clés différentes de classes`);
+    for (const [c, id] of Object.entries(b.sous ?? {})) ok(SOUS[c]?.split(' ').includes(id), `${ou} : sous-classe invalide « ${c}: ${id} »`);
   }
   for (const [vals, min] of [[ids, 15], [raceIds, 10], [['bagarre', 'magie', 'autre'], 20]])
     for (const v of vals) ok((compte[v] ?? 0) >= min, `niveau ${n} : ${v} servi ${compte[v] ?? 0} fois, minimum ${min}`);

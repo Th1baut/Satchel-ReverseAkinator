@@ -127,6 +127,15 @@ export function scene(scenes, s){
   return [['Tu entres', l[h % l.length]], ['Tu dis', scenes.replique[titre]], ['Ton action', scenes.action[s.trait]]].filter(x => x[1]);
 }
 
+// Piste de sous-classe niv 3 : le tag de la backstory, sinon une des 4 fixée par son texte. null sans backstory.
+export function sousClasse(s, classes){
+  const c = classes.find(c => c.id === s.classe), cle = s.bs?.titre ?? s.bs?.own;
+  if(!c || !cle) return null;
+  let h = 2166136261;
+  for(const x of cle) h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0;
+  return c.sous.find(x => x.id === s.bs.sous?.[c.id]) ?? c.sous[h % c.sous.length];
+}
+
 // Cartes par main : 10, moins si un paquet est trop court pour éviter les doublons.
 export const taille = P => Math.min(10, P.length * Math.min(...P.map(l => l.length)));
 // Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.
