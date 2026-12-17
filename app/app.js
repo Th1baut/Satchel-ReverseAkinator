@@ -18,8 +18,8 @@ const C = { // classe : couleur, emblème (viewBox 100)
 const R = { // race : peau, traits du visage, échelle x et y de la tête, échelle du corps
  'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.86,.7,.65],
  'Goliath':['#b9c2cc','marks colle'], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair colle'], 'Nain':['#e8a48f','beard helm colle',.8,.8,.85],
- 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','snout big',.75,.75], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair',1.1,1.1],
- 'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings point'], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','big nose'],
+ 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','snout big',.75,.75,.65], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair',1.1,1.1,1.1],
+ 'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings point'], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','big nose',.86,.7,.65],
 };
 const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau imposée
  'Gnome':'nattes #f0cf63', 'Aasimar':'peau #e9c88f', 'Elfe':'peau #c4cfe2', 'Fée':'cheval #f0cf63', 'Halfelin':'couettes #8f4a26', 'Nain':'tresses #c8552b',
