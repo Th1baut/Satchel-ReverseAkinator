@@ -55,7 +55,7 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .grid.list{grid-template-columns:1fr;max-width:480px}
 .tile{position:relative;border-radius:16px;background:var(--c);color:var(--ink);text-align:left;display:flex;flex-direction:column;padding:8px;gap:4px;font-weight:500;transition:transform 150ms var(--ease)}
 .tile svg{width:100%;flex:1;min-height:0}
-.duo .tile{aspect-ratio:4/5;padding:12px;font-size:17px;line-height:1.2}
+.duo .tile{text-align:center;aspect-ratio:4/5;padding:12px;font-size:17px;line-height:1.2}
 .list .tile{flex-direction:row;align-items:center;gap:16px;min-height:88px;font-size:18px;padding:12px}
 .list .tile svg{width:64px;height:64px;flex:none}
 .tile small{display:block;font-weight:400;font-size:14px;line-height:1.3}
