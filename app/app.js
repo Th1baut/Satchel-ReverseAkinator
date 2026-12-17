@@ -437,8 +437,8 @@ const cadenas = k => {
 };
 function ecranRecap(){
   const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
-    const t = k === 'bs' && s.bs?.titre ? g(`${s.bs.titre}. ${s.bs.texte}`) : montre(k);
-    return `<div class="f"><div><dt>${NOM[k]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
+    const t = montre(k), html = t && (k === 'bs' && s.bs?.titre ? `<i>${esc(t)}</i>. ${esc(g(s.bs.texte))}` : esc(t));
+    return `<div class="f"><div><dt>${NOM[k]}</dt>${t ? `<dd>${html}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
       <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
   }).join('');
   const cl = montre('classe'), ra = montre('race');
