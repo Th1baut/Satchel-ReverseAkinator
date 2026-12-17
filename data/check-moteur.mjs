@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {accord, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import {accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -182,5 +182,19 @@ assert.equal(accord('{Le roi|La reine} est {seul|seule}', 'f'), 'La reine est se
 for (const g of ['h', 'p', undefined]) assert.equal(accord('{Le roi|La reine} est {seul|seule}', g), 'Le roi est seul');
 const textes = v => typeof v === 'string' ? [v] : Object.values(v).flatMap(textes);
 for (const t of textes([H, NA, BS])) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
+
+// lien partageable
+const DL = {...D, races:RA, backstories:BS}, b0 = BS[2][5], code = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+assert.equal(new Set(BS.flat().map(x => x.titre)).size, BS.flat().length, 'titres de backstories uniques');
+const perso = {genre:'f', graine:5, door:'A', classe:'guerrier', _classe:'guerrier', a2:'oui', race:'orc', bs:b0, hist:LATER,
+  trait:NA.flatMap(n => n.trait).map(e => Array.isArray(e) ? e[0] : e).find(t => /[éèà’]/.test(t)),
+  defaut:{own:'Trop bavarde, ça m’a coûté cher 🐉'}, but:LATER, secret:{own:'<b>rien</b>'}, physique:LATER, vetements:LATER, equip:'A', nom:'Élodie'};
+let lu = decoder(encoder(perso), DL);
+assert.deepEqual(lu, perso); assert.equal(lu.bs, b0); assert.equal(ouverte(lu), 'recap');
+assert.match(encoder(perso), /^[\w-]+$/);
+for (const x of ['', '%%%', 'bm9u', code(null), code(12), code({}), Buffer.from([255, 254]).toString('base64url')]) assert.equal(decoder(x, DL), null, x);
+assert.deepEqual(decoder(code({genre:'h', classe:'<img onerror=alert(1)>', _classe:'x', race:'<svg>', bs:{titre:'<script>', texte:'x'}, hist:'nope', trait:'<i>x</i>', equip:'A', graine:99, door:'Z', q1:4, nom:'x'.repeat(501), but:{own:12}, secret:{own:'ok', titre:'<script>'}, inconnu:1}), DL), {genre:'h', secret:{own:'ok'}});
+lu = decoder(Buffer.from('{"genre":"f","__proto__":{"pollue":1},"bs":{"own":"a","__proto__":{"titre":"<script>"}}}').toString('base64url'), DL);
+assert.deepEqual(lu, {genre:'f', bs:{own:'a'}}); assert.equal(Object.getPrototypeOf(lu), Object.prototype); assert.equal({}.pollue, undefined);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

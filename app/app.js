@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
+import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -436,6 +436,7 @@ function ecranRecap(){
     <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}<b>${cl}</b><span>${ra}, niveau 1</span><button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
+      ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${btn('reset', 'Recommencer au début', 'danger')}</div>`;
 }
@@ -456,6 +457,22 @@ dNom.addEventListener('submit', e => {
   const texte = e.target.libre.value.trim();
   if(texte) choisirNom(texte); else e.target.libre.focus();
 });
+
+async function copierLien(b){
+  const url = location.origin + location.pathname + '#p=' + encoder(s);
+  try { await navigator.clipboard.writeText(url); }
+  catch { return void prompt('Copie ce lien :', url); }
+  const label = b.querySelector('span'), annonce = document.getElementById('copie');
+  label.textContent = annonce.textContent = 'Lien copié';
+  setTimeout(() => { label.textContent = 'Copier le lien'; annonce.textContent = ''; }, 2000);
+}
+function ouvrirLien(){
+  const etat = location.hash.startsWith('#p=') && decoder(location.hash.slice(3), DATA);
+  if(!etat) return;
+  document.querySelectorAll('dialog[open]').forEach(d => { d.onclose = null; d.close(); });
+  s = etat; cur = 'recap'; last = null; render();
+}
+addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
 
 function ecran(k){
   if(k === 'bs') return ecranBs();
@@ -532,6 +549,7 @@ document.addEventListener('click', e => {
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'print') print();
+  else if(a === 'lien') copierLien(b);
   else if(a === 'nom'){
     const l = DATA.noms[s.race];
     noms = (s.genre === 'h' || s.genre === 'f' ? l[s.genre] : [...l.h, ...l.f]).map(n => [Math.random(), n]).sort().map(x => x[1]);
@@ -547,7 +565,7 @@ document.addEventListener('click', e => {
   else if(a === 'reset'){
     const d = document.getElementById('ask');
     d.returnValue = '';
-    d.onclose = () => { if(d.returnValue === 'ok'){ s = {}; cfg = {...CFG0}; cur = 'home'; render(); } };
+    d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); s = {}; cfg = {...CFG0}; cur = 'home'; render(); } };
     d.showModal();
   }
 });
@@ -612,5 +630,6 @@ Promise.all([json('classes'), json('races'), json('historiques'), json('noms'), 
   .then(([classes, races, historiques, noms, backstories, narratif]) => {
     DATA = {classes, races, historiques, noms, backstories, narratif};
     document.querySelector('[data-do=start]').disabled = false;
+    ouvrirLien();
   })
   .catch(e => { console.error(e); document.querySelector('.error').hidden = false; });

@@ -133,3 +133,37 @@ export function paquets(backstories, s, {serieux, type}, rng = Math.random){
 }
 // Carte en position p (p >= 0, sans fin) : les paquets servent à tour de rôle et bouclent chacun de leur côté.
 export const carte = (P, p) => { const l = P[p % P.length]; return l[Math.floor(p / P.length) % l.length]; };
+
+// Lien partageable : l'état en JSON UTF-8 puis base64url. Une backstory de la liste voyage par son titre seul.
+// shortcut: un titre ou un texte narratif reformulé après coup fait tomber ce champ des anciens liens, passer à des id stables si ça arrive.
+export function encoder(s){
+  const json = JSON.stringify({...s, bs:s.bs && !ecrit(s.bs) ? s.bs.titre : s.bs});
+  return btoa(String.fromCharCode(...new TextEncoder().encode(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+const CHOIX = {genre:['h','f','p'], graine:[0,1,2,3,4,5,6,7], door:['A','B','C','D'], a2:['oui','histoire','sais'],
+  amb:['bagarre','magie','autre','hasard'], style:['classique','exotique','sais'], faire:['bagarre','magie','autre','aucune'],
+  q1:['0','1','2','3'], q2:['0','1','2','3'], q3:['0','1','2','3']};
+// Le lien est une entrée non fiable : liste blanche clé par clé, le reste est ignoré. null si rien d'exploitable.
+export function decoder(code, {classes, races, historiques, backstories, narratif}){
+  let x;
+  try {
+    const octets = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    x = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(octets));
+  } catch { return null; }
+  if(!x || typeof x !== 'object') return null;
+  const s = {}, court = t => typeof t === 'string' && t.length <= 500;
+  const garde = (k, ok) => { if(ok) s[k] = x[k]; };
+  const own = k => { if(court(x[k]?.own) && x[k].own.trim()) s[k] = {own:x[k].own}; };
+  for(const [k, l] of Object.entries(CHOIX)) garde(k, l.includes(x[k]));
+  for(const [k, l] of [['classe', classes], ['_classe', classes], ['race', races], ['hist', historiques]]) garde(k, l.some(e => e.id === x[k]));
+  garde('hist', x.hist === LATER || s.hist);
+  garde('nom', court(x.nom));
+  const bs = backstories.flat().find(b => b.titre === x.bs);
+  if(bs) s.bs = bs; else own('bs');
+  for(const k of NARRATIF){
+    garde(k, x[k] === LATER || narratif.some(n => n[k].some(e => texte(e) === x[k])));
+    own(k);
+  }
+  garde('equip', classes.find(c => c.id === s.classe)?.packs.some(p => p.option === x.equip));
+  return Object.keys(s).length ? s : null;
+}
