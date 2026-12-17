@@ -26,7 +26,9 @@ const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau i
  'Humain':'afro #241712 #9a6238', 'Orc':'crete #d7263d', 'Centaure':'viking #3d2519', 'Tieffelin':'long #7b4a8e',
  'Drakéide':'peau #6495bd', 'Kobold':'peau #e58fa0', 'Tabaxi':'peau #f1efe9', 'Gobelin':'peau #5f8a32',
 };
-function face(race, a = {f:false, v:0}){
+// ailes de libellule en coordonnées de fig(), attachées dans le dos, sous la ligne des oreilles
+const AILES = '<g fill="#9ad7f0" fill-opacity=".8" stroke="#5fa3bd" stroke-width="1.5">' + [1, -1].map(d => `<g transform="translate(100 0) scale(${d} 1) translate(-100 0)"><ellipse cx="54" cy="172" rx="47" ry="13" transform="rotate(22 100 172)"/><ellipse cx="64" cy="172" rx="37" ry="10" transform="rotate(-9 100 172)"/></g>`).join('') + '</g>';
+function face(race, a = {f:false, v:0}, corps = false){
   let [skin, f, sx = 1, sy = 1] = R[race];
   skin = skin.split('|'); skin = skin[a.v % skin.length];
   if(a.f) f = f.replace(/beard|stache|hair/, '');
@@ -34,7 +36,6 @@ function face(race, a = {f:false, v:0}){
   if(teint) skin = teint;
   if(coiffe === 'peau') skin = poil;
   if(h('halo')) p.push('<ellipse cx="50" cy="10" rx="30" ry="7" fill="none" stroke="#f2c14e" stroke-width="5"/>');
-  if(h('wings')) p.push('<g fill="#9ad7f0"><ellipse cx="11" cy="42" rx="12" ry="28" transform="rotate(-20 11 42)"/><ellipse cx="89" cy="42" rx="12" ry="28" transform="rotate(20 89 42)"/></g>');
   if(coiffe === 'long') p.push(`<path d="M50 5C16 5 12 30 12 58V90q0 9 9 9h58q9 0 9-9V58C88 30 84 5 50 5Z" fill="${poil}"/>`);
   if(coiffe === 'couettes') p.push(`<g fill="${poil}"><circle cx="12" cy="72" r="17"/><circle cx="88" cy="72" r="17"/></g><g fill="#f08cc0"><circle cx="20" cy="56" r="6"/><circle cx="80" cy="56" r="6"/></g>`);
   if(coiffe === 'nattes') p.push(`<path d="M24 38C-2 42 -6 76 8 100C16 84 12 66 32 56ZM76 38C102 42 106 76 92 100C84 84 88 66 68 56Z" fill="${poil}"/>`);
@@ -79,13 +80,13 @@ function face(race, a = {f:false, v:0}){
   if(race === 'Humain' && a.f) p.push('<g fill="#f2c14e" stroke="#b8860b" stroke-width="1.8"><path d="M80 59v12" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="80" cy="59" r="3"/><path d="M80 68q9 12 0 17-9-5 0-17Z"/></g>');
   if(race === 'Gobelin' && !a.f) p.push('<path d="M52 21q8 7 12 17M45 23q8 7 12 17M38 25q8 7 12 17" fill="none" stroke="#e59a98" stroke-width="3" stroke-linecap="round"/>');
   if(race === 'Gobelin' && a.f) p.push('<circle cx="86" cy="54" r="10" fill="none" stroke="#cfd5de" stroke-width="3.5"/>');
-  return `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
+  return (h('wings') && !corps ? `<g transform="translate(50 84) scale(.56) translate(-100 -172)">${AILES}</g>` : '') + `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
 }
 const fig = (race, classe, a) => {
   const k = R[race][4] ?? 1; // le haut du corps est à 84 du bas : la tête descend d'autant
-  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M26.4 200c0-60 27.2-84 73.6-84s73.6 24 73.6 84Z"/>
+  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible">${R[race][1].includes('wings') ? `<g transform="translate(100 200) scale(${k * 2}) translate(-100 -200)">${AILES}</g>` : ''}<g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M26.4 200c0-60 27.2-84 73.6-84s73.6 24 73.6 84Z"/>
   <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></g>
-  <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a)}</g></svg>`;
+  <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a, true)}</g></svg>`;
 };
 
 const trois = o => Object.keys(o).map(k => [Math.random(), k]).sort().slice(0, 3).map(x => x[1]);
