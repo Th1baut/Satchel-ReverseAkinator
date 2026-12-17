@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, sac, sousClasse, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, sac, sousClasse, accord, decoder, encoder, taille, tirage, expert, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -157,6 +157,18 @@ for (const [e, ok] of [['libre', true], [['x','guerrier'], true], [['x','barde b
 // niveau : un cran ne tire que dans son niveau, un demi-cran alterne les deux voisins
 const faux = [1,2,3,4,5].map(n => ({trait:[n+'a', n+'b', n+'c', [n+'non', 'barde'], [n+'oui', 'orc']]}));
 assert.deepEqual(propositions(faux, 'trait', moiN, CL, 3).map(l => [...l].sort()), [['3a','3b','3c','3oui']]);
+for (let p = 0, i = 0; i < 30; i++) {
+  const t = tirage([['Tu es spécialiste en a','Tu es {expert|experte} en b','c','Tu es {diplômé|diplômée} en d','e']], p);
+  assert.equal(t.l.length, 3); assert.ok(t.l.filter(expert).length <= 1); p = t.fin;
+}
+for (const c of CL) for (let n = 1; n <= 5; n++) {
+  const Q = propositions(NA, 'trait', {classe:c.id, race:'orc'}, CL, n);
+  for (let p = 0, h = 0; h < 120; h += 3) {
+    let avec = 0;
+    for (let i = 0; i < 3; i++) { const t = tirage(Q, p); avec += t.l.some(expert); p = t.fin; }
+    assert.equal(avec, 1, 'un tirage de traits sur 3 a un expert');
+  }
+}
 P = propositions(faux, 'trait', moiN, CL, 3.5);
 for (let p = 0; p < 40; p++) assert.equal(carte(P, p)[0], p % 2 ? '4' : '3');
 // vraies données : toute page de 3 est sans doublon, en boucle

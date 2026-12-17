@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, tirage, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -274,7 +274,7 @@ function indiceClasses(){
 }
 // Étape narrative : 3 propositions, plus le choix actuel s'il n'en fait pas partie. mine : libellé du champ libre.
 const narratif = (titre, mine) => ({titre, mine, kind:'list', plusTard:true, options:() => {
-  const l = [0,1,2].map(i => carte(P, p + i)), v = s[cur];
+  const {l} = tirage(P, p), v = s[cur];
   if(v !== undefined && v !== LATER && !l.includes(v)) l.push(v);
   return l.map(v => ({v, l:esc(v.own ?? g(v)), p:glyph(cur)}));
 }});
@@ -571,7 +571,7 @@ document.addEventListener('click', e => {
     cur = precedente(s, cur); render();
   }
   else if(a === 'yes' || a === 'no') decide(a === 'yes');
-  else if(a === 'more'){ p = cur !== 'bs' ? p + 3 : p < 0 ? 0 : p - p % taille(P) + taille(P); redessine('more'); }
+  else if(a === 'more'){ p = cur !== 'bs' ? tirage(P, p).fin : p < 0 ? 0 : p - p % taille(P) + taille(P); redessine('more'); }
   else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
   else if(a === 'cfg'){

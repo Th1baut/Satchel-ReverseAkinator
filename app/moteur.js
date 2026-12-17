@@ -122,7 +122,27 @@ export const colle = (e, s, classes) => !Array.isArray(e) ||
 // Propositions d'une étape narrative : un paquet mélangé par niveau retenu, à lire avec carte().
 export function propositions(narratif, k, s, classes, serieux, rng = Math.random){
   return [...new Set([Math.floor(serieux), Math.ceil(serieux)])].map(n =>
-    narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
+    doser(narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]), rng));
+}
+// Un expert par bloc de 9 cartes (1 tirage de 3 sur 3), les autres traits bouclent autour.
+function doser(l, rng){
+  const E = l.filter(expert), O = l.filter(t => !expert(t));
+  if(!E.length || !O.length) return l;
+  let j = 0;
+  return E.flatMap(e => {
+    const bloc = Array.from({length:8}, () => O[j++ % O.length]);
+    bloc.splice(Math.floor(rng() * 9), 0, e);
+    return bloc;
+  });
+}
+
+// Traits « Tu es spécialiste / expert / diplômé en… » : un seul par tirage.
+export const expert = t => /^Tu es (spécialiste|\{expert\|experte\}|\{diplômé\|diplômée\}) en /.test(t);
+// Les 3 cartes à partir de p, en sautant un deuxième expert. fin : position du tirage suivant.
+export function tirage(P, p){
+  const l = []; let i = p;
+  for(; l.length < 3 && i < p + 300; i++){ const c = carte(P, i); if(!expert(c) || !l.some(expert)) l.push(c); }
+  return {l, fin:i};
 }
 
 // « Ma première scène » : [libellé, texte]. La réplique vient de la backstory, l'action du trait, l'entrée est l'une des 20
