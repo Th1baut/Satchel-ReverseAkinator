@@ -61,7 +61,7 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .tile[aria-pressed=true]{outline:3px solid var(--t1);outline-offset:2px}
 .grid.illus{grid-template-columns:repeat(3,1fr)}
 .illus .tile{aspect-ratio:3/4;font-size:14px;text-align:center}
-.illus .tile.race{background:var(--card);color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
+.illus .tile.race{background:#272c38;color:var(--t1);box-shadow:inset 0 0 0 1px var(--line)}
 @media(hover:hover){.illus .tile.race:hover{box-shadow:inset 0 0 0 1px #ededed4d}}
 .badge{position:absolute;top:4px;left:4px;right:4px;background:var(--t1);color:var(--ink);border-radius:12px 12px 6px 6px;font-size:11px;line-height:14px;padding:3px 2px;font-weight:500;font-style:normal}
 .tile.race.mj svg{margin-top:28px}
