@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup : animation vers la sacoche</title>
+<link rel="stylesheet" href="../app/style.css">
+<style>
+body{align-items:center;padding:24px 16px 160px}
+.tip{color:var(--t2);text-align:center;margin-top:8px;max-width:36ch}
+.fly{position:fixed;left:0;top:0;z-index:20;pointer-events:none;background:var(--c);will-change:transform}
+.spark{position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f2c14e;box-shadow:0 0 6px #f2c14e;z-index:20;pointer-events:none}
+.tile.done{opacity:.35}
+</style></head><body>
+<h1>Choisis une porte</h1>
+<p class="tip">Clique sur une tuile : elle devient un rond, file dans la sacoche, et l'onglet se lève dans une gerbe d'étincelles.</p>
+<div class="grid duo" id="g"></div>
+<div class="row"><button class="btn" id="re">Rejouer</button><button class="btn quiet" id="slow">Ralenti : non</button></div>
+
+<nav class="bag"><div class="slots" id="slots"></div>
+<div class="pouch"><span class="l">Ta sacoche</span><i></i><span class="r" id="n"></span></div></nav>
+
+<script>
+const D = [
+  {k:'classe', l:'Classe',  c:'#e4572e', p:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z'},
+  {k:'race',   l:'Race',    c:'#4aa3a2', p:'M12 4a4 4 0 100 8 4 4 0 000-8zM5 20c0-4 3-6 7-6s7 2 7 6'},
+  {k:'histoire',l:'Histoire',c:'#b58ad8', p:'M5 4h10a4 4 0 014 4v12H9a4 4 0 01-4-4zM9 8h6M9 12h6'},
+  {k:'look',   l:'Look',    c:'#f2c14e', p:'M4 9l4-4 4 2 4-2 4 4-3 3v8H7v-8z'}
+];
+const g = document.getElementById('g'), slots = document.getElementById('slots');
+const svg = p => `<svg class="i" viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+let slow = 1;
+function build(){
+  g.innerHTML = D.map(d => `<button class="tile" style="--c:${d.c}" data-k="${d.k}">${svg(d.p).replace('class="i"','style="width:40%;flex:none;margin:auto;stroke-width:1.2"')}<span>${d.l}</span></button>`).join('');
+  slots.innerHTML = D.map(d => `<button class="slot" id="s-${d.k}" style="--c:${d.c}" disabled>${svg(d.p)}</button>`).join('');
+  count();
+}
+const count = () => document.getElementById('n').textContent = `${slots.querySelectorAll('.on').length} sur ${D.length}`;
+
+function envoyer(tile){
+  const k = tile.dataset.k, slot = document.getElementById('s-' + k);
+  tile.disabled = true; tile.classList.add('done');
+  if(slot.classList.contains('on')) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ slot.classList.add('on'); count(); return; }
+  const a = tile.getBoundingClientRect(), b = slot.getBoundingClientRect();
+  const R = 11, T = n => n * slow;
+  const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+  const ex = b.left + b.width / 2, ey = b.top + 14;           // centre de l'onglet une fois levé
+  const el = document.createElement('div'); el.className = 'fly';
+  el.style.cssText = `--c:${D.find(d => d.k === k).c};width:${a.width}px;height:${a.height}px;border-radius:16px;margin:${-a.height / 2}px 0 0 ${-a.width / 2}px`;
+  document.body.append(el);
+  const at = (x, y, s = 1) => `translate(${x}px,${y}px) scale(${s})`;
+  const k0 = R * 2 / a.width, k1 = R * 2 / a.height;
+  // 1) la tuile se replie en rond (on anime width/height via scale, border-radius via clip)
+  el.animate([{transform: at(sx, sy), borderRadius: '16px'}, {transform: at(sx, sy, .9), borderRadius: '16px', offset:.25}, {transform: at(sx, sy), width: R*2+'px', height: R*2+'px', margin: -R+'px 0 0 '+(-R)+'px', borderRadius: '50%'}],
+    {duration: T(220), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'}).finished.then(() => {
+    // 2) vol en arc : x linéaire, y avec une bosse
+    const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 70;
+    return el.animate([{transform: at(sx, sy)}, {transform: at(mx, my, 1.15), offset:.5}, {transform: at(ex, ey, .85)}],
+      {duration: T(420), easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards'}).finished;
+  }).then(() => {
+    // 3) arrivée : l'onglet se lève (transition CSS existante), le rond s'éteint, étincelles
+    slot.classList.add('on'); count();
+    el.animate([{transform: at(ex, ey, .85), opacity: 1}, {transform: at(ex, ey, 1.6), opacity: .9, offset:.3}, {transform: at(ex, ey, 0), opacity: 0}],
+      {duration: T(260), easing: 'ease-out', fill: 'forwards'}).finished.then(() => el.remove());
+    etincelles(ex, ey);
+  });
+}
+function etincelles(x, y){
+  const n = 9;
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('div'); s.className = 'spark'; document.body.append(s);
+    const ang = -Math.PI / 2 + (i / (n - 1) - .5) * Math.PI * 1.3 + (Math.random() - .5) * .3;  // éventail vers le haut
+    const d = 28 + Math.random() * 34, dx = Math.cos(ang) * d, dy = Math.sin(ang) * d;
+    const sz = .6 + Math.random() * .8;
+    s.animate([{transform: `translate(${x}px,${y}px) scale(${sz})`, opacity: 1},
+               {transform: `translate(${x + dx}px,${y + dy}px) scale(${sz})`, opacity: 1, offset: .6},
+               {transform: `translate(${x + dx * 1.1}px,${y + dy * 1.1 + 12}px) scale(0)`, opacity: 0}],
+      {duration: (380 + Math.random() * 200) * slow, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards'}).finished.then(() => s.remove());
+  }
+}
+g.addEventListener('click', e => { const t = e.target.closest('.tile'); if(t) envoyer(t); });
+document.getElementById('re').onclick = build;
+document.getElementById('slow').onclick = e => { slow = slow === 1 ? 3 : 1; e.target.textContent = 'Ralenti : ' + (slow > 1 ? 'oui' : 'non'); };
+build();
+</script></body></html>

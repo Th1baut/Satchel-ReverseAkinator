@@ -562,10 +562,41 @@ function reponse(v){
   cur = ouverte(s); render();
 }
 
+// La tuile choisie se replie en rond, file dans la sacoche, l'onglet se lève et des étincelles jaillissent.
+function envoler(a, couleur, k){
+  const slot = slots.querySelector(`[data-edit="${k}"]`);
+  if(!slot || slot.hidden || !slot.classList.contains('on') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  slot.classList.remove('on');
+  const b = slot.getBoundingClientRect(), R = 11, at = (x, y, z = 1) => `translate(${x}px,${y}px) scale(${z})`;
+  const sx = a.left + a.width / 2, sy = a.top + a.height / 2, ex = b.left + b.width / 2, ey = document.querySelector('.pouch').getBoundingClientRect().top - 22;
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;left:0;top:0;z-index:20;pointer-events:none;background:${couleur};width:${a.width}px;height:${a.height}px;margin:${-a.height / 2}px 0 0 ${-a.width / 2}px;border-radius:16px`;
+  document.body.append(el);
+  el.animate([{transform: at(sx, sy), borderRadius: '16px'}, {transform: at(sx, sy, .9), borderRadius: '16px', offset: .25}, {transform: at(sx, sy), width: R * 2 + 'px', height: R * 2 + 'px', margin: `${-R}px 0 0 ${-R}px`, borderRadius: '50%'}],
+    {duration: 220, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards'}).finished
+  .then(() => el.animate([{transform: at(sx, sy)}, {transform: at((sx + ex) / 2, Math.min(sy, ey) - 70, 1.15), offset: .5}, {transform: at(ex, ey, .85)}],
+    {duration: 420, easing: 'cubic-bezier(.45,.05,.55,.95)', fill: 'forwards'}).finished)
+  .then(() => {
+    slot.classList.add('on');
+    el.animate([{transform: at(ex, ey, .85), opacity: 1}, {transform: at(ex, ey, 1.6), opacity: .9, offset: .3}, {transform: at(ex, ey, 0), opacity: 0}], {duration: 260, easing: 'ease-out'}).finished.then(() => el.remove());
+    for(let i = 0; i < 9; i++){
+      const s = document.createElement('div'), ang = -Math.PI / 2 + (i / 8 - .5) * Math.PI * 1.3 + (Math.random() - .5) * .3, d = 28 + Math.random() * 34, dx = Math.cos(ang) * d, dy = Math.sin(ang) * d, z = .6 + Math.random() * .8;
+      s.style.cssText = 'position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#f2c14e;box-shadow:0 0 6px #f2c14e;z-index:20;pointer-events:none';
+      document.body.append(s);
+      s.animate([{transform: at(ex, ey, z), opacity: 1}, {transform: at(ex + dx, ey + dy, z), opacity: 1, offset: .6}, {transform: at(ex + dx * 1.1, ey + dy * 1.1 + 12, 0), opacity: 0}],
+        {duration: 380 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.3,1)'}).finished.then(() => s.remove());
+    }
+  }).catch(() => { el.remove(); slot.classList.add('on'); });
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.nom) return choisirNom(b.dataset.nom);
-  if(b.dataset.i) return reponse(options[b.dataset.i].v);
+  if(b.dataset.i){
+    const k = cur, a = b.getBoundingClientRect(), c = b.style.getPropertyValue('--c');
+    reponse(options[b.dataset.i].v);
+    return envoler(a, c, k);
+  }
   if(b.dataset.edit){ retouche = cur === 'recap' && ['classe','race'].includes(b.dataset.edit); cur = b.dataset.edit; return render(); }
   if(b.dataset.genre){ s.genre = b.dataset.genre; render(); return etape.querySelector(`[data-genre=${s.genre}]`).focus({preventScroll:true}); }
   if(b.dataset.lock){ verrouiller(s, b.dataset.lock); render(); return etape.querySelector(`[data-lock=${b.dataset.lock}]`).focus({preventScroll:true}); }
