@@ -9,7 +9,7 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Ensorceleur':['#ff7a6b','<path d="M50 4c6 24 34 34 34 62a34 30 0 0 1-68 0C16 46 30 36 32 20c10 8 12 16 12 24 8-12 10-26 6-40Z"/><circle cx="50" cy="70" r="13" fill="#fff"/>'],
  'Guerrier':['#a9b4c2','<path d="M50 4 88 18v32c0 24-20 38-38 46-18-8-38-22-38-46V18Z"/><path d="M50 22v54M28 42h44" stroke="#fff" stroke-width="10"/>'],
  'Magicien':['#6fa8f5','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="M51 37l4.1 10.3 11.1.8-8.5 7.1 2.7 10.7L51 60l-9.4 5.9 2.7-10.7-8.5-7.1 11.1-.8Z" fill="#fff"/>'],
- 'Moine':['#4fc1b0','<circle cx="50" cy="50" r="44"/><path d="M50 14a18 18 0 0 1 0 36 18 18 0 0 0 0 36 36 36 0 0 0 0-72Z" fill="#fff"/>'],
+ 'Moine':['#4fc1b0','<rect x="18" y="14" width="16" height="40" rx="8"/><rect x="34" y="6" width="16" height="48" rx="8"/><rect x="50" y="8" width="16" height="46" rx="8"/><rect x="66" y="17" width="16" height="37" rx="8"/><path d="M18 38h64v14c0 12-6 18-14 22v20H32V74c-8-4-14-10-14-22Z"/><path d="M34 22v24M50 20v26M66 24v22M14 58h38a9 9 0 0 1 0 18H42" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>'],
  'Occultiste':['#b993e8','<path d="M4 50Q50-6 96 50 50 106 4 50Z"/><circle cx="50" cy="50" r="23" fill="#fff"/><ellipse cx="50" cy="50" rx="8" ry="21"/>'],
  'Paladin':['#9ad7f0','<path d="M50 2 62 18v48H38V18Z"/><rect x="16" y="62" width="68" height="13" rx="6"/><rect x="44" y="72" width="12" height="18"/><circle cx="50" cy="91" r="9"/>'],
  'Rôdeur':['#b8c94a','<path d="M26 6c58 18 58 70 0 88" fill="none" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M26 6v88M6 50h76" stroke="#141415" stroke-width="5"/><path d="m96 50-26-17v34Z"/>'],
