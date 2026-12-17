@@ -88,8 +88,10 @@ const fig = (race, classe, a) => {
   <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a)}</g></svg>`;
 };
 
-document.querySelector('.fan').innerHTML = [['#4fc1b0','Tabaxi','Moine',-16],['#e4572e','Kobold','Barbare',15],['#f2c14e','Gobelin','Clerc',0]]
-  .map(([c,r,k,a]) => `<div style="--c:${c};transform:rotate(${a}deg)">${fig(r,k)}</div>`).join('');
+const trois = o => Object.keys(o).map(k => [Math.random(), k]).sort().slice(0, 3).map(x => x[1]);
+const eventail = trois(C);
+document.querySelector('.fan').innerHTML = trois(R)
+  .map((r, i) => `<div style="--c:${C[eventail[i]][0]};transform:rotate(${[-16, 15, 0][i]}deg)">${fig(r, eventail[i], {f:Math.random() < .5, v:Math.random() * 4 | 0})}</div>`).join('');
 document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 21 66 69" fill="#141415">${face('Halfelin')}</svg>`);
 
 const svg = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" fill="#141415" aria-hidden="true">${body}</svg>`;
