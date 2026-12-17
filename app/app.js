@@ -75,7 +75,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(h('stache')) p.push('<path d="M50 66c10-4 18 0 24 12-10 1-18-1-24-6-6 5-14 7-24 6 6-12 14-16 24-12Z" fill="#6f3a1f"/>');
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
   if(race === 'Humain' && !a.f) p.push('<path d="M25 57C32 66 39 66 50 66S68 66 75 57V63a25 25 0 0 1-50 0Z" fill="#4a3228" fill-opacity=".22"/><rect x="39" y="73" width="22" height="5" rx="2.5"/>');
-  if(race === 'Centaure' && !a.f) p.push('<g fill="none" stroke="#2f4f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m29 58 8 5-8 5 8 5M71 58l-8 5 8 5-8 5"/></g>');
+  if(race === 'Centaure' && !a.f) p.push('<g fill="none" stroke="#2f4f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m29 58 8 5-8 5 8 5M71 58l-8 5 8 5-8 5"/></g><path d="M37 82H63Q63 96 50 103 37 96 37 82Z" fill="#4a3228"/>');
   if(race === 'Tieffelin' && a.f) p.push('<path d="M74 45 99 24 74 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="80" cy="47" r="2.3"/><circle cx="86" cy="39" r="2"/></g>');
   if(race === 'Humain' && a.f) p.push('<g fill="#f2c14e" stroke="#b8860b" stroke-width="1.8"><path d="M80 59v12" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="80" cy="59" r="3"/><path d="M80 68q9 12 0 17-9-5 0-17Z"/></g>');
   if(race === 'Gobelin' && !a.f) p.push('<path d="M52 21q8 7 12 17M45 23q8 7 12 17M38 25q8 7 12 17" fill="none" stroke="#e59a98" stroke-width="3" stroke-linecap="round"/>');
