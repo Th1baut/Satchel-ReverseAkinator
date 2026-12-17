@@ -121,6 +121,24 @@ const ICO = {
  physique:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', vetements:'M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z',
  equip:'M14.500 17.500 3 6V3h3l11.500 11.500M13 19l6-6M16 16l5 5',
 };
+Object.assign(ICO, { // historiques, par id
+ acolyte:'M9 10h6v11H9ZM12 10V8M12 8c-4-1-2-4 0-6 2 2 4 5 0 6ZM6 21h12',
+ artisan:'M13 9 4 18l2 2 9-9M10 6l4-4 8 8-4 4Z',
+ artiste:'M4 4h16v7c0 6-4 10-8 10S4 17 4 11ZM8 9h.01M16 9h.01M8 14c2 3 6 3 8 0',
+ charlatan:'M10 2h4M10 2v6l-5 9c-1 2 0 4 2 4h10c2 0 3-2 2-4l-5-9V2M7.500 14h9',
+ criminel:'M8 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM11.500 12.500 21 22M16 17l3-3M19 20l2-2',
+ ermite:'M12 2 6 10h3l-5 7h16l-5-7h3ZM12 17v5',
+ fermier:'M12 22V8M12 8c-3-1-3-4 0-6 3 2 3 5 0 6ZM12 14C7 14 5 11 5 8c4 0 7 2 7 6ZM12 14c5 0 7-3 7-6-4 0-7 2-7 6ZM12 20c-5 0-7-3-7-6 4 0 7 2 7 6ZM12 20c5 0 7-3 7-6-4 0-7 2-7 6Z',
+ garde:'M5 21V3h3v3h2.500V3h3v3H16V3h3v18ZM10 21v-6a2 2 0 0 1 4 0v6',
+ guide:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16 8l-2.500 5.500L8 16l2.500-5.500Z',
+ marchand:'M12 22a7 7 0 0 1-7-7c0-4 3-7 5-8h4c2 1 5 4 5 8a7 7 0 0 1-7 7ZM10 7 8 2h8l-2 5M12 11.500v6M10 14.500h4',
+ marin:'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 8v14M8 12h8M3 14a9 8 0 0 0 18 0',
+ noble:'M3 7l4.500 4L12 4l4.500 7L21 7l-2 12H5ZM5 22h14',
+ sage:'M9 18h6M10 22h4M9 15c-6-4-4-13 3-13s9 9 3 13Z',
+ scribe:'M20 3C11 3 6 9 6 17c8 0 13-5 14-14ZM3 21 15 8',
+ soldat:'M4 3h3l12 13-3 3L4 6ZM20 3h-3L5 16l3 3L20 6ZM15 20l5 2M9 20l-5 2',
+ voyageur:'M6 21V10a6 6 0 0 1 12 0v11ZM9 4.500V3a3 3 0 0 1 6 0v1.500M9 21v-6h6v6M9 10h6',
+});
 const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></g>`);
 
 const g = t => accord(t, s.genre);
@@ -196,7 +214,7 @@ const ECRANS = {
    voirTout:() => !tout && `Voir les ${DATA.historiques.length}`,
    options:() => { const p = DATA.historiques.filter(h => h.classes.includes(s.classe)).slice(0, 3);
      return DATA.historiques.filter(h => tout || p.includes(h) || h.id === s.hist)
-       .map(h => ({v:h.id, l:`${h.nom}<small>${g(h.description)}</small>`, p:glyph('hist')})); }},
+       .map(h => ({v:h.id, l:`${h.nom}<small>${g(h.description)}</small>`, p:glyph(h.id)})); }},
  trait:narratif('Un trait qui te ressemble', 'Écris le tien'),
  defaut:narratif('Ton plus beau défaut', 'Écris le tien'),
  but:narratif('Tu cours après quoi', 'Écris le tien'),
