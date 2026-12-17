@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import {accord, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -176,5 +176,11 @@ assert.deepEqual(apres('race', 'elfe'), ['de guerrier', 'de bagarre', undefined,
 s = avant(); delete s.race; repondre(s, 'classe', 'barbare', nar);
 assert.equal(s.but, 'd’orc');
 repondre(s, 'race', 'elfe', nar); assert.equal(s.but, undefined);
+
+// accord au genre : féminin seulement en « f », et aucune accolade, « | » ou « · » ne survit dans les vraies données
+assert.equal(accord('{Le roi|La reine} est {seul|seule}', 'f'), 'La reine est seule');
+for (const g of ['h', 'p', undefined]) assert.equal(accord('{Le roi|La reine} est {seul|seule}', g), 'Le roi est seul');
+const textes = v => typeof v === 'string' ? [v] : Object.values(v).flatMap(textes);
+for (const t of textes([H, NA, BS])) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

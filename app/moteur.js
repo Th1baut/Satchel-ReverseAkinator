@@ -15,7 +15,7 @@ export const QUIZ = [
     ['« Quel courage »', 'Paladin', {bagarre:2}],
     ['« Quel génie »', 'Magicien', {magie:2}],
     ['« Quel escroc »', 'secret', {autre:2}],
-    ['« Attends, il bouge encore »', 'Occultiste', {magie:1, bagarre:1}],
+    ['« Attends, {il|elle} bouge encore »', 'Occultiste', {magie:1, bagarre:1}],
   ]},
   {titre:'C’est qui, ton pire ennemi ?', reponses:[
     ['Un dieu rancunier', 'Clerc', {magie:2}],
@@ -56,6 +56,8 @@ export function classesProposees(s, races, classes){
 }
 // Visage de la i-ème race (ordre de races.json) : fixé par le genre et la graine du perso, donc stable d'un écran à l'autre.
 export const apparence = ({genre, graine = 0}, i) => ({f:genre === 'f' || (genre === 'p' && (i + graine) % 2 === 1), v:(graine >> 1) + i});
+// Textes accordés : {masculin|féminin}. « Peu importe » = masculin.
+export const accord = (t, genre) => t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, m, f) => genre === 'f' ? f : m);
 export const ouverte = s => etapes(s).find(k => k==='recap' || s[k]===undefined);
 export function precedente(s, k){
   const L = etapes(s), i = L.indexOf(k);
