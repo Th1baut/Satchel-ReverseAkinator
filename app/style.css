@@ -58,6 +58,10 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .list .tile{flex-direction:row;align-items:center;gap:16px;min-height:88px;font-size:18px;padding:12px}
 .list .tile svg{width:64px;height:64px;flex:none}
 .tile small{display:block;font-weight:400;font-size:14px;line-height:1.3}
+.list.packs .tile{justify-content:center;text-align:center;padding:20px}
+.packs .tile span{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:20px}
+.packs .tile small{font-size:15px;line-height:1.5;text-wrap:balance}
+.packs .tile b{font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--t1)}
 @media(hover:hover){.tile:hover{box-shadow:inset 0 0 0 2px var(--ink)}}
 .tile[aria-pressed=true]{outline:3px solid var(--t1);outline-offset:2px}
 .grid.illus{grid-template-columns:repeat(3,1fr)}

@@ -221,8 +221,8 @@ const ECRANS = {
  secret:narratif('Personne ne doit savoir', 'Écris le tien'),
  physique:narratif('On remarque quoi en premier', 'Écris le tien'),
  vetements:narratif('Tu portes quoi', 'Écris les tiens'),
- equip:{titre:'Tu emportes quoi ?', kind:'list', auHasard:true,
-   options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}<small>${pack(p)}</small>`}))},
+ equip:{titre:'Tu emportes quoi ?', kind:'list packs', auHasard:true,
+   options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}${p.objets.length ? `<small>${p.objets.join(' · ')}</small>` : ''}<b>${p.po} po</b>`}))},
 };
 
 const home = document.getElementById('app'), etape = document.getElementById('etape');
