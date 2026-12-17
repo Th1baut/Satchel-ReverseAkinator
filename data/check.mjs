@@ -74,7 +74,7 @@ for (let n = 1; n <= 5; n++) {
 const noms = load('noms.json');
 ok(Object.keys(noms).sort().join() === [...raceIds].sort().join(), 'noms.json : races attendues ' + [...raceIds].join(', '));
 for (const [id, o] of Object.entries(noms)) {
-  for (const g of ['h', 'f']) ok(o[g]?.length >= 12 && o[g].every(str), `noms/${id}.${g} : moins de 12 noms ou nom vide`);
+  for (const g of ['h', 'f']) ok(o[g]?.length >= 96 && o[g].every(str), `noms/${id}.${g} : moins de 96 noms ou nom vide`);
   const tous = [...o.h ?? [], ...o.f ?? []].map(n => n.toLowerCase());
   ok(new Set(tous).size === tous.length, `noms/${id} : doublon ${tous.filter((n, i) => tous.indexOf(n) !== i).join(', ')}`);
 }
