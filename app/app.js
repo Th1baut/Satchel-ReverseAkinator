@@ -16,9 +16,9 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/>'],
 };
 const R = { // race : peau, traits du visage, échelle x et y de la tête, échelle du corps
- 'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.75,.6075,.65],
+ 'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b','horns snout'], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.86,.7,.65],
  'Goliath':['#b9c2cc','marks colle'], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair colle'], 'Nain':['#e8a48f','beard helm colle',.8,.8,.85],
- 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','snout big'], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair'],
+ 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','snout big',.75,.75], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair',1.1,1.1],
  'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings point'], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','big nose'],
 };
 const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau imposée
@@ -83,7 +83,7 @@ function face(race, a = {f:false, v:0}){
 }
 const fig = (race, classe, a) => {
   const k = R[race][4] ?? 1; // le haut du corps est à 84 du bas : la tête descend d'autant
-  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/>
+  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/>
   <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></g>
   <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a)}</g></svg>`;
 };
