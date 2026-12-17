@@ -532,6 +532,9 @@ function render(){
     (accueil ? home : etape).querySelector('h1')?.focus({preventScroll:true});
     last = cur;
   }
+  const fini = cur !== 'recap' && ouverte(s) === 'recap';
+  document.querySelector('.pouch .res').hidden = !fini;
+  document.querySelector('.pouch .r').hidden = fini;
   document.querySelector('.pouch .r').textContent = `${sac(s).filter(k => s[k] !== undefined).length} sur ${sac(s).length}`;
   [...slots.children].forEach(b => {
     const k = b.dataset.edit, v = s[k];
@@ -586,6 +589,7 @@ document.addEventListener('click', e => {
   }
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
+  else if(a === 'resultat'){ retouche = false; cur = 'recap'; render(); }
   else if(a === 'print') print();
   else if(a === 'lien') copierLien(b);
   else if(a === 'nom'){
