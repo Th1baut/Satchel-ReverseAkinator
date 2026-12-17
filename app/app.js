@@ -3,12 +3,12 @@ import { LATER, QUIZ, SAC, apparence, carte, paquets, propositions, classesPropo
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
  'Barbare':['#e4572e','<rect x="46" y="14" width="9" height="76" rx="4"/><path d="M46 18C10 8 10 68 46 58ZM55 18c36-10 36 50 0 40Z"/>'],
- 'Barde':['#f08cc0','<g transform="rotate(35 50 50)"><rect x="45" y="6" width="10" height="50" rx="4"/><ellipse cx="50" cy="66" rx="28" ry="30"/><circle cx="50" cy="62" r="10" fill="#fff"/></g>'],
+ 'Barde':['#f08cc0','<path d="M24 10C2 40 6 82 50 82S98 40 76 10" fill="none" stroke="#141415" stroke-width="10" stroke-linecap="round"/><path d="M22 26h56" stroke="#141415" stroke-width="9" stroke-linecap="round"/><path d="M38 26v54M50 26v56M62 26v54" stroke="#141415" stroke-width="4.5"/><rect x="30" y="80" width="40" height="14" rx="7"/>'],
  'Clerc':['#f2c14e','<circle cx="50" cy="50" r="22"/><path d="M50 4v16M50 80v16M4 50h16M80 50h16M17 17l12 12M71 71l12 12M83 17 71 29M29 71 17 83" stroke="#141415" stroke-width="9" stroke-linecap="round"/>'],
  'Druide':['#7bb661','<path d="M50 6C92 30 92 72 50 94 8 72 8 30 50 6Z"/><path d="M50 26v58M50 48l20-14M50 66 30 50" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>'],
  'Ensorceleur':['#ff7a6b','<path d="M50 4c6 24 34 34 34 62a34 30 0 0 1-68 0C16 46 30 36 32 20c10 8 12 16 12 24 8-12 10-26 6-40Z"/><circle cx="50" cy="70" r="13" fill="#fff"/>'],
  'Guerrier':['#a9b4c2','<path d="M50 4 88 18v32c0 24-20 38-38 46-18-8-38-22-38-46V18Z"/><path d="M50 22v54M28 42h44" stroke="#fff" stroke-width="10"/>'],
- 'Magicien':['#6fa8f5','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="m50 34 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#fff"/>'],
+ 'Magicien':['#6fa8f5','<path d="M52 4 80 76H20Z"/><rect x="4" y="74" width="92" height="16" rx="8"/><path d="M51 37l4.1 10.3 11.1.8-8.5 7.1 2.7 10.7L51 60l-9.4 5.9 2.7-10.7-8.5-7.1 11.1-.8Z" fill="#fff"/>'],
  'Moine':['#4fc1b0','<circle cx="50" cy="50" r="44"/><path d="M50 14a18 18 0 0 1 0 36 18 18 0 0 0 0 36 36 36 0 0 0 0-72Z" fill="#fff"/>'],
  'Occultiste':['#b993e8','<path d="M4 50Q50-6 96 50 50 106 4 50Z"/><circle cx="50" cy="50" r="23" fill="#fff"/><ellipse cx="50" cy="50" rx="8" ry="21"/>'],
  'Paladin':['#9ad7f0','<path d="M50 2 62 18v48H38V18Z"/><rect x="16" y="62" width="68" height="13" rx="6"/><rect x="44" y="72" width="12" height="18"/><circle cx="50" cy="91" r="9"/>'],
