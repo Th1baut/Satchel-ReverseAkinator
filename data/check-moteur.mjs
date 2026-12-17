@@ -163,10 +163,10 @@ for (let p = 0, i = 0; i < 30; i++) {
 }
 for (const c of CL) for (let n = 1; n <= 5; n++) {
   const Q = propositions(NA, 'trait', {classe:c.id, race:'orc'}, CL, n);
-  for (let p = 0, h = 0; h < 120; h += 3) {
+  for (let p = 0, h = 0; h < 100; h += 5) {
     let avec = 0;
-    for (let i = 0; i < 3; i++) { const t = tirage(Q, p); avec += t.l.some(expert); p = t.fin; }
-    assert.equal(avec, 1, 'un tirage de traits sur 3 a un expert');
+    for (let i = 0; i < 5; i++) { const t = tirage(Q, p); avec += t.l.some(expert); p = t.fin; }
+    assert.equal(avec, 2, '2 tirages de traits sur 5 ont un expert');
   }
 }
 P = propositions(faux, 'trait', moiN, CL, 3.5);

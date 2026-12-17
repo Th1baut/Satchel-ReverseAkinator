@@ -124,14 +124,14 @@ export function propositions(narratif, k, s, classes, serieux, rng = Math.random
   return [...new Set([Math.floor(serieux), Math.ceil(serieux)])].map(n =>
     doser(narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]), rng));
 }
-// Un expert par bloc de 9 cartes (1 tirage de 3 sur 3), les autres traits bouclent autour.
+// Un expert par bloc de 6 puis 9 cartes (2 tirages de 3 sur 5), les autres traits bouclent autour.
 function doser(l, rng){
   const E = l.filter(expert), O = l.filter(t => !expert(t));
   if(!E.length || !O.length) return l;
   let j = 0;
-  return E.flatMap(e => {
-    const bloc = Array.from({length:8}, () => O[j++ % O.length]);
-    bloc.splice(Math.floor(rng() * 9), 0, e);
+  return E.flatMap((e, i) => {
+    const bloc = Array.from({length:i % 2 ? 8 : 5}, () => O[j++ % O.length]);
+    bloc.splice(Math.floor(rng() * (bloc.length + 1)), 0, e);
     return bloc;
   });
 }
