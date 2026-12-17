@@ -123,6 +123,7 @@ const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`;
 const line=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const dash=(d,c,w=1.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="4 4"/>`;
 const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const fonce=c=>'#'+c.slice(1).match(/../g).map(x=>(parseInt(x,16)*.55|0).toString(16).padStart(2,'0')).join('');
 const both=x=>x+`<g transform="matrix(-1 0 0 1 200 0)">${x}</g>`;
 const fur=(l,c,e)=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${e}" stroke-width="1.5"/>`+line(`M${x-r*.45} ${y}q${r*.45} ${r*.55} ${r*.9} 0`,e,1.5)).join('');
 const star=(x,y,r,c)=>fill(`M${x} ${y-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3}-${r*.7} ${r*.3}-${r*.3} ${r*.7}-${r*.3}-${r*.7}-${r*.7}-${r*.3} ${r*.7}-${r*.3}Z`,c);
@@ -175,7 +176,7 @@ Magicien:[
   db:star(46,178,5,'#cfe0ff')+line('M38 166q14 10 28 0','#271b55',2.5),o:o=>both(brassard(o,'#6b54c4','#f2c14e'))+fill('M100 117C62 115 40 130 32 166q68-30 136 0C160 130 138 115 100 117Z','#6b54c4')+dash('M41 154q59-24 118 0','#f2c14e',2)+star(60,139,5,'#f2c14e')+star(141,140,5,'#f2c14e')+fill('M107 120a12 12 0 1 0 0 22 15 15 0 0 1 0-22Z','#f2c14e')}],
 Moine:[
  {t:'peau',b:'peau',dt:line('M106 140q10 7 22 1','#141415',2)+fill('M50 205V112h28l72 64v29Z','#e2812b')+line('M78 122q26 36 66 52M66 126q16 46 56 74M60 150q6 30 28 50','#a9551a',3.5)+ceint('#7a3d10','#f2c14e'),
-  db:'',o:o=>`<path d="M${62+o} 125C${33+o} 122 ${19+o} 137 ${17+o} 164L${11+o} 200H${54+o}L${57+o} 162C${58+o} 148 ${63+o} 137 ${62+o} 125Z" fill="#e2812b" stroke="#141415" stroke-width="3"/>`+line('M24 156q16 10 32 2M19 176q16 10 34 2','#a9551a',3.5)+Array.from({length:11},(_,i)=>dot(66+i*7,128+Math.sin(i/10*Math.PI)*16,4.5,'#5b3a22')).join('')+`<g transform="matrix(-1 0 0 1 200 0)">${brassard(o,'#e9dcc0','#9a7b4f')}</g>`},
+  db:'',o:o=>`<path d="M${62+o} 125C${33+o} 122 ${19+o} 137 ${17+o} 164L${11+o} 200H${54+o}L${57+o} 162C${58+o} 148 ${63+o} 137 ${62+o} 125Z" fill="#e2812b" stroke="${fonce('#e2812b')}" stroke-width="3"/>`+line('M24 156q16 10 32 2M19 176q16 10 34 2','#a9551a',3.5)+Array.from({length:11},(_,i)=>dot(66+i*7,128+Math.sin(i/10*Math.PI)*16,4.5,'#5b3a22')).join('')+`<g transform="matrix(-1 0 0 1 200 0)">${brassard(o,'#e9dcc0','#9a7b4f')}</g>`},
  {t:'#e9dcc0',b:'#e9dcc0',dt:fill('M70 110h60l-30 36Z','peau')+line('M70 122l62 62M130 122l-62 62','#9a7b4f',7)+dash('M70 122l62 62','#fff8e6')+fill('M60 188h80v14H60Z','#2f8f82')+line('M76 190l-8 12M84 190l2 12','#1f655c',4),
   db:line('M38 160q14 10 28 0M35 172q14 10 28 0','#c4b38c',2.5),o:o=>both(brassard(o,'#2f8f82','#1f655c'))+Array.from({length:9},(_,i)=>dot(73+i*7,128+Math.sin(i/8*Math.PI)*14,4,'#8e1f2f')).join('')}],
 Occultiste:[
@@ -196,7 +197,7 @@ Paladin:[
 Roublard:[
  {t:'#3a3a40',b:'#2c2c33',dt:line('M62 138 142 198M138 138 58 198','#141415',9)+dash('M62 138 142 198M138 138 58 198','#8a8a90')+[[74,147],[126,147]].map(([x,y])=>dot(x,y,5,'#e39a4c')).join(''),
   db:line('M20 154l34 10M17 166l36 10','#141415',5),o:o=>both(brassard(o,'#141415','#e39a4c')+fill('M78 118 52 130 60 148 92 140Z','#1d1a24')+dash('M78 124 59 132 64 142 84 136','#e39a4c')+`<g transform="translate(${36+o} 156) rotate(-22)"><path d="M-5 0V-32L0-44 5-32V0Z" fill="#d5dbe4" stroke="#4b535e" stroke-width="1.5"/><rect x="-12" y="0" width="24" height="7" rx="3.5" fill="#e39a4c"/><rect x="-4.5" y="7" width="9" height="19" rx="3" fill="#141415"/></g>`)},
- {t:'#4a2b3f',b:'#4a2b3f',dt:line('M92 156l16 10M108 156l-16 10','#e39a4c',2.5)+dash('M76 152v36M124 152v36','#e39a4c')+ceint('#141415','#e39a4c')+[116,128].map(x=>`<rect x="${x}" y="176" width="9" height="18" rx="3" fill="#7bb661" stroke="#141415" stroke-width="2"/>`).join(''),
+ {t:'#4a2b3f',b:'#4a2b3f',dt:line('M92 156l16 10M108 156l-16 10','#e39a4c',2.5)+dash('M76 152v36M124 152v36','#e39a4c')+ceint('#141415','#e39a4c')+[116,128].map(x=>`<rect x="${x}" y="176" width="9" height="18" rx="3" fill="#7bb661" stroke="${fonce('#7bb661')}" stroke-width="2"/>`).join(''),
   db:line('M38 160l28 8M35 172l29 8','#141415',5),o:o=>both(brassard(o,'#141415','#e39a4c'))+fill('M100 116C58 112 36 132 28 174l26-10 16-18 30 14 30-14 16 18 26 10C164 132 142 112 100 116Z','#1d1a24')+dash('M36 160C46 134 66 123 86 122M164 160C154 134 134 123 114 122','#e39a4c')+dot(100,131,9,'#e39a4c')+dot(100,131,4,'#1d1a24')}],
 };
 let n = 0;
@@ -204,12 +205,12 @@ return function(race, classe, a = {f:false, v:0}){
   const k = R[race][4] ?? 1, d = B[classe][+a.f], t = G(a.f), h = face(race, a, true);
   const skin = (h.match(/(?:<rect x="24" y="16"[^>]*|H28q-4 0-4-4Z" |24 57Z" )fill="(#\w+)"/) || [0, '#d99a78'])[1];
   const col = x => x === 'peau' ? skin : x, sub = x => x.replaceAll('"peau"', `"${skin}"`), id = 'corps' + n++;
-  const bras = `<path d="${t.bras}" fill="${col(d.b)}"/><g clip-path="url(#${id}b)">${sub(d.db)}</g><path d="${t.bras}" fill="none" stroke="#141415" stroke-width="3" stroke-linejoin="round"/>`;
+  const bras = `<path d="${t.bras}" fill="${col(d.b)}"/><g clip-path="url(#${id}b)">${sub(d.db)}</g><path d="${t.bras}" fill="none" stroke="${fonce(col(d.b))}" stroke-width="3" stroke-linejoin="round"/>`;
   const f = a.f, cou = f ? [87, 26] : [83, 34];
   return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><clipPath id="${id}b"><path d="${t.bras}"/></clipPath><clipPath id="${id}t"><path d="${t.torse}"/></clipPath>
   ${R[race][1].includes('wings') ? `<g transform="translate(100 200) scale(${k * 2}) translate(-100 -200)">${AILES}</g>` : ''}<g transform="translate(100 200) scale(${k}) translate(-100 -200)">
   <rect x="${cou[0]}" y="96" width="${cou[1]}" height="40" rx="10" fill="${skin}"/><path d="M${cou[0]} 110q${cou[1] / 2} 14 ${cou[1]} 0v10H${cou[0]}Z" fill="#141415" fill-opacity=".15"/>
-  <path d="${t.torse}" fill="${col(d.t)}"/><g clip-path="url(#${id}t)">${sub(d.dt)}</g><path d="${t.torse}" fill="none" stroke="#141415" stroke-width="3" stroke-linejoin="round"/>
+  <path d="${t.torse}" fill="${col(d.t)}"/><g clip-path="url(#${id}t)">${sub(d.dt)}</g><path d="${t.torse}" fill="none" stroke="${fonce(col(d.t))}" stroke-width="3" stroke-linejoin="round"/>
   ${both(bras)}${sub(d.o(t.dx))}
   <circle cx="100" cy="172" r="${f ? 26 : 28}" fill="${C[classe][0]}" stroke="#141415" stroke-width="4.500"/><g transform="translate(${f ? 81 : 79.5} ${f ? 153 : 151.5}) scale(${f ? .38 : .41})">${C[classe][1]}</g></g>
   <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${h}</g></svg>`;
