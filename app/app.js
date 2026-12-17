@@ -56,7 +56,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   else if(h('hair') || ['long', 'afro', 'cheval'].includes(coiffe)) p.push(`<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="${poil || '#4a3228'}"/>`);
   if(a.f && h('cat')) p.push('<path d="M24 42a26 26 0 0 1 52 0C62 33 56 33 50 43 44 33 38 33 24 42Z" fill="#232326"/>');
   if(coiffe === 'crete') p.push(`<path d="M43 34 38 22 44 19 37 8 46 8 44 -4 52 3 58 -5 58 7 65 6 58 17 63 22 57 34Q50 39 43 34Z" fill="${poil}"/>`);
-  if(coiffe === 'viking') p.push(`<g fill="${poil}" stroke="#141415" stroke-opacity=".4" stroke-width="1.5">${[2, 10, 18, 26, 34].map(y => [-1, 1].map(d => `<ellipse cx="${50 + d * 4.5}" cy="${y}" rx="8" ry="4.8" transform="rotate(${-d * 50} ${50 + d * 4.5} ${y})"/>`).join('')).join('')}</g>`);
+  if(coiffe === 'viking') p.push(`<g fill="${poil}" stroke="#141415" stroke-opacity=".4" stroke-width="1.5">${[12, 18, 24, 30, 36].map(y => [-1, 1].map(d => `<ellipse cx="${50 + d * 4.5}" cy="${y}" rx="8" ry="4.8" transform="rotate(${-d * 50} ${50 + d * 4.5} ${y})"/>`).join('')).join('')}</g>`);
   if(a.f && h('marks')) p.push('<g fill="#6f7b8a"><circle cx="31" cy="59" r="3.2"/><circle cx="37" cy="65" r="2.4"/><circle cx="30" cy="69" r="2"/><circle cx="69" cy="59" r="3.2"/><circle cx="63" cy="65" r="2.4"/><circle cx="70" cy="69" r="2"/></g>');
   if(h('curls')) p.push('<g fill="#6f3a1f"><circle cx="31" cy="25" r="13"/><circle cx="50" cy="17" r="14"/><circle cx="69" cy="25" r="13"/></g>');
   if(h('rideau')) p.push('<path d="M50 23C45 35 31 29 29 39C29 44 34 44 35 40C34 51 21 51 22 36C22 2 78 2 78 36C79 51 66 51 65 40C66 44 71 44 71 39C69 29 55 35 50 23Z" fill="' + (coiffe === 'nattes' ? poil : '#6f3a1f') + '"/>');
