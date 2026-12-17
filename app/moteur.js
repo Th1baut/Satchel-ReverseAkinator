@@ -65,7 +65,7 @@ export function precedente(s, k){
 }
 
 const DEPEND = {
-  door:[...SAC,'a2','amb','style','faire','q1','q2','q3'],
+  door:[...SAC,'a2','amb','style','faire','q1','q2','q3','verrous'],
   a2:['race','amb','bs'], amb:['bs'], style:['faire','classe','bs'], faire:['classe','bs'],
   q1:['bs'], q2:['bs'], q3:['bs'],
 };
@@ -77,6 +77,7 @@ export function repondre(s, k, v, {historiques, classes, narratif}){
   const premier = s[k]===undefined, apresBs = etapes(s).indexOf(k) > etapes(s).indexOf('bs');
   for(const x of DEPEND[k] || []) if(!ecrit(s[x])) delete s[x];
   s[k] = v;
+  if(ecrit(v) && s.verrous && !s.verrous.includes(k)) s.verrous.push(k); // une relance n'écrase pas un texte du joueur
   const bs = s.bs && !ecrit(s.bs) && s.bs;
   if(k==='race' && bs && !apresBs && !bs.races.includes(v)) delete s.bs;
   if(k==='classe'){
@@ -133,6 +134,47 @@ export function paquets(backstories, s, {serieux, type}, rng = Math.random){
 }
 // Carte en position p (p >= 0, sans fin) : les paquets servent à tour de rôle et bouclent chacun de leur côté.
 export const carte = (P, p) => { const l = P[p % P.length]; return l[Math.floor(p / P.length) % l.length]; };
+
+// « Surprise-moi » : s.verrous liste les clés verrouillées, sa présence marque un perso né du tirage.
+export function verrouiller(s, k){
+  const oui = !s.verrous.includes(k), lies = oui ? (k === 'equip' ? [k, 'classe'] : [k]) : (k === 'classe' ? [k, 'equip'] : [k]);
+  s.verrous = s.verrous.filter(x => !lies.includes(x)).concat(oui ? lies : []);
+}
+// Perso complet : les clés verrouillées de s sont gardées, le reste est tiré en cohérence avec elles.
+export function surprendre(s, {classes, races, historiques, backstories, narratif}, rng = Math.random){
+  const au = l => l[Math.floor(rng() * l.length)], sinon = (l, f) => { const r = l.filter(f); return r.length ? r : l; };
+  const verrous = s.verrous ?? [], fixe = k => verrous.includes(k) && s[k] !== undefined;
+  const n = {genre:s.genre ?? au(['h','f']), graine:fixe('race') ? s.graine : Math.floor(rng() * 8), door:'C', amb:'hasard', verrous};
+  if(s.nom !== undefined) n.nom = s.nom;
+  for(const k of SAC) if(fixe(k)) n[k] = s[k];
+  const textes = NARRATIF.filter(fixe).map(k => narratif.flatMap(x => x[k]).find(e => texte(e) === s[k])).filter(Boolean);
+  let couples = (n.classe ? [n.classe] : classes.map(c => c.id)).flatMap(classe => (n.race ? [n.race] : races.map(r => r.id)).map(race => ({classe, race})));
+  couples = sinon(couples, c => textes.every(e => colle(e, c, classes)));
+  const va = b => c => b.classes.includes(c.classe) && b.races.includes(c.race);
+  let serieux = 1 + Math.floor(rng() * 5);
+  if(fixe('bs')){
+    const i = backstories.findIndex(l => l.includes(n.bs));
+    if(i >= 0){
+      serieux = i + 1;
+      couples = sinon(sinon(couples, c => n.bs.classes.includes(c.classe)), va(n.bs));
+    }
+  } else {
+    // le niveau tiré d'abord, les autres s'il n'a rien pour cette classe et cette race
+    const niveaux = [0,1,2,3,4].map(i => (serieux - 1 + i) % 5 + 1);
+    const lots = niveaux.map(x => paquets(backstories, {classe:n.classe, race:n.race}, {serieux:x, type:'mix'}, rng).flat());
+    let i = lots.findIndex(l => l.some(b => couples.some(va(b))));
+    if(i < 0) i = lots.findIndex(l => l.length);
+    serieux = niveaux[i];
+    n.bs = au(sinon(lots[i], b => couples.some(va(b))));
+    couples = sinon(sinon(couples, c => n.bs.classes.includes(c.classe)), va(n.bs));
+  }
+  const {classe, race} = au(couples);
+  Object.assign(n, {classe, _classe:classe, race});
+  if(!fixe('hist')) n.hist = au(sinon(historiques, h => h.classes.includes(classe))).id;
+  for(const k of NARRATIF) if(!fixe(k)) n[k] = propositions(narratif, k, n, classes, serieux, rng)[0][0] ?? LATER;
+  if(!fixe('equip')) n.equip = au(classes.find(c => c.id === classe).packs).option;
+  return n;
+}
 
 // Lien partageable : l'état en JSON UTF-8 puis base64url. Une backstory de la liste voyage par son titre seul.
 // shortcut: un titre ou un texte narratif reformulé après coup fait tomber ce champ des anciens liens, passer à des id stables si ça arrive.

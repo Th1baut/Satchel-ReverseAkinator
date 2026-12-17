@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -196,5 +196,48 @@ for (const x of ['', '%%%', 'bm9u', code(null), code(12), code({}), Buffer.from(
 assert.deepEqual(decoder(code({genre:'h', classe:'<img onerror=alert(1)>', _classe:'x', race:'<svg>', bs:{titre:'<script>', texte:'x'}, hist:'nope', trait:'<i>x</i>', equip:'A', graine:99, door:'Z', q1:4, nom:'x'.repeat(501), but:{own:12}, secret:{own:'ok', titre:'<script>'}, inconnu:1}), DL), {genre:'h', secret:{own:'ok'}});
 lu = decoder(Buffer.from('{"genre":"f","__proto__":{"pollue":1},"bs":{"own":"a","__proto__":{"titre":"<script>"}}}').toString('base64url'), DL);
 assert.deepEqual(lu, {genre:'f', bs:{own:'a'}}); assert.equal(Object.getPrototypeOf(lu), Object.prototype); assert.equal({}.pollue, undefined);
+
+// surprise : perso complet, verrous respectés, tirages cohérents avec eux
+const graine = x => () => (x = x * 48271 % 2147483647) / 2147483647, rng = graine(42);
+const entree = (k, v) => NA.flatMap(n => n[k]).find(e => (Array.isArray(e) ? e[0] : e) === v);
+const NK = ['trait','defaut','but','secret','physique','vetements'], tous = BS.flat();
+for (let i = 0; i < 400; i++) {
+  s = surprendre({}, DL, rng);
+  assert.equal(ouverte(s), 'recap');
+  assert.ok(['h','f'].includes(s.genre) && s.door === 'C' && s.amb === 'hasard' && s._classe === s.classe && s.graine >= 0 && s.graine < 8);
+  assert.ok(tous.includes(s.bs) && s.bs.classes.includes(s.classe) && s.bs.races.includes(s.race));
+  assert.ok(H.find(h => h.id === s.hist).classes.includes(s.classe) || !H.some(h => h.classes.includes(s.classe)));
+  assert.ok(CL.find(c => c.id === s.classe).packs.some(p => p.option === s.equip));
+  for (const k of NK) assert.ok(colle(entree(k, s[k]), s, CL), k);
+  assert.deepEqual(s.verrous, []);
+}
+// verrous : un pack entraîne sa classe, déverrouiller la classe libère le pack
+s = {verrous:[]};
+verrouiller(s, 'equip'); assert.deepEqual(new Set(s.verrous), new Set(['equip','classe']));
+verrouiller(s, 'classe'); assert.deepEqual(s.verrous, []);
+verrouiller(s, 'race'); verrouiller(s, 'race'); assert.deepEqual(s.verrous, []);
+// chaque clé verrouillée seule survit aux relances, avec le nom et le genre
+for (const k of SAC) {
+  const depart = {...surprendre({}, DL, rng), nom:'Élodie'}; verrouiller(depart, k);
+  for (let i = 0; i < 60; i++) {
+    s = surprendre(depart, DL, rng);
+    for (const x of depart.verrous) assert.equal(s[x], depart[x], k);
+    assert.deepEqual([s.nom, s.genre, s.verrous, ouverte(s)], ['Élodie', depart.genre, depart.verrous, 'recap']);
+    if (k === 'race') assert.equal(s.graine, depart.graine);
+    if (['classe','race','bs'].includes(k)) assert.ok(s.bs.classes.includes(s.classe), k);
+    if (k === 'bs') assert.ok(s.bs.races.includes(s.race));
+    if (NK.includes(k)) assert.ok(colle(entree(k, s[k]), s, CL), k);
+  }
+}
+// backstory écrite ou « plus tard » verrouillées : gardées telles quelles
+for (const v of [{own:'ma vie'}, LATER]) {
+  s = surprendre({...surprendre({}, DL, rng), bs:v, verrous:['bs']}, DL, rng);
+  assert.equal(s.bs, v); assert.equal(ouverte(s), 'recap');
+}
+// un texte écrit sur un perso surprise se verrouille tout seul ; changer de porte sort du mode surprise
+s = surprendre({}, DL, rng); repondre(s, 'trait', {own:'à moi'}, D); assert.deepEqual(s.verrous, ['trait']);
+repondre(s, 'door', 'A', D); assert.equal(s.verrous, undefined);
+s = fini(); repondre(s, 'trait', {own:'à moi'}, D); assert.equal(s.verrous, undefined);
+assert.equal(decoder(encoder(surprendre({}, DL, rng)), DL).verrous, undefined);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

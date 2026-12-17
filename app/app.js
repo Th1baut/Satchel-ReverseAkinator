@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
+import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, surprendre, taille, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -429,17 +429,22 @@ function redessine(a){
   etape.querySelector(`[data-do=${a}]`)?.focus({preventScroll:true});
 }
 
+const cadenas = k => {
+  if(!s.verrous) return '';
+  const oui = s.verrous.includes(k);
+  return `<button class="lock" data-lock="${k}" aria-pressed="${oui}" aria-label="${oui ? 'Déverrouiller' : 'Verrouiller'} : ${NOM[k]}">${icone('M6 11h12v10H6ZM8 11V7a4 4 0 0 1 ' + (oui ? '8 0v4' : '7.500-2'))}</button>`;
+};
 function ecranRecap(){
   const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
     const t = k === 'bs' && s.bs?.titre ? g(`${s.bs.titre}. ${s.bs.texte}`) : montre(k);
     return `<div class="f"><div><dt>${NOM[k]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
-      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button></div>`;
+      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
   }).join('');
   const cl = montre('classe'), ra = montre('race');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
-    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span><button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
+    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}</div><div class="lk"><span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}</dl></div>
-    <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
+    <div class="row acts">${s.verrous ? btn('relance', icone('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5') + 'Relancer le reste') : ''}${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${btn('reset', 'Recommencer au début', 'danger')}</div>`;
@@ -522,6 +527,12 @@ function render(){
     b.setAttribute('aria-label', b.title);
   });
 }
+function confirme(suite){
+  const d = document.getElementById('ask');
+  d.returnValue = '';
+  d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; suite(); } };
+  d.showModal();
+}
 function reponse(v){
   repondre(s, cur, v, DATA);
   cur = ouverte(s); render();
@@ -532,8 +543,14 @@ document.addEventListener('click', e => {
   if(b.dataset.nom) return choisirNom(b.dataset.nom);
   if(b.dataset.i) return reponse(options[b.dataset.i].v);
   if(b.dataset.edit){ cur = b.dataset.edit; return render(); }
+  if(b.dataset.lock){ verrouiller(s, b.dataset.lock); render(); return etape.querySelector(`[data-lock=${b.dataset.lock}]`).focus({preventScroll:true}); }
   const a = b.dataset.do;
   if(a === 'start'){ s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }
+  else if(a === 'surprise'){
+    const go = () => { s = surprendre({}, DATA); cur = 'recap'; last = null; render(); };
+    if(Object.keys(s).some(k => k !== 'graine')) confirme(go); else go();
+  }
+  else if(a === 'relance'){ s = surprendre(s, DATA); redessine('relance'); }
   else if(a === 'back'){
     if((cur === 'bs' || ECRANS[cur]?.mine) && ecrire && s[cur]?.own === undefined){ ecrire = false; return redessine('write'); }
     cur = precedente(s, cur); render();
@@ -566,12 +583,7 @@ document.addEventListener('click', e => {
   else if(a === 'sans') choisirNom(undefined);
   else if(a === 'fermer') dNom.close();
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
-  else if(a === 'reset'){
-    const d = document.getElementById('ask');
-    d.returnValue = '';
-    d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); s = {}; cfg = {...CFG0}; cur = 'home'; render(); } };
-    d.showModal();
-  }
+  else if(a === 'reset') confirme(() => { s = {}; cur = 'home'; render(); });
 });
 
 const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type');
@@ -633,7 +645,7 @@ const parNiveau = d => Promise.all([1,2,3,4,5].map(n => json(`${d}/${n}`)));
 Promise.all([json('classes'), json('races'), json('historiques'), json('noms'), parNiveau('backstories'), parNiveau('narratif')])
   .then(([classes, races, historiques, noms, backstories, narratif]) => {
     DATA = {classes, races, historiques, noms, backstories, narratif};
-    document.querySelector('[data-do=start]').disabled = false;
+    document.querySelectorAll('.home .btn').forEach(b => b.disabled = false);
     ouvrirLien();
   })
   .catch(e => { console.error(e); document.querySelector('.error').hidden = false; });
