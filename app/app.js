@@ -82,6 +82,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(h('snout')) p.push('<ellipse cx="50" cy="70" rx="21" ry="15" fill="#fff" fill-opacity=".35"/>');
   const rx = 5.5 * Math.sqrt(sy / sx), ry = 5.5 * Math.sqrt(sx / sy); // yeux ronds malgré une tête écrasée
   p.push(`<ellipse cx="38" cy="48" rx="${rx}" ry="${ry}"/><ellipse cx="62" cy="48" rx="${rx}" ry="${ry}"/>`);
+  p.push([38, 62].map(x => `<ellipse cx="${x + rx * .35}" cy="${48 - ry * .38}" rx="${rx * .36}" ry="${ry * .36}" fill="#fff"/>`).join(''));
   if(a.f) p.push('<path d="m33.5 44.5-3-2.5M66.5 44.5l3-2.5" fill="none" stroke="#141415" stroke-width="2.2" stroke-linecap="round"/>');
   if(race === 'Gobelin') p.push('<path d="M47 47C47 56 41 63 39 68C43 68 47 70 50 77C53 70 57 68 61 68C59 63 53 56 53 47Z" fill="#141415" fill-opacity=".24" stroke="#141415" stroke-opacity=".12" stroke-width="1.500" stroke-linejoin="round"/>');
   else if(h('nose') && a.f) p.push('<path d="M48.500 50C48.500 56 43 57 43 61.500C43 65.500 47 66 50 66C53 66 57 65.500 57 61.500C57 57 51.500 56 51.500 50Z" fill="#141415" fill-opacity=".09"/><path d="M46 63.800q1.300 .900 2.400 .400M54 63.800q-1.300 .900-2.400 .400" fill="none" stroke="#141415" stroke-opacity=".28" stroke-width="1.500" stroke-linecap="round"/>');
