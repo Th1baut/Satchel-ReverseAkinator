@@ -124,24 +124,30 @@ export function propositions(narratif, k, s, classes, serieux, rng = Math.random
   return [...new Set([Math.floor(serieux), Math.ceil(serieux)])].map(n =>
     doser(narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]), rng));
 }
-// Un expert par bloc de 6 puis 9 cartes (2 tirages de 3 sur 5), les autres traits bouclent autour.
+// Sur 5 tirages de 3 : 2 ont un expert, 1 a une collection, les autres traits bouclent autour.
 function doser(l, rng){
-  const E = l.filter(expert), O = l.filter(t => !expert(t));
-  if(!E.length || !O.length) return l;
-  let j = 0;
-  return E.flatMap((e, i) => {
-    const bloc = Array.from({length:i % 2 ? 8 : 5}, () => O[j++ % O.length]);
-    bloc.splice(Math.floor(rng() * (bloc.length + 1)), 0, e);
-    return bloc;
-  });
+  const E = l.filter(expert), C = l.filter(collection), O = l.filter(t => !expert(t) && !collection(t));
+  if(!(E.length || C.length) || !O.length) return l;
+  let e = 0, c = 0, o = 0;
+  return Array.from({length:Math.max(Math.ceil(E.length / 2), C.length)}, () => {
+    const places = [E[e++ % E.length], E[e++ % E.length], C[c++ % C.length], null, null]
+      .map(x => [rng(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    return places.flatMap(x => {
+      const main = Array.from({length:x ? 2 : 3}, () => O[o++ % O.length]);
+      if(x) main.splice(Math.floor(rng() * 3), 0, x);
+      return main;
+    });
+  }).flat();
 }
 
 // Traits « Tu es spécialiste / expert / diplômé en…, amateur de… » : un seul par tirage.
 export const expert = t => /^Tu es (spécialiste|\{expert\|experte\}|\{diplômé\|diplômée\}) en |^Tu es \{amateur\|amatrice\} d(e |’)/.test(t);
-// Les 3 cartes à partir de p, en sautant un deuxième expert. fin : position du tirage suivant.
+export const collection = t => /^Tu collectionnes /.test(t);
+const special = t => expert(t) || collection(t);
+// Les 3 cartes à partir de p, en sautant une deuxième expertise ou collection. fin : position du tirage suivant.
 export function tirage(P, p){
   const l = []; let i = p;
-  for(; l.length < 3 && i < p + 300; i++){ const c = carte(P, i); if(!expert(c) || !l.some(expert)) l.push(c); }
+  for(; l.length < 3 && i < p + 300; i++){ const c = carte(P, i); if(!special(c) || !l.some(special)) l.push(c); }
   return {l, fin:i};
 }
 

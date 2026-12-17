@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, sac, sousClasse, accord, decoder, encoder, taille, tirage, expert, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, sac, sousClasse, accord, decoder, encoder, taille, tirage, expert, collection, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -164,8 +164,9 @@ for (let p = 0, i = 0; i < 30; i++) {
 for (const c of CL) for (let n = 1; n <= 5; n++) {
   const Q = propositions(NA, 'trait', {classe:c.id, race:'orc'}, CL, n);
   for (let p = 0, h = 0; h < 100; h += 5) {
-    let avec = 0;
-    for (let i = 0; i < 5; i++) { const t = tirage(Q, p); avec += t.l.some(expert); p = t.fin; }
+    let avec = 0, coll = 0;
+    for (let i = 0; i < 5; i++) { const t = tirage(Q, p); avec += t.l.some(expert); coll += t.l.some(collection); p = t.fin; }
+    assert.equal(coll, 1, '1 tirage de traits sur 5 a une collection');
     assert.equal(avec, 2, '2 tirages de traits sur 5 ont un expert');
   }
 }
