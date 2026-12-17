@@ -263,6 +263,8 @@ const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(
 const g = t => accord(t, s.genre);
 const FEMININ = {Gnome:'Gnomette', Goliath:'Goliathe', Halfelin:'Halfeline', Humain:'Humaine', Nain:'Naine', Orc:'Orque', Tieffelin:'Tieffeline', Kobold:'Kobolde', Gobelin:'Gobeline'};
 const nomRace = n => s.genre === 'f' && FEMININ[n] || n;
+const CLASSES_F = {Clerc:'Clergesse', Druide:'Druidesse', Ensorceleur:'Ensorceleuse', Guerrier:'Guerrière', Magicien:'Magicienne', Moine:'Moniale', Paladin:'Paladine', 'Rôdeur':'Rôdeuse', Roublard:'Roublarde'};
+const nomClasse = n => s.genre === 'f' && CLASSES_F[n] || n;
 let DATA, s = {}, cur = 'home', last = 'home', options = [], tout = false, retouche = false;
 const classe = () => DATA.classes.find(c => c.id === s.classe);
 const pack = p => [...p.objets, `${p.po} po`].join(', ');
@@ -322,7 +324,7 @@ const ECRANS = {
    voirTout:() => !tout && proposees() && `Voir les ${DATA.classes.length}`,
    options:() => { const p = !tout && proposees();
      return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
-       .map(c => ({v:c.id, l:c.nom, c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
+       .map(c => ({v:c.id, l:nomClasse(c.nom), c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
  race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus races',
    sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${g(s.bs.titre)} »` : '',
    voirTout:() => !tout && racesProposees(s) && `Voir les ${DATA.races.length}`,
@@ -406,7 +408,7 @@ function ecranBs(){
   return `${titre}${reglages}
     <div class="deck"><div class="under"></div><div class="under"></div>
       <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${cl ? C[cl][0] : COL.bs}" aria-live="polite">${illus}
-        <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">Recommandé pour :<br>${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
+        <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">Recommandé pour :<br>${b.classes.map(id => nomClasse(nom(DATA.classes, id))).join(', ')}</div>
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
     <div class="count">${[p < 0 ? '' : `${p % taille(P) + 1} sur ${taille(P)}`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
@@ -459,7 +461,7 @@ function ecranRecap(){
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
-    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}${sexe()}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
+    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${nomClasse(cl)}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${nomClasse(cl)}</b><span>${nomRace(ra)}, niveau 1</span>`}${sexe()}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
@@ -544,7 +546,7 @@ function render(){
     b.hidden = !sac(s).includes(k);
     b.className = 'slot' + (v === LATER ? ' later' : v !== undefined ? ' on' : '') + (k === cur ? ' cur' : '');
     b.disabled = v === undefined;
-    b.title = v === undefined ? `${NOM[k]}, pas encore choisi` : `Modifier ${NOM[k]} : ${k === 'race' && montre(k) ? nomRace(montre(k)) : montre(k) || 'plus tard'}`;
+    b.title = v === undefined ? `${NOM[k]}, pas encore choisi` : `Modifier ${NOM[k]} : ${k === 'race' && montre(k) ? nomRace(montre(k)) : k === 'classe' && montre(k) ? nomClasse(montre(k)) : montre(k) || 'plus tard'}`;
     b.setAttribute('aria-label', b.title);
   });
 }
