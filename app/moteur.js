@@ -136,8 +136,8 @@ function doser(l, rng){
   });
 }
 
-// Traits « Tu es spécialiste / expert / diplômé en… » : un seul par tirage.
-export const expert = t => /^Tu es (spécialiste|\{expert\|experte\}|\{diplômé\|diplômée\}) en /.test(t);
+// Traits « Tu es spécialiste / expert / diplômé en…, amateur de… » : un seul par tirage.
+export const expert = t => /^Tu es (spécialiste|\{expert\|experte\}|\{diplômé\|diplômée\}) en |^Tu es \{amateur\|amatrice\} d(e |’)/.test(t);
 // Les 3 cartes à partir de p, en sautant un deuxième expert. fin : position du tirage suivant.
 export function tirage(P, p){
   const l = []; let i = p;
