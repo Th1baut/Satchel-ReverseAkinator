@@ -350,7 +350,7 @@ const ECRANS = {
  physique:narratif('On remarque quoi en premier', 'Écris le tien'),
  vetements:narratif('Tu portes quoi', 'Écris les tiens'),
  equip:{titre:'Tu emportes quoi ?', kind:'list packs', auHasard:true,
-   options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}${p.objets.length ? `<small>${p.objets.join(' · ')}</small>` : ''}<b>${p.po} po</b>`}))},
+   options:() => classe().packs.map(p => ({v:p.option, l:`Pack ${p.option}${p.objets.length ? `<small>${p.objets.join(' · ')}</small>` : ''}<b>${p.po} pièces d’or</b>`}))},
 };
 
 const home = document.getElementById('app'), etape = document.getElementById('etape');
@@ -395,14 +395,16 @@ function formulaire(k, label, retour){
 function ecranBs(){
   const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
   if(ecrire) return titre + formulaire('bs', 'Écris la tienne', 'Revenir aux cartes');
-  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)} · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
+  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)}/5 · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
   const ecris = btn('write', crayon + 'Écris la tienne');
   if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
   const b = p < 0 ? s.bs : carte(P, p), nom = (liste, id) => liste.find(e => e.id === id).nom;
-  const cl = nom(DATA.classes, s.classe || b.classes[0]), ra = nom(DATA.races, s.race || b.races[0]);
+  // seulement ce que le joueur a déjà choisi
+  const cl = s.classe && nom(DATA.classes, s.classe), ra = s.race && nom(DATA.races, s.race);
+  const illus = cl && ra ? fig(ra, cl, look(ra)) : cl ? emb(cl) : ra ? svg(face(ra, look(ra)), '-4 -6 108 110') : '';
   return `${titre}${reglages}
     <div class="deck"><div class="under"></div><div class="under"></div>
-      <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${C[cl][0]}" aria-live="polite">${fig(ra, cl, look(ra))}
+      <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${cl ? C[cl][0] : COL.bs}" aria-live="polite">${illus}
         <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
@@ -502,7 +504,7 @@ function ecran(k){
   if(e.mine && ecrire) return `<h1 tabindex="-1">${e.titre}</h1>${formulaire(k, e.mine, 'Revenir aux propositions')}<div class="row">${plusTard}</div>`;
   options = e.options();
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
-  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}${e.mine ? btn('cfg', `Sérieux ${virgule(cfg.serieux)}${icone(REGLETTES)}`, 'chip') : ''}
+  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}${e.mine ? btn('cfg', `Sérieux ${virgule(cfg.serieux)}/5${icone(REGLETTES)}`, 'chip') : ''}
     <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || s[k] === o.v}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${e.mine ? btn('write', crayon + e.mine) + btn('more', '3 autres', 'quiet') : ''}${plusTard}</div>` : ''}
