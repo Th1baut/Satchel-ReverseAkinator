@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import { LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -23,12 +23,14 @@ const branches = [
   [['door','C'], ['amb','hasard'], B, C, R],
   [['door','D'], ['q1','0'], ['q2','1'], ['q3','2'], B, C, R],
 ];
-for (const b of branches) assert.equal(ouverte(va({}, ...b, ...tronc)), 'recap', JSON.stringify(b));
+const G = ['genre','p'], neuf = () => ({genre:'p'});
+for (const b of branches) assert.equal(ouverte(va({}, G, ...b, ...tronc)), 'recap', JSON.stringify(b));
 
-const fini = () => va({}, ...branches[0], ...tronc);
+const fini = () => va(neuf(), ...branches[0], ...tronc);
 let s;
 // retour
-assert.equal(precedente({}, 'door'), 'home');
+assert.equal(precedente({}, 'genre'), 'home');
+assert.equal(precedente({}, 'door'), 'genre');
 assert.equal(precedente(fini(), 'recap'), 'equip');
 assert.equal(precedente({door:'C'}, 'bs'), 'amb');
 // même réponse : rien ne bouge
@@ -47,19 +49,30 @@ assert.deepEqual([s.bs, s.equip, s.hist, s.race, s.trait], [undefined, undefined
 s = fini(); s.hist = 'sage'; repondre(s, 'classe', 'clerc', D); assert.equal(s.hist, 'sage');
 // classe effacée par une dépendance puis rechoisie : même classe garde le pack, autre classe non
 for (const [c, pack] of [['guerrier','A'], ['magicien',undefined]]) {
-  s = va({}, ...branches[3], ...tronc); repondre(s, 'style', 'exotique', D);
+  s = va(neuf(), ...branches[3], ...tronc); repondre(s, 'style', 'exotique', D);
   assert.equal(s.classe, undefined);
   repondre(s, 'classe', c, D); assert.equal(s.equip, pack);
 }
 // première classe choisie après la backstory, hors de ses classes : backstory gardée
-s = va({}, ['door','C'], ['amb','magie'], B, ['classe','barde']); assert.equal(s.bs, bs);
+s = va(neuf(), ['door','C'], ['amb','magie'], B, ['classe','barde']); assert.equal(s.bs, bs);
 // race : efface la backstory seulement si elle a été choisie avant elle
 s = fini(); repondre(s, 'race', 'elfe', D); assert.equal(s.bs, undefined);
-s = va({}, ...branches[7], ...tronc); repondre(s, 'race', 'elfe', D); assert.equal(s.bs, bs);
+s = va(neuf(), ...branches[7], ...tronc); repondre(s, 'race', 'elfe', D); assert.equal(s.bs, bs);
 // backstory écrite : jamais effacée
 s = fini(); s.bs = {own:'ma vie'}; repondre(s, 'classe', 'magicien', D); assert.deepEqual(s.bs, {own:'ma vie'});
 // plus de « faire = aucune » : la classe repasse avant la backstory
 assert.ok(etapes({door:'B', style:'classique'}).indexOf('classe') < etapes({door:'B', style:'classique'}).indexOf('bs'));
+
+// genre : le changer ne fait rien sauter, changer de porte le garde
+s = fini(); repondre(s, 'genre', 'f', D); assert.deepEqual(s, {...fini(), genre:'f'});
+repondre(s, 'door', 'C', D); assert.equal(s.genre, 'f');
+// visages : genre imposé, mélange en « peu importe », couleurs qui varient avec la graine
+for (let g = 0; g < 8; g++) {
+  const l = genre => RA.map((_, i) => apparence({genre, graine:g}, i).f);
+  assert.ok(l('f').every(Boolean) && !l('h').some(Boolean));
+  assert.ok(l('p').includes(true) && l('p').includes(false));
+}
+assert.equal(new Set([0,2,4,6].map(g => apparence({graine:g}, 10).v % 4)).size, 4);
 
 // classes proposées : seulement après une backstory de la liste
 assert.equal(prop({door:'C', bs}), bs.classes);

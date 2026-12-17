@@ -34,7 +34,7 @@ function note(s){
 }
 
 export function etapes(s){
-  const L = ['door'], d = s.door;
+  const L = ['genre','door'], d = s.door;
   if(d==='A'){ L.push('classe','a2'); if(s.a2==='oui') L.push('race'); if(s.a2==='histoire') L.push('amb'); }
   if(d==='B'){ L.push('race','style'); if(s.style==='sais') L.push('faire'); if(s.faire!=='aucune') L.push('classe'); }
   if(d==='C') L.push('amb');
@@ -54,6 +54,8 @@ export function classesProposees(s, races, classes){
   }
   return deLaBs(s, 'classe', 'classes');
 }
+// Visage de la i-ème race (ordre de races.json) : fixé par le genre et la graine du perso, donc stable d'un écran à l'autre.
+export const apparence = ({genre, graine = 0}, i) => ({f:genre === 'f' || (genre === 'p' && (i + graine) % 2 === 1), v:(graine >> 1) + i});
 export const ouverte = s => etapes(s).find(k => k==='recap' || s[k]===undefined);
 export function precedente(s, k){
   const L = etapes(s), i = L.indexOf(k);
