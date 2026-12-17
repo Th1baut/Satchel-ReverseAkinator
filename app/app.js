@@ -83,7 +83,7 @@ function face(race, a = {f:false, v:0}){
 }
 const fig = (race, classe, a) => {
   const k = R[race][4] ?? 1; // le haut du corps est à 84 du bas : la tête descend d'autant
-  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M8 200c0-60 34-84 92-84s92 24 92 84Z"/>
+  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M26.4 200c0-60 27.2-84 73.6-84s73.6 24 73.6 84Z"/>
   <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></g>
   <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a)}</g></svg>`;
 };
