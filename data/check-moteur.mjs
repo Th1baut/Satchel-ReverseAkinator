@@ -248,15 +248,18 @@ for (const c of CL) for (const option of ['A','B','C']) {
   s = {...avant}; retoucher(s, 'race', 'gnome', CL); assert.deepEqual(s, {...avant, race:'gnome'});
 }
 
-// première scène : 3 textes qui collent à la classe, stables à graine égale, gardés par le lien
-const SC = json('scenes');
-for (const c of CL) for (let i = 0; i < 300; i++) {
-  const e = {classe:c.id, race:'orc', scene:Math.floor(rng() * 1e9)}, t = scene(SC, e, CL);
-  assert.deepEqual(t, scene(SC, {...e}, CL));
-  ['entree','replique','tic'].forEach((k, j) => assert.ok(colle(SC[k].find(x => (Array.isArray(x) ? x[0] : x) === t[j]), e, CL), k));
+// première scène : entrée de la classe, réplique de la backstory, action du trait, stable à combinaison égale
+const SC = json('scenes'), traits = NA.flatMap(n => n.trait).map(e => Array.isArray(e) ? e[0] : e);
+assert.deepEqual(Object.keys(SC.action).sort(), [...traits].sort(), 'une action par trait');
+assert.deepEqual(Object.keys(SC.replique).sort(), BS.flat().map(x => x.titre).sort(), 'une réplique par backstory');
+for (const c of CL) {
+  assert.equal(new Set(SC.entree[c.id]).size, 20, c.id);
+  const e = {classe:c.id, race:'orc', bs:b0, trait:traits[0]}, r = scene(SC, e);
+  assert.deepEqual(r, scene(SC, {...e}));
+  assert.ok(SC.entree[c.id].includes(r[0][1]));
+  assert.deepEqual(r.slice(1), [['Tu dis', SC.replique[b0.titre]], ['Ton action', SC.action[traits[0]]]]);
+  for (const v of [LATER, {own:'x'}]) assert.deepEqual(scene(SC, {...e, bs:v, trait:v}).map(x => x[0]), ['Tu entres']);
 }
 for (const t of textes(SC)) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
-assert.equal(decoder(encoder({...perso, scene:123456789}), DL).scene, 123456789);
-for (const v of [-1, 1.5, 1e9, '7']) assert.equal(decoder(code({genre:'h', scene:v}), DL).scene, undefined);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

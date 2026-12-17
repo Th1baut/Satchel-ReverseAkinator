@@ -162,7 +162,6 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .f.scene{grid-template-columns:1fr;justify-items:start;padding-right:8px}
 .f.scene dd{margin-top:8px}
 .f.scene small{display:block;font-size:12px;color:var(--t3)}
-.f.scene .btn{height:auto;margin-top:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @media (min-width:900px){
