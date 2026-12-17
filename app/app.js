@@ -55,9 +55,10 @@ function face(race, a = {f:false, v:0}, corps = false){
   p.push(race === 'Gobelin' ? `<path d="M24 42a26 26 0 0 1 52 0V57C76 70 63 82 50 98C37 82 24 70 24 57Z" fill="${skin}"/>`
     : h('carre') ? `<path d="M24 42a26 26 0 0 1 52 0V84q0 4-4 4H28q-4 0-4-4Z" fill="${skin}"/>`
     : `<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
-  if(h('hair') && race === 'Humain') p.push('<path d="M19 47C12 -3 88 -3 81 47C60 31 40 31 19 47Z" fill="#4a3228"/>');
+  if(h('hair') && race === 'Humain') p.push('<path d="M19 47C12 -3 88 -3 81 47C77 31 62 29 50 19C38 29 23 31 19 47Z" fill="#4a3228"/>');
   else if(h('hair') && race === 'Centaure') p.push('<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="#4a3228" fill-opacity=".22"/><path d="M43 33 39 23 44 20 38 10 46 11 45 -2 52 5 58 -3 57 10 64 9 57 19 61 23 57 33Q50 37 43 33Z" fill="#4a3228"/>');
-  else if(h('hair') || ['long', 'afro', 'cheval'].includes(coiffe)) p.push(`<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="${poil || '#4a3228'}"/>`);
+  else if(coiffe === 'afro') p.push(`<path d="M19 47C12 -3 88 -3 81 47C77 31 62 29 50 19C38 29 23 31 19 47Z" fill="${poil}"/>`);
+  else if(h('hair') || ['long', 'cheval'].includes(coiffe)) p.push(`<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="${poil || '#4a3228'}"/>`);
   if(a.f && h('cat')) p.push('<path d="M24 42a26 26 0 0 1 52 0C62 33 56 33 50 43 44 33 38 33 24 42Z" fill="#232326"/>');
   if(coiffe === 'crete') p.push(`<path d="M43 34 38 22 44 19 37 8 46 8 44 -4 52 3 58 -5 58 7 65 6 58 17 63 22 57 34Q50 39 43 34Z" fill="${poil}"/>`);
   if(coiffe === 'viking') p.push(`<g fill="${poil}" stroke="#141415" stroke-opacity=".4" stroke-width="1.5">${[12, 18, 24, 30, 36].map(y => [-1, 1].map(d => `<ellipse cx="${50 + d * 4.5}" cy="${y}" rx="8" ry="4.8" transform="rotate(${-d * 50} ${50 + d * 4.5} ${y})"/>`).join('')).join('')}</g>`);
@@ -102,10 +103,10 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(race === 'Fée' && !a.f) p.push('<path d="M32 32 25 23 31 19 23 7 33 10 32 -5 39 5 45 -3 44 12 49 12 43 22 45 27Q39 33 32 32Z" fill="#2f6fe0" stroke="#1d4ea8" stroke-width="1.5" stroke-linejoin="round"/><path transform="matrix(-1 0 0 1 100 0)" d="M32 32 25 23 31 19 23 7 33 10 32 -5 39 5 45 -3 44 12 49 12 43 22 45 27Q39 33 32 32Z" fill="#2f6fe0" stroke="#1d4ea8" stroke-width="1.5" stroke-linejoin="round"/>');
   if(race === 'Tabaxi') p.push('<path d="M35 66 9 57M34 69 6 69M35 72 10 81M65 66l26-9M66 69h28M65 72l25 9" fill="none" stroke="#141415" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/>');
   const reflets = {
-    Humain: 'M26 34q0-9 7-15M36 29q0-9 7-15M46 27q0-9 7-15M56 27q1-9 8-13M67 30q2-7 7-8',
+    Humain: 'M47 16Q37 17 30 27M42 12Q28 14 24 31M53 16Q63 17 70 27M58 12Q72 14 76 31',
     Halfelin: 'M23 22q5-8 13-4M42 12q7-6 15-1M63 19q7-5 13 3M31 31q4 3 8 0M49 24q4 3 8 0M65 31q4 3 7 0' + (a.f ? 'M2 68q7-9 17-4M6 79q6 5 13 0M81 64q10-5 17 4M81 79q7 5 13 0' : ''),
     Gnome: 'M31 23q5-6 13-7M56 16q9 1 13 7M27 34q0-6 4-10M73 34q0-6-4-10' + (a.f ? 'M7 62q-3 14 1 26M16 56q-6 12-4 25M93 62q3 14-1 26M84 56q6 12 4 25' : ''),
-    Centaure: a.f ? 'M45 14q-2 10 1 19M55 14q2 10-1 19' : 'M46 28q-2-10 1-19M50 30V8M54 28q2-10-1-19',
+    Centaure: a.f ? '' : 'M46 28q-2-10 1-19M50 30V8M54 28q2-10-1-19',
   }[race];
   if(reflets) p.push('<path d="' + reflets + '" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>');
   if(race === 'Centaure' && !a.f) p.push('<path d="M42 86q0 6 4 11M50 86v13M58 86q0 6-4 11" fill="none" stroke="#8a6a58" stroke-width="1.8" stroke-linecap="round"/>');
