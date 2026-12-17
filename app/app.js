@@ -64,8 +64,17 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(h('rideau')) p.push('<path d="M50 23C45 35 31 29 29 39C29 44 34 44 35 40C34 51 21 51 22 36C22 2 78 2 78 36C79 51 66 51 65 40C66 44 71 44 71 39C69 29 55 35 50 23Z" fill="' + (coiffe === 'nattes' ? poil : '#6f3a1f') + '"/>');
   if(h('queue')) p.push(`<g${a.f ? ' transform="matrix(-1 0 0 1 100 0)"' : ''}><path d="M22 46C16 2 84 2 78 46C70 30 58 30 50 24C42 30 30 30 22 46Z" fill="#f0cf63"/><path d="M75 32C96 46 95 82 76 91C60 99 38 99 24 90C10 80 16 67 27 72" fill="none" stroke="#f0cf63" stroke-width="13" stroke-linecap="round"/><path d="M81 44C90 60 89 81 72 90C57 97 40 97 27 88" fill="none" stroke="#c9a238" stroke-width="3" stroke-linecap="round"/></g>`);
   if(h('marks')) p.push('<path d="M38 18v18M50 16v14M62 18v18" stroke="#4c5663" stroke-width="5" stroke-linecap="round"/>');
-  if(h('beard')) p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/>');
-  if(h('helm')) p.push('<path d="M20 38a30 33 0 0 1 60 0Z" fill="#a9b4c2"/><path d="M46 6h8v32h-8Z" fill="#7d8896"/><rect x="16" y="31" width="68" height="10" rx="5" fill="#7d8896"/>');
+  if(h('beard')){
+    p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/><g fill="none" stroke-width="2" stroke-linecap="round"><path d="M28 61q-1 12 5 22M35 62q-2 8 1 17M41 80q0 9 4 16M50 80v17M59 80q0 9-4 16M65 62q2 8-1 17M72 61q1 12-5 22" stroke="#8f3a1c"/><path d="M31 66q0 10 6 21M46 82l1 10M54 82l-1 10M69 66q0 10-6 21M38 59h6M56 59h6" stroke="#e8845a"/></g>');
+    p.push([27, 73].map(x => `<g fill="#c8552b" stroke="#8f3a1c" stroke-width="2">${[82, 94, 106].map(y => `<ellipse cx="${x}" cy="${y}" rx="9" ry="8.500"/><path d="M${x - 5} ${y - 3}q5 7 10 0" fill="none"/>`).join('')}<circle cx="${x}" cy="120" r="6.500"/></g><rect x="${x - 8}" y="111" width="16" height="6" rx="3" fill="#f2c14e" stroke="#8a6508" stroke-width="1.500"/>`).join(''));
+  }
+  if(h('helm')){
+    const miroir = x => x + '<g transform="matrix(-1 0 0 1 100 0)">' + x + '</g>';
+    p.push(miroir(a.f
+      ? '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M33 14C27 4 25 -4 27 -14M27.500 1C20 0 15 -4 13 -11M26 -5C31 -8 35 -12 36 -18" stroke="#141415" stroke-width="6.500"/><path d="M33 14C27 4 25 -4 27 -14M27.500 1C20 0 15 -4 13 -11M26 -5C31 -8 35 -12 36 -18" stroke="#a9774a" stroke-width="3.500"/></g>'
+      : '<path d="M27 25C9 26 -1 15 2 -4C9 8 17 11 33 11Z" fill="#f1e9d8" stroke="#141415" stroke-width="2.500" stroke-linejoin="round"/>')
+      + '<g stroke="#141415" stroke-width="2.500" stroke-linejoin="round"><path d="M20 38a30 33 0 0 1 60 0Z" fill="#a9b4c2"/><path d="M46 6h8v32h-8Z" fill="#7d8896"/><rect x="16" y="31" width="68" height="10" rx="5" fill="#7d8896"/></g>');
+  }
   if(coiffe === 'tresses') p.push([22, 78].map(x => `<g fill="${poil}">${[48, 63, 78].map(y => `<ellipse cx="${x}" cy="${y}" rx="11" ry="10"/>`).join('')}<circle cx="${x}" cy="94" r="8"/></g><rect x="${x - 9}" y="84" width="18" height="6" rx="3" fill="#f2c14e"/>`).join(''));
   if(h('snout')) p.push('<ellipse cx="50" cy="70" rx="21" ry="15" fill="#fff" fill-opacity=".35"/>');
   const rx = 5.5 * Math.sqrt(sy / sx), ry = 5.5 * Math.sqrt(sx / sy); // yeux ronds malgré une tête écrasée
@@ -90,14 +99,107 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(race === 'Humain' && a.f) p.push('<g fill="#f2c14e" stroke="#b8860b" stroke-width="1.8"><path d="M80 59v12" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="80" cy="59" r="3"/><path d="M80 68q9 12 0 17-9-5 0-17Z"/></g>');
   if(race === 'Gobelin' && !a.f) p.push('<path d="M52 21q8 7 12 17M45 23q8 7 12 17M38 25q8 7 12 17" fill="none" stroke="#e59a98" stroke-width="3" stroke-linecap="round"/>');
   if(race === 'Gobelin' && a.f) p.push('<circle cx="86" cy="54" r="10" fill="none" stroke="#cfd5de" stroke-width="3.5"/>');
+  if(race === 'Gobelin' && a.f) p.push('<path d="M24 42a26 26 0 0 1 52 0C64 29 36 29 24 42Z" fill="#141415"/><g fill="none" stroke-linecap="round"><path d="M31 27C16 32 14 58 16 84M37 22C23 25 22 55 25 96M44 19C30 18 23 27 21 46M69 27C84 32 86 58 84 84M63 22C77 25 78 55 75 96M56 19C70 18 77 27 79 46" stroke="#141415" stroke-width="7.500"/><path d="M31 27C16 32 14 58 16 84M37 22C23 25 22 55 25 96M44 19C30 18 23 27 21 46M69 27C84 32 86 58 84 84M63 22C77 25 78 55 75 96M56 19C70 18 77 27 79 46" stroke="#45454c" stroke-width="7.500" stroke-linecap="butt" stroke-dasharray="1.500 6.500"/></g>');
   return (h('wings') && !corps ? `<g transform="translate(50 84) scale(.56) translate(-100 -172)">${AILES}</g>` : '') + `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
 }
-const fig = (race, classe, a) => {
-  const k = R[race][4] ?? 1; // le haut du corps est à 84 du bas : la tête descend d'autant
-  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible">${R[race][1].includes('wings') ? `<g transform="translate(100 200) scale(${k * 2}) translate(-100 -200)">${AILES}</g>` : ''}<g transform="translate(100 200) scale(${k}) translate(-100 -200)"><path d="M26.4 200c0-60 27.2-84 73.6-84s73.6 24 73.6 84Z"/>
-  <circle cx="100" cy="163" r="31" fill="${C[classe][0]}"/><g transform="translate(78 141) scale(.44)">${C[classe][1]}</g></g>
-  <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${face(race, a, true)}</g></svg>`;
+// Corps : cou, torse et bras, habillés par classe et par sexe ([homme, femme] : t torse, b bras, dt/db détails découpés, o par-dessus).
+const fig = (() => {
+const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const line=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const dash=(d,c,w=1.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="4 4"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const both=x=>x+`<g transform="matrix(-1 0 0 1 200 0)">${x}</g>`;
+const fur=(l,c,e)=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${e}" stroke-width="1.5"/>`+line(`M${x-r*.45} ${y}q${r*.45} ${r*.55} ${r*.9} 0`,e,1.5)).join('');
+const star=(x,y,r,c)=>fill(`M${x} ${y-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3}-${r*.7} ${r*.3}-${r*.3} ${r*.7}-${r*.3}-${r*.7}-${r*.7}-${r*.3} ${r*.7}-${r*.3}Z`,c);
+const G=f=>f?{
+  torse:'M68 130Q100 118 132 130C132 156 126 176 130 200H70C74 176 68 156 68 130Z',
+  bras:'M71 128C46 126 36 139 34 161L29 200H62L66 164C67 150 71 140 71 128Z', dx:12
+}:{
+  torse:'M58 128Q100 114 142 128C142 156 138 178 138 200H62C62 178 58 156 58 128Z',
+  bras:'M62 125C33 122 19 137 17 164L11 200H54L57 162C58 148 63 137 62 125Z', dx:0};
+const pad=(x,c,e,d='')=>`<g transform="translate(${x} 0)"><path d="M62 124C30 116 12 134 14 160 30 172 52 166 64 150Z" fill="${c}" stroke="${e}" stroke-width="3" stroke-linejoin="round"/>${d}</g>`;
+const brassard=(x,c,e)=>`<g transform="translate(${x} 0)"><path d="M15 176h40l-2 24H11Z" fill="${c}" stroke="${e}" stroke-width="2.5"/>${line('M17 184h35M15 192h36',e,2)}</g>`;
+const ceint=(c,b)=>fill('M55 192h90v10H55Z',c)+`<rect x="62" y="190" width="14" height="12" rx="3" fill="none" stroke="${b}" stroke-width="3"/>`;
+const plis=c=>line('M72 150q5 24 0 48M128 150q-5 24 0 48M82 190v10M118 190v10',c,2.5);
+// par classe et sexe : torse, bras, détails torse (découpés), détails bras (découpés), par-dessus
+const B={
+Barbare:[
+ {t:'peau',b:'peau',dt:line('M74 140q10 8 22 3M126 140q-10 8-22 3','#141415',2)+line('M58 130 150 200','#5b3a22',15)+dash('M58 130 150 200','#c9a07a')+dot(78,145,7,'#aeb8c5')+dot(78,145,3,'#4b535e')+ceint('#3d2519','#f2c14e'),
+  db:line('M24 160h32M22 168h32','#2f4f6f',3.5),o:o=>both(brassard(o,'#5b3a22','#2c190d')+fur([[62,127,15],[46,129,15],[32,139,14],[24,153,12],[42,147,12],[55,141,10]],'#8a6a4a','#4e3825'))},
+ {t:'#6b4226',b:'peau',dt:fill('M60 110h80v32q-40 18-80 0Z','peau')+line('M94 156l12 8M106 156l-12 8','#d8cbb8',2.5)+dash('M74 150v46M126 150v46','#c9a07a')+ceint('#3d2519','#f2c14e')+[82,100,118].map(x=>fill(`M${x-4} 147h8l-4 12Z`,'#fff8ee')).join(''),
+  db:line('M38 165h28M36 173h28','#8e1f2f',3.5),o:o=>both(brassard(o,'#6b4226','#2c190d')+fur([[70,129,13],[56,131,13],[44,140,12],[37,153,10],[53,146,10]],'#d8cbb8','#8f7f66'))}],
+Barde:[
+ {t:'#7d2350',b:'#7d2350',dt:line('M70 134v66M130 134v66','#f2c14e',3)+[140,152].map(y=>dot(78,y,3.5,'#f2c14e')+dot(122,y,3.5,'#f2c14e')).join('')+plis('#5a1839')+ceint('#2a1216','#f2c14e'),
+  db:[150,166].map(y=>line(`M22 ${y}q16 10 34 0`,'#f08cc0',5)).join(''),o:o=>both(brassard(o,'#fff8ee','#c9b9a0'))+fur([[68,124,11],[81,129,11],[94,132,11],[106,132,11],[119,129,11],[132,124,11]],'#fff8ee','#c9b9a0')},
+ {t:'#5b3a8e',b:'#fff3e2',dt:fill('M50 110h100v30q-50 24-100 0Z','#fff3e2')+line('M92 152l16 10M108 152l-16 10M92 188l16 8M108 188l-16 8','#f2c14e',2.5)+plis('#3f2766'),
+  db:line('M38 158q14 10 28 0M35 172q14 10 28 0','#d8c9ac',2.5),o:o=>both(brassard(o,'#5b3a8e','#2f1c50')+fur([[68,133,12],[54,136,12],[43,146,11],[58,149,10]],'#fff3e2','#c9b9a0'))+dot(100,128,7,'#f2c14e')+dot(100,128,3,'#8e1f2f')}],
+Clerc:[
+ {t:'#efe6d2',b:'#efe6d2',dt:both(fill('M62 118h15v82H62Z','#d9a520')+line('M69.5 138v16M63 144h13','#fff3c4',3)+dash('M65 160v38','#fff3c4'))+plis('#c9bc9c')+ceint('#8a6508','#fff3c4'),
+  db:line('M26 156q10 22 4 44M46 156q4 22 0 44','#c9bc9c',2.5),o:o=>both(brassard(o,'#d9a520','#8a6508'))+line('M74 122q26 19 52 0','#d9a520',6)+dash('M74 122q26 19 52 0','#fff3c4')},
+ {t:'#f7f2e6',b:'#f7f2e6',dt:both(line('M74 156q4 22 0 44','#d9a520',4))+plis('#ddd2b8')+ceint('#d9a520','#8a6508')+line('M112 198q10 -4 14 2','#d9a520',3),
+  db:line('M42 160q6 20 0 40M54 162v38','#ddd2b8',2.5),o:o=>both(brassard(o,'#f7f2e6','#d9a520')+fill('M80 119C50 119 36 138 32 166 56 162 76 148 92 128Z','#cdbd98')+dash('M82 126C58 128 44 142 39 158','#fff8e0'))+line('M84 127q16 13 32 0','#d9a520',5)+dot(100,135,6,'#d9a520')}],
+Druide:[
+ {t:'#5d4a2f',b:'#7b6540',dt:dash('M70 134v64M130 134v64','#c9b184')+line('M76 138q24 20 48 0','#d8cbb8',2.5)+dot(100,149,6,'#e8dcc0')+plis('#403120')+ceint('#2f5a22','#c9b184'),
+  db:line('M22 158q16 8 34 0M18 168q16 8 36 0','#4e3f22',2.5),o:o=>both(brassard(o,'#403120','#221a0d')+['58 124 -15','41 129 -35','27 142 -58','20 159 -78','47 147 -40','36 162 -65'].map(v=>{const [x,y,a]=v.split(' ');return `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-17 0Q0-16 17 0 0 16-17 0Z" fill="#4f8a3a" stroke="#2f5a22" stroke-width="2"/>${line('M-12 0H12','#2f5a22',1.5)}</g>`}).join(''))},
+ {t:'#3f6b45',b:'#3f6b45',dt:fill('M70 110h60v22q-30 16-60 0Z','peau')+line('M76 154q10 22 0 46M124 154q-10 22 0 46','#2b4a30',2.5)+line('M76 194q24 8 48 0','#8a6a4a',6),
+  db:line('M40 156q12 10 26 0M36 170q12 10 28 0','#2b4a30',2.5),o:o=>both(brassard(o,'#7b6540','#403120')+[[88,138,'#fff'],[72,134,'#f2c14e'],[56,136,'#f08cc0'],[43,146,'#fff'],[37,161,'#f2c14e']].map(([x,y,k])=>fill(`M${x+6} ${y+8}q10 8 16-4-12-8-16 4Z`,'#7bb661')+dot(x,y,10,k)+dot(x,y,4,'#c8552b')).join(''))}],
+Ensorceleur:[
+ {t:'#8e1f2f',b:'#8e1f2f',dt:fill('M78 110h44l-22 28Z','#2a1216')+line('M72 146v54M128 146v54','#f2c14e',2.5)+[154,166].map(y=>dot(66,y,3,'#f2c14e')+dot(134,y,3,'#f2c14e')).join('')+ceint('#2a1216','#f2c14e'),
+  db:line('M30 164l8-10 2 12 9-12-2 18-17 2Z','#ffb14e',2.5),o:o=>both(brassard(o,'#2a1216','#f2c14e')+fill('M82 128 48 90 40 146 68 156Z','#b8323f')+line('M78 130 51 102M76 140 47 126','#f2c14e',2.5))+dot(100,133,6,'#ffb14e')},
+ {t:'#a8327a',b:'#a8327a',dt:fill('M66 110h68L100 144Z','peau')+line('M66 126 100 144 134 126','#ffc36b',3)+plis('#75215a')+ceint('#ffc36b','#8e1f2f'),
+  db:line('M38 168q14 10 28 0','#75215a',2.5),o:o=>both(brassard(o,'#75215a','#ffc36b')+fill('M66 134 32 104 42 146Z','#ff9c6b')+fill('M52 140 14 130 36 166Z','#ffc36b')+fill('M48 156 16 164 42 178Z','#ff9c6b'))+dot(100,139,8,'#ffc36b')+dot(100,139,4,'#c8323f')}],
+Guerrier:[
+ {t:'#8d97a5',b:'#6d7886',dt:line('M100 118v20M66 188h68M64 196h72','#4b535e',2.5)+line('M72 138q28 16 56 0','#c2cad5',3)+[72,128].map(x=>dot(x,150,3.5,'#4b535e')+dot(x,176,3.5,'#4b535e')).join(''),
+  db:Array.from({length:12},(_,i)=>line(`M${16+(i%4)*11} ${162+(i/4|0)*9}a5 5 0 0 0 10 0`,'#454d58',1.8)).join(''),o:o=>both(brassard(o,'#aeb8c5','#4b535e')+pad(o,'#c2cad5','#4b535e',line('M19 148q22 8 40-10M27 160q18 2 33-13','#4b535e',2.5)+dot(34,135,3,'#4b535e')+dot(48,130,3,'#4b535e')))+fill('M72 116q28 22 56 0v14q-28 22-56 0Z','#aeb8c5')},
+ {t:'#8d97a5',b:'#8d97a5',dt:Array.from({length:42},(_,i)=>line(`M${66+(i%6)*12+(i/6&1)*6} ${132+(i/6|0)*10}a5 5 0 0 0 10 0`,'#5d6673',2)).join('')+ceint('#5b3a22','#f2c14e'),
+  db:Array.from({length:18},(_,i)=>line(`M${32+(i%3)*11} ${142+(i/3|0)*10}a5 5 0 0 0 10 0`,'#5d6673',2)).join(''),o:o=>both(brassard(o,'#7a4a27','#3d2519'))+pad(o,'#7a4a27','#3d2519',dash('M20 154q22 6 38-10','#e0b98f',2)+dot(36,134,4,'#f2c14e'))+line('M70 132 140 196','#5b3a22',8)+dash('M70 132 140 196','#c9a07a')}],
+Magicien:[
+ {t:'#25316d',b:'#25316d',dt:star(72,150,6,'#f2c14e')+star(129,160,7,'#f2c14e')+star(126,140,4,'#f2c14e')+star(70,180,4,'#f2c14e')+plis('#182050')+ceint('#8a6508','#f2c14e')+`<rect x="116" y="180" width="20" height="20" rx="4" fill="#8e1f2f" stroke="#f2c14e" stroke-width="2"/>`,
+  db:star(33,158,7,'#f2c14e')+star(45,172,4,'#f2c14e'),o:o=>both(brassard(o,'#e8ecf8','#8d9ac4')+fill('M78 118 56 128 66 144 94 140Z','#e8ecf8')+dash('M78 123 63 130 70 138 88 136','#8d9ac4'))},
+ {t:'#3b2a7a',b:'#3b2a7a',dt:star(78,184,6,'#cfe0ff')+star(122,176,7,'#cfe0ff')+plis('#271b55')+ceint('#f2c14e','#271b55'),
+  db:star(46,178,5,'#cfe0ff')+line('M38 166q14 10 28 0','#271b55',2.5),o:o=>both(brassard(o,'#6b54c4','#f2c14e'))+fill('M100 117C62 115 40 130 32 166q68-30 136 0C160 130 138 115 100 117Z','#6b54c4')+dash('M41 154q59-24 118 0','#f2c14e',2)+star(60,139,5,'#f2c14e')+star(141,140,5,'#f2c14e')+fill('M107 120a12 12 0 1 0 0 22 15 15 0 0 1 0-22Z','#f2c14e')}],
+Moine:[
+ {t:'peau',b:'peau',dt:line('M106 140q10 7 22 1','#141415',2)+fill('M50 205V112h28l72 64v29Z','#e2812b')+line('M78 122q26 36 66 52M66 126q16 46 56 74M60 150q6 30 28 50','#a9551a',3.5)+ceint('#7a3d10','#f2c14e'),
+  db:'',o:o=>`<path d="M${62+o} 125C${33+o} 122 ${19+o} 137 ${17+o} 164L${11+o} 200H${54+o}L${57+o} 162C${58+o} 148 ${63+o} 137 ${62+o} 125Z" fill="#e2812b" stroke="#141415" stroke-width="3"/>`+line('M24 156q16 10 32 2M19 176q16 10 34 2','#a9551a',3.5)+Array.from({length:11},(_,i)=>dot(66+i*7,128+Math.sin(i/10*Math.PI)*16,4.5,'#5b3a22')).join('')+`<g transform="matrix(-1 0 0 1 200 0)">${brassard(o,'#e9dcc0','#9a7b4f')}</g>`},
+ {t:'#e9dcc0',b:'#e9dcc0',dt:fill('M70 110h60l-30 36Z','peau')+line('M70 122l62 62M130 122l-62 62','#9a7b4f',7)+dash('M70 122l62 62','#fff8e6')+fill('M60 188h80v14H60Z','#2f8f82')+line('M76 190l-8 12M84 190l2 12','#1f655c',4),
+  db:line('M38 160q14 10 28 0M35 172q14 10 28 0','#c4b38c',2.5),o:o=>both(brassard(o,'#2f8f82','#1f655c'))+Array.from({length:9},(_,i)=>dot(73+i*7,128+Math.sin(i/8*Math.PI)*14,4,'#8e1f2f')).join('')}],
+Occultiste:[
+ {t:'#241a33',b:'#241a33',dt:fill('M76 110h48l-24 32Z','#4a2c78')+line('M72 148l8 10-8 10M128 148l-8 10 8 10M70 182h10M120 182h10','#c9a6ff',2.5)+ceint('#4a2c78','#c9a6ff'),
+  db:line('M36 152v22M28 160l16 6M44 158l-16 12','#c9a6ff',2.5),o:o=>both(brassard(o,'#4a2c78','#c9a6ff')+fill('M76 128 60 86 52 128 30 104 34 146 10 138 30 166 64 154Z','#4a2c78')+line('M72 134 59 103M58 141 37 118M42 151 24 145','#c9a6ff',2))},
+ {t:'#32204a',b:'#32204a',dt:line('M76 160l10 10-10 10M124 158v22M117 168h14','#c9a6ff',3)+plis('#1d1230')+ceint('#120c1c','#c9a6ff'),
+  db:line('M38 168q14 10 28 0','#1d1230',2.5)+dot(47,184,4,'#c9a6ff'),o:o=>both(brassard(o,'#120c1c','#c9a6ff')+fill('M82 117C48 115 30 138 28 174L42 160 50 176 60 156 72 166 92 128Z','#120c1c')+dash('M82 125C56 126 42 140 36 156','#c9a6ff'))+line('M78 124q22 18 44 0','#c9a6ff',2.5)+dot(100,136,10,'#c9a6ff')+dot(100,136,5,'#120c1c')}],
+Paladin:[
+ {t:'#aeb8c5',b:'#8d97a5',dt:fill('M72 110h56v95H72Z','#fbf8ef')+line('M72 125v75M128 125v75','#d9a520',3.5)+dash('M77 132v66M123 132v66','#d9a520')+ceint('#8a6508','#f2c14e'),
+  db:line('M20 164q17 9 36 1M17 172q17 9 37 1','#4b535e',2.5),o:o=>both(brassard(o,'#f2c14e','#8a6508')+pad(o,'#f2c14e','#8a6508',line('M19 148q22 8 40-10M27 160q18 2 33-13','#8a6508',2.5)+dot(36,133,5,'#2e5fb8')))+line('M76 122q24 18 48 0','#d9a520',6)},
+ {t:'#c5cdd8',b:'#aeb8c5',dt:line('M74 138q26 14 52 0M74 186q26 10 52 0','#6d7886',2.5)+line('M80 130q20 12 40 0','#d9a520',4)+ceint('#2e5fb8','#f2c14e'),
+  db:line('M38 164q14 9 28 1M35 172q14 9 29 1','#4b535e',2.5),o:o=>both(brassard(o,'#c5cdd8','#d9a520')+fill('M76 118C38 114 22 144 18 200h18C36 166 46 144 82 128Z','#2e5fb8')+line('M62 126C40 136 30 158 28 194','#1d418a',2.5)+dot(76,128,10,'#f2c14e')+dot(76,128,4,'#2e5fb8'))}],
+'Rôdeur':[
+ {t:'#3e5a2e',b:'#5b7d32',dt:line('M62 136 146 196','#7a4a27',11)+dash('M62 136 146 196','#e0b98f')+`<rect x="110" y="166" width="15" height="13" rx="3" fill="none" stroke="#f2c14e" stroke-width="3" transform="rotate(35 117 172)"/>`+plis('#27391d')+ceint('#4e321b','#aeb8c5'),
+  db:line('M22 158q16 8 34 0','#3e5a2e',2.5),o:o=>both(brassard(o,'#7a4a27','#4e321b'))+fill('M100 148C66 148 44 132 42 110c16 16 34 16 58 9 24 7 42 7 58-9-2 22-24 38-58 38Z','#2a3f1f')+line('M56 128q44 26 88 0','#4f7438',2.5)+[[152,112,15],[164,120,25],[174,131,38]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${line('M0 0v-30','#7a4a27',3.5)}${fill('M0-16-9-28V-42L0-32 9-42V-28Z','#e4572e')}</g>`).join('')},
+ {t:'#7a5230',b:'#8a6a3f',dt:dash('M76 156v42M124 156v42','#e0b98f')+line('M92 158l16 10M108 158l-16 10','#e0b98f',2.5)+ceint('#4e321b','#aeb8c5')+`<rect x="116" y="182" width="20" height="18" rx="5" fill="#5b7d32" stroke="#27391d" stroke-width="2"/>`,
+  db:line('M38 160q14 9 28 0','#5b4122',2.5),o:o=>both(brassard(o,'#3e5a2e','#1f2f16'))+fill('M52 120q48 30 96 0 8 20-8 30-40 24-80 0-16-10-8-30Z','#6f9440')+line('M60 134q40 24 80 0M64 146q36 20 72 0','#4c6a28',2.5)+fill('M128 144l22 8-4 48-24-6Z','#5b7d32')+line('M126 190v10M134 192v10M142 193v9','#4c6a28',3)}],
+Roublard:[
+ {t:'#3a3a40',b:'#2c2c33',dt:line('M62 138 142 198M138 138 58 198','#141415',9)+dash('M62 138 142 198M138 138 58 198','#8a8a90')+[[74,147],[126,147]].map(([x,y])=>dot(x,y,5,'#e39a4c')).join(''),
+  db:line('M20 154l34 10M17 166l36 10','#141415',5),o:o=>both(brassard(o,'#141415','#e39a4c')+fill('M78 118 52 130 60 148 92 140Z','#1d1a24')+dash('M78 124 59 132 64 142 84 136','#e39a4c')+`<g transform="translate(${36+o} 156) rotate(-22)"><path d="M-5 0V-32L0-44 5-32V0Z" fill="#d5dbe4" stroke="#4b535e" stroke-width="1.5"/><rect x="-12" y="0" width="24" height="7" rx="3.5" fill="#e39a4c"/><rect x="-4.5" y="7" width="9" height="19" rx="3" fill="#141415"/></g>`)},
+ {t:'#4a2b3f',b:'#4a2b3f',dt:line('M92 156l16 10M108 156l-16 10','#e39a4c',2.5)+dash('M76 152v36M124 152v36','#e39a4c')+ceint('#141415','#e39a4c')+[116,128].map(x=>`<rect x="${x}" y="176" width="9" height="18" rx="3" fill="#7bb661" stroke="#141415" stroke-width="2"/>`).join(''),
+  db:line('M38 160l28 8M35 172l29 8','#141415',5),o:o=>both(brassard(o,'#141415','#e39a4c'))+fill('M100 116C58 112 36 132 28 174l26-10 16-18 30 14 30-14 16 18 26 10C164 132 142 112 100 116Z','#1d1a24')+dash('M36 160C46 134 66 123 86 122M164 160C154 134 134 123 114 122','#e39a4c')+dot(100,131,9,'#e39a4c')+dot(100,131,4,'#1d1a24')}],
 };
+let n = 0;
+return function(race, classe, a = {f:false, v:0}){
+  const k = R[race][4] ?? 1, d = B[classe][+a.f], t = G(a.f), h = face(race, a, true);
+  const skin = (h.match(/(?:<rect x="24" y="16"[^>]*|H28q-4 0-4-4Z" )fill="(#\w+)"/) || [0, '#d99a78'])[1];
+  const col = x => x === 'peau' ? skin : x, sub = x => x.replaceAll('"peau"', `"${skin}"`), id = 'corps' + n++;
+  const bras = `<path d="${t.bras}" fill="${col(d.b)}"/><g clip-path="url(#${id}b)">${sub(d.db)}</g><path d="${t.bras}" fill="none" stroke="#141415" stroke-width="3" stroke-linejoin="round"/>`;
+  const f = a.f, cou = f ? [87, 26] : [83, 34];
+  return `<svg viewBox="0 0 200 200" fill="#141415" aria-hidden="true" overflow="visible"><clipPath id="${id}b"><path d="${t.bras}"/></clipPath><clipPath id="${id}t"><path d="${t.torse}"/></clipPath>
+  ${R[race][1].includes('wings') ? `<g transform="translate(100 200) scale(${k * 2}) translate(-100 -200)">${AILES}</g>` : ''}<g transform="translate(100 200) scale(${k}) translate(-100 -200)">
+  <rect x="${cou[0]}" y="96" width="${cou[1]}" height="40" rx="10" fill="${skin}"/><path d="M${cou[0]} 110q${cou[1] / 2} 14 ${cou[1]} 0v10H${cou[0]}Z" fill="#141415" fill-opacity=".15"/>
+  <path d="${t.torse}" fill="${col(d.t)}"/><g clip-path="url(#${id}t)">${sub(d.dt)}</g><path d="${t.torse}" fill="none" stroke="#141415" stroke-width="3" stroke-linejoin="round"/>
+  ${both(bras)}${sub(d.o(t.dx))}
+  <circle cx="100" cy="172" r="${f ? 26 : 28}" fill="${C[classe][0]}" stroke="#141415" stroke-width="4.500"/><g transform="translate(${f ? 81 : 79.5} ${f ? 153 : 151.5}) scale(${f ? .38 : .41})">${C[classe][1]}</g></g>
+  <g transform="translate(40 ${6 + 84 * (1 - k)}) scale(1.2)">${h}</g></svg>`;
+};
+})();
 
 const trois = o => Object.keys(o).map(k => [Math.random(), k]).sort().slice(0, 3).map(x => x[1]);
 const eventail = trois(C);
