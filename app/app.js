@@ -22,20 +22,24 @@ const R = { // race : peau, traits du visage, échelle x et y de la tête, éche
  'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings point'], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','big nose'],
 };
 const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau imposée
- 'Gnome':'couettes #a3542c', 'Halfelin':'couettes #8f4a26', 'Nain':'tresses #c8552b',
- 'Humain':'long #7a4a35', 'Orc':'crete #d7263d', 'Centaure':'viking #3d2519', 'Tieffelin':'long #7b4a8e',
+ 'Gnome':'nattes #f0cf63', 'Aasimar':'peau #e9c88f', 'Elfe':'peau #c4cfe2', 'Fée':'cheval #f0cf63', 'Halfelin':'couettes #8f4a26', 'Nain':'tresses #c8552b',
+ 'Humain':'afro #241712 #9a6238', 'Orc':'crete #d7263d', 'Centaure':'viking #3d2519', 'Tieffelin':'long #7b4a8e',
  'Drakéide':'peau #6495bd', 'Kobold':'peau #e58fa0', 'Tabaxi':'peau #f1efe9', 'Gobelin':'peau #5f8a32',
 };
 function face(race, a = {f:false, v:0}){
   let [skin, f, sx = 1, sy = 1] = R[race];
   skin = skin.split('|'); skin = skin[a.v % skin.length];
   if(a.f) f = f.replace(/beard|stache|hair/, '');
-  const h = k => f.includes(k), p = [], [coiffe, poil] = a.f && F[race] ? F[race].split(' ') : [];
+  const h = k => f.includes(k), p = [], [coiffe, poil, teint] = a.f && F[race] ? F[race].split(' ') : [];
+  if(teint) skin = teint;
   if(coiffe === 'peau') skin = poil;
   if(h('halo')) p.push('<ellipse cx="50" cy="10" rx="30" ry="7" fill="none" stroke="#f2c14e" stroke-width="5"/>');
   if(h('wings')) p.push('<g fill="#9ad7f0"><ellipse cx="11" cy="42" rx="12" ry="28" transform="rotate(-20 11 42)"/><ellipse cx="89" cy="42" rx="12" ry="28" transform="rotate(20 89 42)"/></g>');
   if(coiffe === 'long') p.push(`<path d="M50 5C16 5 12 30 12 58V90q0 9 9 9h58q9 0 9-9V58C88 30 84 5 50 5Z" fill="${poil}"/>`);
   if(coiffe === 'couettes') p.push(`<g fill="${poil}"><circle cx="12" cy="72" r="17"/><circle cx="88" cy="72" r="17"/></g><g fill="#f08cc0"><circle cx="20" cy="56" r="6"/><circle cx="80" cy="56" r="6"/></g>`);
+  if(coiffe === 'nattes') p.push(`<path d="M24 38C-2 42 -6 76 8 100C16 84 12 66 32 56ZM76 38C102 42 106 76 92 100C84 84 88 66 68 56Z" fill="${poil}"/>`);
+  if(coiffe === 'cheval') p.push(`<path d="M62 20C100 -4 110 50 92 96C84 66 88 40 66 36Z" fill="${poil}" stroke="#c9a238" stroke-width="2" stroke-linejoin="round"/>`);
+  if(coiffe === 'afro') p.push(`<g stroke="${poil}" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 8"><path d="M27 32 16 95M22 30 7 86M32 34 26 98M73 32 84 95M78 30 93 86M68 34 74 98" fill="none"/></g><g stroke="${poil}" stroke-opacity=".85" stroke-width="5" stroke-linecap="round" fill="none"><path d="M27 32 16 95M22 30 7 86M32 34 26 98M73 32 84 95M78 30 93 86M68 34 74 98"/></g><path d="M18 46C12 -2 88 -2 82 46Z" fill="${poil}"/>`);
   if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
   if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/>`);
   if(h('lobe')) p.push(`<path d="M27 46 13 35l14 21ZM73 46l14-11-14 21Z" fill="${skin}"/>`);
@@ -48,13 +52,13 @@ function face(race, a = {f:false, v:0}){
   p.push(h('carre') ? `<path d="M24 42a26 26 0 0 1 52 0V84q0 4-4 4H28q-4 0-4-4Z" fill="${skin}"/>`
     : `<rect x="24" y="16" width="52" height="72" rx="26" fill="${skin}"/>`);
   if(h('hair') && race === 'Humain') p.push('<path d="M19 47C12 -3 88 -3 81 47C60 31 40 31 19 47Z" fill="#4a3228"/>');
-  else if(h('hair') || coiffe === 'long') p.push(`<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="${poil || '#4a3228'}"/>`);
+  else if(h('hair') || ['long', 'afro', 'cheval'].includes(coiffe)) p.push(`<path d="M24 42a26 26 0 0 1 52 0C60 30 40 30 24 42Z" fill="${poil || '#4a3228'}"/>`);
   if(a.f && h('cat')) p.push('<path d="M24 42a26 26 0 0 1 52 0C62 33 56 33 50 43 44 33 38 33 24 42Z" fill="#232326"/>');
   if(coiffe === 'crete') p.push(`<path d="M43 34 38 22 44 19 37 8 46 8 44 -4 52 3 58 -5 58 7 65 6 58 17 63 22 57 34Q50 39 43 34Z" fill="${poil}"/>`);
-  if(coiffe === 'viking') p.push(`<g fill="${poil}" stroke="#141415" stroke-opacity=".4" stroke-width="1.5">${[8, 16, 24, 32, 40].map(y => [-1, 1].map(d => `<ellipse cx="${50 + d * 4.5}" cy="${y}" rx="8" ry="4.8" transform="rotate(${-d * 50} ${50 + d * 4.5} ${y})"/>`).join('')).join('')}</g>`);
+  if(coiffe === 'viking') p.push(`<g fill="${poil}" stroke="#141415" stroke-opacity=".4" stroke-width="1.5">${[2, 10, 18, 26, 34].map(y => [-1, 1].map(d => `<ellipse cx="${50 + d * 4.5}" cy="${y}" rx="8" ry="4.8" transform="rotate(${-d * 50} ${50 + d * 4.5} ${y})"/>`).join('')).join('')}</g>`);
   if(a.f && h('marks')) p.push('<g fill="#6f7b8a"><circle cx="31" cy="59" r="3.2"/><circle cx="37" cy="65" r="2.4"/><circle cx="30" cy="69" r="2"/><circle cx="69" cy="59" r="3.2"/><circle cx="63" cy="65" r="2.4"/><circle cx="70" cy="69" r="2"/></g>');
   if(h('curls')) p.push('<g fill="#6f3a1f"><circle cx="31" cy="25" r="13"/><circle cx="50" cy="17" r="14"/><circle cx="69" cy="25" r="13"/></g>');
-  if(h('rideau')) p.push('<path d="M50 23C45 35 31 29 29 39C29 44 34 44 35 40C34 51 21 51 22 36C22 2 78 2 78 36C79 51 66 51 65 40C66 44 71 44 71 39C69 29 55 35 50 23Z" fill="#6f3a1f"/>');
+  if(h('rideau')) p.push('<path d="M50 23C45 35 31 29 29 39C29 44 34 44 35 40C34 51 21 51 22 36C22 2 78 2 78 36C79 51 66 51 65 40C66 44 71 44 71 39C69 29 55 35 50 23Z" fill="' + (coiffe === 'nattes' ? poil : '#6f3a1f') + '"/>');
   if(h('queue')) p.push(`<g${a.f ? ' transform="matrix(-1 0 0 1 100 0)"' : ''}><path d="M22 46C16 2 84 2 78 46C70 30 58 30 50 24C42 30 30 30 22 46Z" fill="#f0cf63"/><path d="M75 32C96 46 95 82 76 91C60 99 38 99 24 90C10 80 16 67 27 72" fill="none" stroke="#f0cf63" stroke-width="13" stroke-linecap="round"/><path d="M81 44C90 60 89 81 72 90C57 97 40 97 27 88" fill="none" stroke="#c9a238" stroke-width="3" stroke-linecap="round"/></g>`);
   if(h('marks')) p.push('<path d="M38 18v18M50 16v14M62 18v18" stroke="#4c5663" stroke-width="5" stroke-linecap="round"/>');
   if(h('beard')) p.push('<path d="M22 56h56c0 28-12 44-28 44S22 84 22 56Z" fill="#c8552b"/>');
@@ -69,6 +73,10 @@ function face(race, a = {f:false, v:0}){
   p.push(`<rect x="39" y="${h('beard') ? 70 : h('stache') ? 79 : 73}" width="22" height="5" rx="2.5"/>`);
   if(h('stache')) p.push('<path d="M50 66c10-4 18 0 24 12-10 1-18-1-24-6-6 5-14 7-24 6 6-12 14-16 24-12Z" fill="#6f3a1f"/>');
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
+  if(race === 'Humain' && !a.f) p.push('<path d="M25 57C32 66 39 66 50 66S68 66 75 57V63a25 25 0 0 1-50 0Z" fill="#4a3228" fill-opacity=".22"/><rect x="39" y="73" width="22" height="5" rx="2.5"/>');
+  if(race === 'Centaure' && !a.f) p.push('<g fill="none" stroke="#2f4f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m29 58 8 5-8 5 8 5M71 58l-8 5 8 5-8 5"/></g>');
+  if(race === 'Tieffelin' && a.f) p.push('<path d="M74 45 99 24 74 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="80" cy="47" r="2.3"/><circle cx="86" cy="39" r="2"/></g>');
+  if(race === 'Gobelin' && a.f) p.push('<circle cx="86" cy="54" r="10" fill="none" stroke="#cfd5de" stroke-width="3.5"/>');
   return `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
 }
 const fig = (race, classe, a) => {
