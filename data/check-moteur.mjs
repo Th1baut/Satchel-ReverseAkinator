@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -239,5 +239,13 @@ s = surprendre({}, DL, rng); repondre(s, 'trait', {own:'à moi'}, D); assert.dee
 repondre(s, 'door', 'A', D); assert.equal(s.verrous, undefined);
 s = fini(); repondre(s, 'trait', {own:'à moi'}, D); assert.equal(s.verrous, undefined);
 assert.equal(decoder(encoder(surprendre({}, DL, rng)), DL).verrous, undefined);
+
+// classe ou race changée depuis le récap : rien d'autre ne bouge, sauf un pack que la nouvelle classe n'a pas
+for (const c of CL) for (const option of ['A','B','C']) {
+  const avant = {...surprendre({}, DL, rng), equip:option}; s = {...avant}; retoucher(s, 'classe', c.id, CL);
+  assert.deepEqual(s, {...avant, classe:c.id, _classe:c.id, equip:c.packs.some(p => p.option === option) ? option : c.packs[0].option});
+  assert.equal(ouverte(s), 'recap');
+  s = {...avant}; retoucher(s, 'race', 'gnome', CL); assert.deepEqual(s, {...avant, race:'gnome'});
+}
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);

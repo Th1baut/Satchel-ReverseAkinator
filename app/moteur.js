@@ -98,6 +98,15 @@ export function repondre(s, k, v, {historiques, classes, narratif}){
     }
 }
 
+// Classe ou race changée depuis le récap : le reste du perso ne bouge pas.
+export function retoucher(s, k, v, classes){
+  s[k] = v;
+  if(k !== 'classe') return;
+  s._classe = v;
+  const packs = classes.find(c => c.id === v).packs;
+  if(!packs.some(p => p.option === s.equip)) s.equip = packs[0].option;
+}
+
 const NARRATIF = ['trait','defaut','but','secret','physique','vetements'];
 const texte = e => Array.isArray(e) ? e[0] : e;
 // Entrée narrative : "texte" ou [texte, tags]. Taguée, elle colle si un tag est la classe, sa famille ou la race.
