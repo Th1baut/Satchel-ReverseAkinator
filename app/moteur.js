@@ -3,6 +3,12 @@ export const LATER = '__later';
 // Étapes qui remplissent la sacoche et le récap ; les autres ne servent qu'à aiguiller.
 export const SAC = ['classe','race','bs','hist','trait','defaut','but','secret','physique','vetements','equip'];
 
+// Étapes au choix : le joueur ne remplit qu'une des deux.
+export const PAIRES = {ame:['but','secret'], signe:['physique','vetements']};
+const ecartees = s => Object.entries(PAIRES).flatMap(([k, l]) => l.filter(x => x !== (s[k] ?? l[0])));
+// Sacoche et récap de ce perso.
+export const sac = s => SAC.filter(k => !ecartees(s).includes(k));
+
 // Quiz de la porte D. Réponse : [libellé, illustration (classe ou icône de la sacoche), points par ambiance].
 export const QUIZ = [
   {titre:'Une porte fermée. Tu fais quoi ?', reponses:[
@@ -42,7 +48,8 @@ export function etapes(s){
   L.push('bs');
   if(!L.includes('classe')) L.push('classe');
   if(!L.includes('race')) L.push('race');
-  return L.concat('hist','trait','defaut','but','secret','physique','vetements','equip','recap');
+  const choix = Object.keys(PAIRES).flatMap(k => s[k] ? [k, s[k]] : [k]);
+  return L.concat('hist','trait','defaut',choix,'equip','recap');
 }
 // Étape demandée après une backstory de la liste : ses classes ou ses races. Sinon null (tout).
 const deLaBs = (s, k, cle) => s.bs && !ecrit(s.bs) && etapes(s).indexOf(k) > etapes(s).indexOf('bs') ? s.bs[cle] : null;
@@ -65,7 +72,7 @@ export function precedente(s, k){
 }
 
 const DEPEND = {
-  door:[...SAC,'a2','amb','style','faire','q1','q2','q3','verrous'],
+  door:[...SAC,...Object.keys(PAIRES),'a2','amb','style','faire','q1','q2','q3','verrous'],
   a2:['race','amb','bs'], amb:['bs'], style:['faire','classe','bs'], faire:['classe','bs'],
   q1:['bs'], q2:['bs'], q3:['bs'],
 };
@@ -173,8 +180,10 @@ export function surprendre(s, {classes, races, historiques, backstories, narrati
   const verrous = s.verrous ?? [], fixe = k => verrous.includes(k) && s[k] !== undefined;
   const n = {genre:s.genre ?? au(['h','f']), graine:fixe('race') ? s.graine : Math.floor(rng() * 8), door:'C', amb:'hasard', verrous};
   if(s.nom !== undefined) n.nom = s.nom;
+  for(const [k, l] of Object.entries(PAIRES)) n[k] = fixe(s[k]) ? s[k] : l.find(fixe) ?? au(l);
   for(const k of SAC) if(fixe(k)) n[k] = s[k];
-  const textes = NARRATIF.filter(fixe).map(k => narratif.flatMap(x => x[k]).find(e => texte(e) === s[k])).filter(Boolean);
+  const narratives = sac(n).filter(k => NARRATIF.includes(k));
+  const textes = narratives.filter(fixe).map(k => narratif.flatMap(x => x[k]).find(e => texte(e) === s[k])).filter(Boolean);
   let couples = (n.classe ? [n.classe] : classes.map(c => c.id)).flatMap(classe => (n.race ? [n.race] : races.map(r => r.id)).map(race => ({classe, race})));
   couples = sinon(couples, c => textes.every(e => colle(e, c, classes)));
   const va = b => c => b.classes.includes(c.classe) && b.races.includes(c.race);
@@ -198,7 +207,7 @@ export function surprendre(s, {classes, races, historiques, backstories, narrati
   const {classe, race} = au(couples);
   Object.assign(n, {classe, _classe:classe, race});
   if(!fixe('hist')) n.hist = au(sinon(historiques, h => h.classes.includes(classe))).id;
-  for(const k of NARRATIF) if(!fixe(k)) n[k] = propositions(narratif, k, n, classes, serieux, rng)[0][0] ?? LATER;
+  for(const k of narratives) if(!fixe(k)) n[k] = propositions(narratif, k, n, classes, serieux, rng)[0][0] ?? LATER;
   if(!fixe('equip')) n.equip = au(classes.find(c => c.id === classe).packs).option;
   return n;
 }
@@ -232,6 +241,11 @@ export function decoder(code, {classes, races, historiques, backstories, narrati
   for(const k of NARRATIF){
     garde(k, x[k] === LATER || narratif.some(n => n[k].some(e => texte(e) === x[k])));
     own(k);
+  }
+  // liens d'avant les étapes au choix : on déduit le choix de ce qui est rempli
+  for(const [k, l] of Object.entries(PAIRES)){
+    const v = l.includes(x[k]) ? x[k] : l.find(e => s[e] !== undefined && s[e] !== LATER) ?? l.find(e => s[e] !== undefined);
+    if(v) s[k] = v;
   }
   garde('equip', classes.find(c => c.id === s.classe)?.packs.some(p => p.option === x.equip));
   return Object.keys(s).length ? s : null;

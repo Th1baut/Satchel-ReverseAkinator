@@ -1,14 +1,14 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, sousClasse, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, sac, sousClasse, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
 const prop = s => classesProposees(s, RA, CL);
 const bs = {classes:['guerrier'], races:['orc']};
 const va = (s, ...paires) => { for (const [k, v] of paires) { assert.equal(ouverte(s), k); repondre(s, k, v, D); } return s; };
-const tronc = [['hist','soldat'],['trait',LATER],['defaut',LATER],['but',LATER],['secret',LATER],['physique',LATER],['vetements',LATER],['equip','A']];
+const tronc = [['hist','soldat'],['trait',LATER],['defaut',LATER],['ame','secret'],['secret',LATER],['signe','vetements'],['vetements',LATER],['equip','A']];
 const C = ['classe','guerrier'], R = ['race','orc'], B = ['bs',bs];
 
 // toutes les branches de l'arbre arrivent au récap
@@ -183,17 +183,23 @@ for (const g of ['h', 'p', undefined]) assert.equal(accord('{Le roi|La reine} es
 const textes = v => typeof v === 'string' ? [v] : Object.values(v).flatMap(textes);
 for (const t of textes([H, NA, BS])) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
 
+// étapes au choix : une seule des deux, et un lien d'avant retrouve son choix
+s = fini(); assert.deepEqual(sac(s), ['classe','race','bs','hist','trait','defaut','secret','vetements','equip']);
+repondre(s, 'ame', 'but', D); assert.equal(ouverte(s), 'but');
+
 // lien partageable
 const DL = {...D, races:RA, backstories:BS}, b0 = BS[2][5], code = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 assert.equal(new Set(BS.flat().map(x => x.titre)).size, BS.flat().length, 'titres de backstories uniques');
 const perso = {genre:'f', graine:5, door:'A', classe:'guerrier', _classe:'guerrier', a2:'oui', race:'orc', bs:b0, hist:LATER,
+  ame:'secret', signe:'physique',
   trait:NA.flatMap(n => n.trait).map(e => Array.isArray(e) ? e[0] : e).find(t => /[éèà’]/.test(t)),
   defaut:{own:'Trop bavarde, ça m’a coûté cher 🐉'}, but:LATER, secret:{own:'<b>rien</b>'}, physique:LATER, vetements:LATER, equip:'A', nom:'Élodie'};
 let lu = decoder(encoder(perso), DL);
 assert.deepEqual(lu, perso); assert.equal(lu.bs, b0); assert.equal(ouverte(lu), 'recap');
 assert.match(encoder(perso), /^[\w-]+$/);
+lu = decoder(code({secret:{own:'x'}, but:LATER, vetements:LATER}), DL); assert.deepEqual([lu.ame, lu.signe], ['secret', 'vetements']);
 for (const x of ['', '%%%', 'bm9u', code(null), code(12), code({}), Buffer.from([255, 254]).toString('base64url')]) assert.equal(decoder(x, DL), null, x);
-assert.deepEqual(decoder(code({genre:'h', classe:'<img onerror=alert(1)>', _classe:'x', race:'<svg>', bs:{titre:'<script>', texte:'x'}, hist:'nope', trait:'<i>x</i>', equip:'A', graine:99, door:'Z', q1:4, nom:'x'.repeat(501), but:{own:12}, secret:{own:'ok', titre:'<script>'}, inconnu:1}), DL), {genre:'h', secret:{own:'ok'}});
+assert.deepEqual(decoder(code({genre:'h', classe:'<img onerror=alert(1)>', _classe:'x', race:'<svg>', bs:{titre:'<script>', texte:'x'}, hist:'nope', trait:'<i>x</i>', equip:'A', graine:99, door:'Z', q1:4, nom:'x'.repeat(501), but:{own:12}, secret:{own:'ok', titre:'<script>'}, inconnu:1}), DL), {genre:'h', secret:{own:'ok'}, ame:'secret'});
 lu = decoder(Buffer.from('{"genre":"f","__proto__":{"pollue":1},"bs":{"own":"a","__proto__":{"titre":"<script>"}}}').toString('base64url'), DL);
 assert.deepEqual(lu, {genre:'f', bs:{own:'a'}}); assert.equal(Object.getPrototypeOf(lu), Object.prototype); assert.equal({}.pollue, undefined);
 
@@ -208,7 +214,9 @@ for (let i = 0; i < 400; i++) {
   assert.ok(tous.includes(s.bs) && s.bs.classes.includes(s.classe) && s.bs.races.includes(s.race));
   assert.ok(H.find(h => h.id === s.hist).classes.includes(s.classe) || !H.some(h => h.classes.includes(s.classe)));
   assert.ok(CL.find(c => c.id === s.classe).packs.some(p => p.option === s.equip));
-  for (const k of NK) assert.ok(colle(entree(k, s[k]), s, CL), k);
+  assert.equal(sac(s).length, SAC.length - 2);
+  for (const k of NK) assert.equal(k in s, sac(s).includes(k), k);
+  for (const k of NK.filter(k => k in s)) assert.ok(colle(entree(k, s[k]), s, CL), k);
   assert.deepEqual(s.verrous, []);
 }
 // verrous : un pack entraîne sa classe, déverrouiller la classe libère le pack
@@ -218,7 +226,8 @@ verrouiller(s, 'classe'); assert.deepEqual(s.verrous, []);
 verrouiller(s, 'race'); verrouiller(s, 'race'); assert.deepEqual(s.verrous, []);
 // chaque clé verrouillée seule survit aux relances, avec le nom et le genre
 for (const k of SAC) {
-  const depart = {...surprendre({}, DL, rng), nom:'Élodie'}; verrouiller(depart, k);
+  let depart; do depart = {...surprendre({}, DL, rng), nom:'Élodie'}; while (!sac(depart).includes(k));
+  verrouiller(depart, k);
   for (let i = 0; i < 60; i++) {
     s = surprendre(depart, DL, rng);
     for (const x of depart.verrous) assert.equal(s[x], depart[x], k);

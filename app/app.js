@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -337,6 +337,14 @@ const ECRANS = {
        .map(h => ({v:h.id, l:`${h.nom}<small>${g(h.description)}</small>`, p:glyph(h.id)})); }},
  trait:narratif('Un trait qui te ressemble', 'Écris le tien'),
  defaut:narratif('Ton plus beau défaut', 'Écris le tien'),
+ ame:{titre:'Tu as…', kind:'list', options:() => [
+   {v:'but', l:'Un but dans la vie', c:COL.but, p:glyph('but')},
+   {v:'secret', l:'Un secret inavouable', c:COL.secret, p:glyph('secret')},
+ ]},
+ signe:{titre:'On te reconnaît par…', kind:'list', options:() => [
+   {v:'physique', l:'Une caractéristique physique', c:COL.physique, p:glyph('physique')},
+   {v:'vetements', l:'Un vêtement spécial', c:COL.vetements, p:glyph('vetements')},
+ ]},
  but:narratif('Tu cours après quoi', 'Écris le tien'),
  secret:narratif('Personne ne doit savoir', 'Écris le tien'),
  physique:narratif('On remarque quoi en premier', 'Écris le tien'),
@@ -438,7 +446,7 @@ const cadenas = k => {
 function ecranRecap(){
   const sc3 = sousClasse(s, DATA.classes);
   const niv3 = sc3 ? `<div class="f scene"><div><dt>Au niveau 3</dt><dd><i>${esc(sc3.nom)}</i><br>${esc(sc3.description)}</dd></div></div>` : '';
-  const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
+  const rows = sac(s).filter(k => k !== 'classe' && k !== 'race').map(k => {
     const titre = k === 'bs' && s.bs?.titre, t = titre ? g(s.bs.texte) : montre(k);
     return `<div class="f"><div><dt>${NOM[k]}${titre ? ` - <i>${esc(g(titre))}</i>` : ''}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
       <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
@@ -522,9 +530,10 @@ function render(){
     (accueil ? home : etape).querySelector('h1')?.focus({preventScroll:true});
     last = cur;
   }
-  document.querySelector('.pouch .r').textContent = `${SAC.filter(k => s[k] !== undefined).length} sur ${SAC.length}`;
+  document.querySelector('.pouch .r').textContent = `${sac(s).filter(k => s[k] !== undefined).length} sur ${sac(s).length}`;
   [...slots.children].forEach(b => {
     const k = b.dataset.edit, v = s[k];
+    b.hidden = !sac(s).includes(k);
     b.className = 'slot' + (v === LATER ? ' later' : v !== undefined ? ' on' : '') + (k === cur ? ' cur' : '');
     b.disabled = v === undefined;
     b.title = v === undefined ? `${NOM[k]}, pas encore choisi` : `Modifier ${NOM[k]} : ${k === 'race' && montre(k) ? nomRace(montre(k)) : montre(k) || 'plus tard'}`;

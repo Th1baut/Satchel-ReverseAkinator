@@ -24,7 +24,7 @@ Outil web public qui guide un joueur, question par question, vers un perso DD5 (
 - App statique, sans backend, compte ni IA. Docker dès le départ, conteneur séparé du Wiki.
 - En ligne sur `satchel.thibaut-charron.com/charactergenerator` (`dnd.` sera renommé en `satchel.`, Wiki compris), tuile sur le portail à côté de Wikis.
 - Accueil : gros bouton « Créer un nouveau perso ! ». 4 portes : classe, race, histoire/roleplay, aucune idée (mini quiz de 3 questions vers 5 backstories).
-- Les branches convergent vers un tronc commun : historique officiel, narratif (au moins un trait, un défaut, un but, un secret), look, équipement (packs de la classe).
+- Les branches convergent vers un tronc commun : historique officiel, narratif (un trait, un défaut, un but ou un secret), look (physique ou vêtement), équipement (packs de la classe).
 - Gros boutons, « je ne sais pas » / « je verrai plus tard » partout où ça a du sens.
 - Contenu : 12 classes, 16 historiques, 15 races (9 d'aidedd + aasimar + kobold, centaure, fée, tabaxi, gobelin avec badge « demande à ton MJ »), 200 backstories liées à des classes et races. Descriptions réécrites, pas de texte du MdJ copié.
 - Récap « narratif + essentiel » (pas de caracs, compétences ni sorts), imprimable en noir et blanc.
