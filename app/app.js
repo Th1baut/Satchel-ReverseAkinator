@@ -441,13 +441,13 @@ function ecranRecap(){
   const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
     const titre = k === 'bs' && s.bs?.titre, t = titre ? g(s.bs.texte) : montre(k);
     return `<div class="f"><div><dt>${NOM[k]}${titre ? ` - <i>${esc(g(titre))}</i>` : ''}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
-      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>${k === 'bs' ? niv3 : ''}`;
+      <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
   }).join('');
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
     <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
-      <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div></dl></div>
+      <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
