@@ -538,7 +538,7 @@ function render(){
   etape.innerHTML = accueil ? '' : ecran(cur);
   if(cur !== last){
     scrollTo(0, 0);
-    if(cur === 'recap' && fete) feux(fete);
+    if(cur === 'recap' && fete){ feux(fete); dejaFete = true; }
     fete = 0;
     (accueil ? home : etape).querySelector('h1')?.focus({preventScroll:true});
     last = cur;
@@ -562,11 +562,11 @@ function confirme(suite){
   d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; suite(); } };
   d.showModal();
 }
-let fete = 0; // feux d'artifice à l'arrivée sur le récap : 2 au bout du parcours, 1 pour un perso au hasard
+let fete = 0, dejaFete = false; // feux d'artifice à l'arrivée sur le récap : 2 au bout du parcours, 1 pour un perso au hasard
 function reponse(v){
   if(retouche){ retoucher(s, cur, v, DATA.classes); retouche = false; cur = 'recap'; return render(); }
   repondre(s, cur, v, DATA);
-  cur = ouverte(s); if(cur === 'recap') fete = 2; render();
+  cur = ouverte(s); if(cur === 'recap' && !dejaFete) fete = 2; render();
 }
 
 // Petits feux d'artifice sur les côtés : n = 1 d'un côté au hasard, 2 des deux côtés.
@@ -664,7 +664,7 @@ document.addEventListener('click', e => {
   else if(a === 'sans') choisirNom(undefined);
   else if(a === 'fermer') dNom.close();
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
-  else if(a === 'reset') confirme(() => { s = {}; retouche = false; cur = 'home'; render(); });
+  else if(a === 'reset') confirme(() => { s = {}; dejaFete = false; retouche = false; cur = 'home'; render(); });
 });
 
 const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type');
