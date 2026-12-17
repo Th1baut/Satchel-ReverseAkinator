@@ -237,6 +237,7 @@ const ICO = {
  trait:'M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4L9.500 9Z', defaut:'M13 2 4 14h7l-1 8 9-12h-7Z',
  but:'M5 22V3h14l-3 5 3 5H5', secret:'M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4',
  physique:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', vetements:'M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z',
+ mixte:'M10 16a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9ZM13.200 8.300 19 2.500M14.500 2.500H19V7M10 16v6M7 19h6',
  equip:'M14.500 17.500 3 6V3h3l11.500 11.500M13 19l6-6M16 16l5 5',
 };
 Object.assign(ICO, { // historiques, par id
@@ -285,9 +286,9 @@ const quiz = n => ({titre:QUIZ[n-1].titre, sous:`Question ${n} sur 3`, kind:'lis
 // options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}.
 const ECRANS = {
  genre:{titre:'Ton perso, c’est plutôt ?', kind:'list', options:() => [
-   {v:'h', l:'Un homme', c:'#6fa8f5', p:tete('Humain', {f:false, v:0})},
-   {v:'f', l:'Une femme', c:'#f08cc0', p:tete('Humain', {f:true, v:0})},
-   {v:'p', l:'Peu importe', c:'#f2c14e', p:glyph('secret')},
+   {v:'h', l:'Un homme', c:'#7bb661', p:tete('Humain', {f:false, v:0})},
+   {v:'f', l:'Une femme', c:'#e39a4c', p:tete('Humain', {f:true, v:0})},
+   {v:'p', l:'Peu importe', c:'#f2c14e', p:glyph('mixte')},
  ]},
  door:{titre:'Tu pars de quoi ?', kind:'duo', options:() => [
    {v:'A', l:'Une classe', c:'#6fa8f5', p:emb('Magicien')},
