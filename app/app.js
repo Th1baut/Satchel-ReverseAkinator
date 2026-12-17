@@ -406,7 +406,7 @@ function ecranBs(){
   return `${titre}${reglages}
     <div class="deck"><div class="under"></div><div class="under"></div>
       <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${cl ? C[cl][0] : COL.bs}" aria-live="polite">${illus}
-        <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
+        <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">Recommandé pour :<br>${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
     <div class="count">${[p < 0 ? '' : `${p % taille(P) + 1} sur ${taille(P)}`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
