@@ -2,7 +2,7 @@
   {"id":"acolyte","nom":"Acolyte","description":"Tu as balayé un temple assez longtemps pour que le dieu connaisse ton prénom.","classes":["clerc","paladin","moine","occultiste"]},
   {"id":"artisan","nom":"Artisan","description":"Tes mains savent fabriquer un truc, et ta bouche sait le vendre trop cher.","classes":["guerrier","magicien","roublard"]},
   {"id":"artiste","nom":"Artiste","description":"On t'a déjà lancé des légumes, et aussi des pièces.","classes":["barde","roublard","paladin"]},
-  {"id":"charlatan","nom":"Charlatan","description":"Tu as eu trois noms cette année et un remède miracle pour chacun.","classes":["barde","ensorceleur","occultiste","roublard"]},
+  {"id":"charlatan","nom":"Charlatan","description":"Tu vends des remèdes miracles, et tu changes de ville avant que quelqu'un les essaie.","classes":["barde","ensorceleur","occultiste","roublard"]},
   {"id":"criminel","nom":"Criminel","description":"Tu repères la sortie de secours avant de dire bonjour.","classes":["roublard","moine","occultiste"]},
   {"id":"ermite","nom":"Ermite","description":"Tu as réfléchi très longtemps dans une cabane, parce que les gens ça va un moment.","classes":["druide","moine","clerc","occultiste"]},
   {"id":"fermier","nom":"Fermier","description":"Tu as déjà gagné un combat contre une oie, et depuis rien ne t'impressionne.","classes":["barbare","druide","rodeur","clerc"]},
