@@ -1,3 +1,4 @@
+.range[hidden]{display:none}
 :root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#ededed14;--t1:#ededed;--t2:#a1a1a6;--t3:#919197;--ink:#141415;
   --ease:cubic-bezier(.22,1,.36,1);--display:'Grenze Gotisch',Georgia,serif}
 *{box-sizing:border-box;margin:0;caret-color:transparent}

@@ -254,6 +254,7 @@ function tirer(){
   const n = P.length * Math.max(0, ...P.map(l => l.length));
   p = [...Array(n).keys()].find(i => carte(P, i) === s.bs) ?? -1;
 }
+const REGLETTES = 'M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6';
 const icone = d => `<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const crayon = icone('M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4Z');
 function formulaire(k, label, retour){
@@ -266,7 +267,7 @@ function formulaire(k, label, retour){
 function ecranBs(){
   const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
   if(ecrire) return titre + formulaire('bs', 'Écris la tienne', 'Revenir aux cartes');
-  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)} · ${nomType(cfg.type)}${icone('M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6')}`, 'chip');
+  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)} · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
   const ecris = btn('write', crayon + 'Écris la tienne');
   if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
   const b = p < 0 ? s.bs : carte(P, p), nom = (liste, id) => liste.find(e => e.id === id).nom;
@@ -331,7 +332,7 @@ function ecran(k){
   if(e.mine && ecrire) return `<h1 tabindex="-1">${e.titre}</h1>${formulaire(k, e.mine, 'Revenir aux propositions')}<div class="row">${plusTard}</div>`;
   options = e.options();
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
-  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}
+  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}${e.mine ? btn('cfg', `Sérieux ${virgule(cfg.serieux)}${icone(REGLETTES)}`, 'chip') : ''}
     <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || s[k] === o.v}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${e.mine ? btn('write', crayon + e.mine) + btn('more', '3 autres', 'quiet') : ''}${plusTard}</div>` : ''}
@@ -389,6 +390,10 @@ document.addEventListener('click', e => {
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
   else if(a === 'cfg'){
     rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0] === cfg.type);
+    // le type ne sert qu'aux backstories
+    rT.parentElement.hidden = cur !== 'bs';
+    document.getElementById('cfg-t').textContent = cur === 'bs' ? 'Quel genre d’histoire ?' : 'Quel genre de propositions ?';
+    dlg.querySelector('.btn').textContent = cur === 'bs' ? 'Voir les histoires' : 'Voir les propositions';
     montreCfg(); dlg.showModal();
   }
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
@@ -412,7 +417,7 @@ function montreCfg(){
 }
 dlg.addEventListener('input', () => { cfg = {serieux:+rS.value, type:TYPES[rT.value][0]}; montreCfg(); });
 dlg.addEventListener('close', () => {
-  if(cfg.serieux !== cfgAvant.serieux || cfg.type !== cfgAvant.type){ P = paquets(DATA.backstories, s, cfg); p = 0; }
+  if(cfg.serieux !== cfgAvant.serieux || cfg.type !== cfgAvant.type){ P = cur === 'bs' ? paquets(DATA.backstories, s, cfg) : propositions(DATA.narratif, cur, s, DATA.classes, cfg.serieux); p = 0; }
   cfgAvant = undefined;
   redessine('cfg');
 });
