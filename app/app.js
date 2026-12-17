@@ -318,12 +318,29 @@ function ecranRecap(){
   }).join('');
   const cl = montre('classe'), ra = montre('race');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
-    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}<b>${cl}</b><span>${ra}, niveau 1</span><div class="name">Nom<i></i></div></div>
+    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}<b>${cl}</b><span>${ra}, niveau 1</span><button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${btn('reset', 'Recommencer au début', 'danger')}</div>`;
 }
+
+// Noms proposés : la liste mélangée est parcourue par 3, sans répétition avant d'avoir bouclé.
+const dNom = document.getElementById('nom');
+let noms = [], iNom = 0;
+function montreNoms(){
+  dNom.querySelector('.noms').innerHTML = [0,1,2].map(k => esc(noms[(iNom + k) % noms.length]))
+    .map(n => `<button class="btn" type="button" data-nom="${n}">${n}</button>`).join('');
+}
+function choisirNom(nom){
+  s.nom = nom;
+  dNom.close(); redessine('nom');
+}
+dNom.addEventListener('submit', e => {
+  e.preventDefault();
+  const texte = e.target.libre.value.trim();
+  if(texte) choisirNom(texte); else e.target.libre.focus();
+});
 
 function ecran(k){
   if(k === 'bs') return ecranBs();
@@ -376,6 +393,7 @@ function reponse(v){
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.nom) return choisirNom(b.dataset.nom);
   if(b.dataset.i) return reponse(options[b.dataset.i].v);
   if(b.dataset.edit){ cur = b.dataset.edit; return render(); }
   const a = b.dataset.do;
@@ -399,6 +417,17 @@ document.addEventListener('click', e => {
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'print') print();
+  else if(a === 'nom'){
+    const l = DATA.noms[s.race];
+    noms = (s.genre === 'h' || s.genre === 'f' ? l[s.genre] : [...l.h, ...l.f]).map(n => [Math.random(), n]).sort().map(x => x[1]);
+    iNom = 0; montreNoms();
+    dNom.querySelector('input').value = s.nom ?? '';
+    dNom.querySelector('[data-do=sans]').hidden = !s.nom;
+    dNom.showModal();
+  }
+  else if(a === 'autres'){ iNom += 3; montreNoms(); }
+  else if(a === 'sans') choisirNom(undefined);
+  else if(a === 'fermer') dNom.close();
   else if(a === 'random'){ const p = classe().packs; reponse(p[Math.floor(Math.random() * p.length)].option); }
   else if(a === 'reset'){
     const d = document.getElementById('ask');
@@ -464,9 +493,9 @@ const json = async f => {
   return r.json();
 };
 const parNiveau = d => Promise.all([1,2,3,4,5].map(n => json(`${d}/${n}`)));
-Promise.all([json('classes'), json('races'), json('historiques'), parNiveau('backstories'), parNiveau('narratif')])
-  .then(([classes, races, historiques, backstories, narratif]) => {
-    DATA = {classes, races, historiques, backstories, narratif};
+Promise.all([json('classes'), json('races'), json('historiques'), json('noms'), parNiveau('backstories'), parNiveau('narratif')])
+  .then(([classes, races, historiques, noms, backstories, narratif]) => {
+    DATA = {classes, races, historiques, noms, backstories, narratif};
     document.querySelector('[data-do=start]').disabled = false;
   })
   .catch(e => { console.error(e); document.querySelector('.error').hidden = false; });
