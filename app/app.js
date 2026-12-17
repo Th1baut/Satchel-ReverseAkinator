@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, apparence, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
+import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -76,6 +76,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(h('tusks')) p.push('<path d="m38 77 5-16 5 16ZM52 77l5-16 5 16Z" fill="#fff"/>');
   if(race === 'Humain' && !a.f) p.push('<path d="M25 57C32 66 39 66 50 66S68 66 75 57V63a25 25 0 0 1-50 0Z" fill="#4a3228" fill-opacity=".22"/><rect x="39" y="73" width="22" height="5" rx="2.5"/>');
   if(race === 'Centaure' && !a.f) p.push('<g fill="none" stroke="#2f4f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m29 58 8 5-8 5 8 5M71 58l-8 5 8 5-8 5"/></g><path d="M37 82H63Q63 96 50 103 37 96 37 82Z" fill="#4a3228"/>');
+  if(race === 'Tieffelin' && !a.f) p.push('<path d="M22 46C14 0 86 0 78 46C74 32 58 30 36 25C30 29 25 35 22 46Z" fill="#141415"/><path d="M36 25Q39 17 45 12" fill="none" stroke="' + skin + '" stroke-width="2.5" stroke-linecap="round"/>');
   if(race === 'Tieffelin' && a.f) p.push('<path d="M74 45 99 24 74 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="80" cy="47" r="2.3"/><circle cx="86" cy="39" r="2"/></g>');
   if(race === 'Humain' && a.f) p.push('<g fill="#f2c14e" stroke="#b8860b" stroke-width="1.8"><path d="M80 59v12" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="80" cy="59" r="3"/><path d="M80 68q9 12 0 17-9-5 0-17Z"/></g>');
   if(race === 'Gobelin' && !a.f) p.push('<path d="M52 21q8 7 12 17M45 23q8 7 12 17M38 25q8 7 12 17" fill="none" stroke="#e59a98" stroke-width="3" stroke-linecap="round"/>');
@@ -113,6 +114,7 @@ const ICO = {
 };
 const glyph = k => svg(`<circle cx="50" cy="50" r="48"/><g transform="translate(20 20) scale(2.5)" fill="none" stroke="#ededed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[k]}"/></g>`);
 
+const g = t => accord(t, s.genre);
 let DATA, s = {}, cur = 'home', last = 'home', options = [], tout = false;
 const classe = () => DATA.classes.find(c => c.id === s.classe);
 const pack = p => [...p.objets, `${p.po} po`].join(', ');
@@ -121,16 +123,16 @@ function indiceClasses(){
   if(s.door === 'B' && s.style === 'classique') return `Habituelles pour ta race : ${montre('race')}`;
   if(s.door === 'B' && s.style === 'exotique') return `Inattendues pour ta race : ${montre('race')}`;
   if(s.door === 'B' && s.faire !== 'aucune') return 'Celles qui font ça bien';
-  return `Celles qui collent à « ${s.bs.titre} »`;
+  return `Celles qui collent à « ${g(s.bs.titre)} »`;
 }
 // Étape narrative : 3 propositions, plus le choix actuel s'il n'en fait pas partie. mine : libellé du champ libre.
 const narratif = (titre, mine) => ({titre, mine, kind:'list', plusTard:true, options:() => {
   const l = [0,1,2].map(i => carte(P, p + i)), v = s[cur];
   if(v !== undefined && v !== LATER && !l.includes(v)) l.push(v);
-  return l.map(v => ({v, l:esc(v.own ?? v), p:glyph(cur)}));
+  return l.map(v => ({v, l:esc(v.own ?? g(v)), p:glyph(cur)}));
 }});
 const quiz = n => ({titre:QUIZ[n-1].titre, sous:`Question ${n} sur 3`, kind:'list',
-  options:() => QUIZ[n-1].reponses.map(([l, p], i) => ({v:String(i), l, ...(C[p] ? {c:C[p][0], p:emb(p)} : {c:COL[p], p:glyph(p)})}))});
+  options:() => QUIZ[n-1].reponses.map(([l, p], i) => ({v:String(i), l:g(l), ...(C[p] ? {c:C[p][0], p:emb(p)} : {c:COL[p], p:glyph(p)})}))});
 
 // Un écran par étape de l'arbre (l'ordre et les branches sont dans moteur.js).
 // options() : {v: valeur enregistrée, l: libellé, c: couleur, p: illustration}.
@@ -174,7 +176,7 @@ const ECRANS = {
      return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
        .map(c => ({v:c.id, l:c.nom, c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
  race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus races',
-   sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${s.bs.titre} »` : '',
+   sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${g(s.bs.titre)} »` : '',
    voirTout:() => !tout && racesProposees(s) && `Voir les ${DATA.races.length}`,
    options:() => { const p = !tout && racesProposees(s);
      return DATA.races.filter(r => !p || p.includes(r.id) || r.id === s.race)
@@ -185,7 +187,7 @@ const ECRANS = {
    voirTout:() => !tout && `Voir les ${DATA.historiques.length}`,
    options:() => { const p = DATA.historiques.filter(h => h.classes.includes(s.classe)).slice(0, 3);
      return DATA.historiques.filter(h => tout || p.includes(h) || h.id === s.hist)
-       .map(h => ({v:h.id, l:`${h.nom}<small>${h.description}</small>`, p:glyph('hist')})); }},
+       .map(h => ({v:h.id, l:`${h.nom}<small>${g(h.description)}</small>`, p:glyph('hist')})); }},
  trait:narratif('Un trait qui te ressemble', 'Écris le tien'),
  defaut:narratif('Ton plus beau défaut', 'Écris le tien'),
  but:narratif('Tu cours après quoi', 'Écris le tien'),
@@ -204,11 +206,11 @@ function montre(k){
   const v = s[k];
   if(v === undefined || v === LATER) return null;
   if(v.own !== undefined) return v.own;
-  if(k === 'bs') return v.titre;
+  if(k === 'bs') return g(v.titre);
   const liste = {classe:DATA.classes, race:DATA.races, hist:DATA.historiques}[k];
   if(liste) return liste.find(e => e.id === v)?.nom ?? v;
   if(k === 'equip') return classe() ? `Pack ${v} : ${pack(classe().packs.find(p => p.option === v))}` : `Pack ${v}`;
-  return v;
+  return g(v);
 }
 // Backstory : cartes à garder ou à jeter, par mains de taille(P). p = position dans le tirage, -1 = le choix actuel s'il n'en fait pas partie.
 const NIVEAUX = ['Délire','Loufoque','Décalé','Aventure','Grave'];
@@ -245,7 +247,7 @@ function ecranBs(){
   return `${titre}${reglages}
     <div class="deck"><div class="under"></div><div class="under"></div>
       <div class="swipe${b === s.bs ? ' choisie' : ''}" style="--c:${C[cl][0]}" aria-live="polite">${fig(ra, cl, look(ra))}
-        <b>${b.titre}</b><p>${b.texte}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
+        <b>${g(b.titre)}</b><p>${g(b.texte)}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
     <div class="count">${[p < 0 ? '' : `${p % taille(P) + 1} sur ${taille(P)}`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
@@ -282,7 +284,7 @@ function redessine(a){
 
 function ecranRecap(){
   const rows = SAC.filter(k => k !== 'classe' && k !== 'race').map(k => {
-    const t = k === 'bs' && s.bs?.titre ? `${s.bs.titre}. ${s.bs.texte}` : montre(k);
+    const t = k === 'bs' && s.bs?.titre ? g(`${s.bs.titre}. ${s.bs.texte}`) : montre(k);
     return `<div class="f"><div><dt>${NOM[k]}</dt>${t ? `<dd>${esc(t)}</dd>` : '<dd class="blank"><span class="sr">À remplir plus tard</span></dd>'}</div>
       <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button></div>`;
   }).join('');
