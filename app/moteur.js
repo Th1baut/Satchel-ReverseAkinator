@@ -118,6 +118,12 @@ export function propositions(narratif, k, s, classes, serieux, rng = Math.random
     narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
 }
 
+// « Ma première scène » : [entrée, réplique, tic], tirés par s.scene (3 chiffres par liste) parmi ce qui colle au perso.
+export const scene = (scenes, s, classes) => ['entree','replique','tic'].map((k, i) => {
+  const l = scenes[k].filter(e => colle(e, s, classes));
+  return texte(l[Math.floor(s.scene / 1000 ** i) % 1000 % l.length]);
+});
+
 // Cartes par main : 10, moins si un paquet est trop court pour éviter les doublons.
 export const taille = P => Math.min(10, P.length * Math.min(...P.map(l => l.length)));
 // Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.
@@ -209,6 +215,7 @@ export function decoder(code, {classes, races, historiques, backstories, narrati
   for(const [k, l] of [['classe', classes], ['_classe', classes], ['race', races], ['hist', historiques]]) garde(k, l.some(e => e.id === x[k]));
   garde('hist', x.hist === LATER || s.hist);
   garde('nom', court(x.nom));
+  garde('scene', Number.isInteger(x.scene) && x.scene >= 0 && x.scene < 1e9);
   const bs = backstories.flat().find(b => b.titre === x.bs);
   if(bs) s.bs = bs; else own('bs');
   for(const k of NARRATIF){

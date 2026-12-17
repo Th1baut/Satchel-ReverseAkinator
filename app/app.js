@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, accord, apparence, carte, paquets, propositions, scene, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -441,9 +441,11 @@ function ecranRecap(){
       <button data-edit="${k}" aria-label="Modifier : ${NOM[k]}">${crayon}</button>${cadenas(k)}</div>`;
   }).join('');
   const cl = montre('classe'), ra = montre('race');
+  s.scene ??= Math.floor(Math.random() * 1e9);
+  const sc = scene(DATA.scenes, s, DATA.classes).map((t, i) => `<dd><small>${['Tu entres','Tu dis','Ton tic'][i]}</small>${esc(g(t))}</dd>`).join('');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
     <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
-      <dl class="fields">${rows}</dl></div>
+      <dl class="fields">${rows}<div class="f scene"><div aria-live="polite"><dt>Ma première scène</dt>${sc}</div>${btn('scene', 'Une autre scène', 'quiet')}</div></dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
@@ -551,6 +553,7 @@ document.addEventListener('click', e => {
     const go = () => { s = surprendre({}, DATA); cur = 'recap'; last = null; render(); };
     if(Object.keys(s).some(k => k !== 'graine')) confirme(go); else go();
   }
+  else if(a === 'scene'){ delete s.scene; redessine('scene'); }
   else if(a === 'relance'){ s = surprendre(s, DATA); redessine('relance'); }
   else if(a === 'back'){
     if(retouche){ retouche = false; cur = 'recap'; return render(); }
@@ -644,9 +647,9 @@ const json = async f => {
   return r.json();
 };
 const parNiveau = d => Promise.all([1,2,3,4,5].map(n => json(`${d}/${n}`)));
-Promise.all([json('classes'), json('races'), json('historiques'), json('noms'), parNiveau('backstories'), parNiveau('narratif')])
-  .then(([classes, races, historiques, noms, backstories, narratif]) => {
-    DATA = {classes, races, historiques, noms, backstories, narratif};
+Promise.all([json('classes'), json('races'), json('historiques'), json('noms'), json('scenes'), parNiveau('backstories'), parNiveau('narratif')])
+  .then(([classes, races, historiques, noms, scenes, backstories, narratif]) => {
+    DATA = {classes, races, historiques, noms, scenes, backstories, narratif};
     document.querySelectorAll('.home .btn').forEach(b => b.disabled = false);
     ouvrirLien();
   })

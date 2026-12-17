@@ -159,6 +159,10 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .relance{flex-basis:100%;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;color:var(--t2)}
 .relance .btn{background:#f2c14e;color:var(--ink);box-shadow:none}
 @media(hover:hover){.relance .btn:hover{background:#f6cf73}}
+.f.scene{grid-template-columns:1fr;justify-items:start;padding-right:8px}
+.f.scene dd{margin-top:8px}
+.f.scene small{display:block;font-size:12px;color:var(--t3)}
+.f.scene .btn{height:auto;margin-top:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 @media (min-width:900px){
@@ -208,5 +212,7 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
   .f{display:block;padding:2.5mm 0;border-top:.5pt solid #999;break-inside:avoid}
   .f dt{color:#444;font-size:9pt}
   .f dd{font-size:10.5pt}
+  .f.scene dd{margin-top:1.5mm}
+  .f.scene small{color:#444;font-size:8pt}
   .f .blank{height:15mm;background:none;border-bottom:.5pt solid #000}
 }

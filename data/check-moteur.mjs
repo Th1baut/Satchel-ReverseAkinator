@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, accord, decoder, encoder, taille, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -247,5 +247,16 @@ for (const c of CL) for (const option of ['A','B','C']) {
   assert.equal(ouverte(s), 'recap');
   s = {...avant}; retoucher(s, 'race', 'gnome', CL); assert.deepEqual(s, {...avant, race:'gnome'});
 }
+
+// première scène : 3 textes qui collent à la classe, stables à graine égale, gardés par le lien
+const SC = json('scenes');
+for (const c of CL) for (let i = 0; i < 300; i++) {
+  const e = {classe:c.id, race:'orc', scene:Math.floor(rng() * 1e9)}, t = scene(SC, e, CL);
+  assert.deepEqual(t, scene(SC, {...e}, CL));
+  ['entree','replique','tic'].forEach((k, j) => assert.ok(colle(SC[k].find(x => (Array.isArray(x) ? x[0] : x) === t[j]), e, CL), k));
+}
+for (const t of textes(SC)) for (const g of ['h', 'f']) assert.doesNotMatch(accord(t, g), /[{}|·]/, t);
+assert.equal(decoder(encoder({...perso, scene:123456789}), DL).scene, 123456789);
+for (const v of [-1, 1.5, 1e9, '7']) assert.equal(decoder(code({genre:'h', scene:v}), DL).scene, undefined);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);
