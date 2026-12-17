@@ -446,6 +446,8 @@ const cadenas = k => {
   const oui = s.verrous.includes(k);
   return `<button class="lock" data-lock="${k}" aria-pressed="${oui}" aria-label="${oui ? 'Déverrouiller' : 'Verrouiller'} : ${NOM[k]}">${icone('M6 11h12v10H6ZM8 11V7a4 4 0 0 1 ' + (oui ? '8 0v4' : '7.500-2'))}</button>`;
 };
+const SEXES = [['h', 'Homme', 'M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM14.200 9.800 20 4M15 4h5v5'], ['f', 'Femme', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 15v7M9 19h6']];
+const sexe = () => `<div class="sexe" role="group" aria-label="Genre">${SEXES.map(([v, l, d]) => `<button data-genre="${v}" aria-pressed="${s.genre === v}" aria-label="${l}" title="${l}">${icone(d)}</button>`).join('')}</div>`;
 function ecranRecap(){
   const sc3 = sousClasse(s, DATA.classes);
   const niv3 = sc3 ? `<div class="f scene"><div><dt>Au niveau 3</dt><dd><i>${esc(sc3.nom)}</i><br>${esc(sc3.description)}</dd></div></div>` : '';
@@ -457,7 +459,7 @@ function ecranRecap(){
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');
   return `<h1 tabindex="-1">Ta carte de perso</h1>
-    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
+    <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${cl}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${cl}</b><span>${nomRace(ra)}, niveau 1</span>`}${sexe()}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
@@ -563,6 +565,7 @@ document.addEventListener('click', e => {
   if(b.dataset.nom) return choisirNom(b.dataset.nom);
   if(b.dataset.i) return reponse(options[b.dataset.i].v);
   if(b.dataset.edit){ retouche = cur === 'recap' && ['classe','race'].includes(b.dataset.edit); cur = b.dataset.edit; return render(); }
+  if(b.dataset.genre){ s.genre = b.dataset.genre; render(); return etape.querySelector(`[data-genre=${s.genre}]`).focus({preventScroll:true}); }
   if(b.dataset.lock){ verrouiller(s, b.dataset.lock); render(); return etape.querySelector(`[data-lock=${b.dataset.lock}]`).focus({preventScroll:true}); }
   const a = b.dataset.do;
   if(a === 'start'){ s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }

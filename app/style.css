@@ -141,6 +141,10 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 .hero svg{width:200px;height:200px}
 .hero b{font:600 40px/1 var(--display);margin-top:8px}
 .hero span{margin-top:4px}
+.sexe{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:999px;background:#14141514}
+.hero .sexe button{width:48px;height:36px;display:grid;place-items:center;border-radius:999px;transition:background-color 150ms var(--ease)}
+.hero .sexe button[aria-pressed=true]{background:var(--ink);color:var(--t1)}
+.hero .sexe svg{width:20px;height:20px}
 .name{width:100%;display:flex;gap:8px;align-items:flex-end;margin-top:20px;font-size:14px}
 .name{min-height:44px;text-align:left;border-radius:10px}
 .hero .name svg{width:18px;height:18px}
@@ -203,7 +207,7 @@ h1{font:600 36px/1.05 var(--display);text-align:center;text-wrap:balance;outline
 @media print{
   @page{size:A4 portrait;margin:8mm}
   body{background:#fff;color:#000;display:block;min-height:0;font-size:10pt;line-height:1.25}
-  header,.bag,.row,.f button,.lock,#etape h1{display:none!important}
+  header,.bag,.row,.sexe,.f button,.lock,#etape h1{display:none!important}
   #etape{display:block;padding:0;max-width:none}
   main>*{animation:none!important}
   .sheet{display:block;margin:0;max-width:none;background:#fff;box-shadow:none;border:1.5pt solid #000;border-radius:5mm}
