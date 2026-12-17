@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, apparence, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre } from './moteur.js';
+import { LATER, QUIZ, SAC, apparence, carte, paquets, propositions, classesProposees, etapes, ouverte, precedente, racesProposees, repondre, taille } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -210,7 +210,7 @@ function montre(k){
   if(k === 'equip') return classe() ? `Pack ${v} : ${pack(classe().packs.find(p => p.option === v))}` : `Pack ${v}`;
   return v;
 }
-// Backstory : cartes à garder ou à jeter, par mains de 5. p = position dans le tirage, -1 = le choix actuel s'il n'en fait pas partie.
+// Backstory : cartes à garder ou à jeter, par mains de taille(P). p = position dans le tirage, -1 = le choix actuel s'il n'en fait pas partie.
 const NIVEAUX = ['Délire','Loufoque','Décalé','Aventure','Grave'];
 const TYPES = [['petrin','Drôle de pétrin'],['mix','Un peu des deux'],['quete','Quête d’une vie']];
 const CFG0 = {serieux:3, type:'quete'};
@@ -248,19 +248,27 @@ function ecranBs(){
         <b>${b.titre}</b><p>${b.texte}</p><div class="links">${b.classes.map(id => nom(DATA.classes, id)).join(', ')}</div>
         <span class="stamp yes">Je la prends</span><span class="stamp no">Pas celle-là</span>
       </div></div>
-    <div class="count">${[p < 0 ? '' : `${p % 5 + 1} sur 5`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
+    <div class="count">${[p < 0 ? '' : `${p % taille(P) + 1} sur ${taille(P)}`, b === s.bs ? 'Ta backstory actuelle' : ''].filter(Boolean).join(' · ')}</div>
     <div class="pair">
       ${btn('no', icone('m12 19-7-7 7-7M19 12H5') + 'Pas celle-là')}
       ${btn('yes', 'Je la prends' + icone('m12 5 7 7-7 7M5 12h14'), 'primary')}
     </div>
-    <div class="row">${ecris}${btn('more', '5 autres', 'quiet')}</div>`;
+    <div class="row">${ecris}${btn('more', '10 autres', 'quiet')}</div>`;
 }
 function decide(oui){
   const carteDom = etape.querySelector('.swipe');
   if(!carteDom || carteDom.dataset.busy) return;
   if(oui) return reponse(p < 0 ? s.bs : carte(P, p));
   carteDom.dataset.busy = 1;
-  const suite = () => { p = P.length ? p + 1 : -1; redessine('no'); };
+  const suite = () => {
+    if(P.length && p >= 0 && p % taille(P) === taille(P) - 1){
+      const d = document.getElementById('fin');
+      d.returnValue = '';
+      d.onclose = () => { p += d.returnValue === 'new' ? 1 : 1 - taille(P); redessine('no'); };
+      return d.showModal();
+    }
+    p = P.length ? p + 1 : -1; redessine('no');
+  };
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return suite();
   carteDom.classList.add('back');
   carteDom.style.transform = 'translateX(-130%) rotate(-18deg)'; carteDom.style.opacity = 0;
@@ -347,7 +355,7 @@ document.addEventListener('click', e => {
     cur = precedente(s, cur); render();
   }
   else if(a === 'yes' || a === 'no') decide(a === 'yes');
-  else if(a === 'more'){ p = cur !== 'bs' ? p + 3 : p < 0 ? 0 : p - p % 5 + 5; redessine('more'); }
+  else if(a === 'more'){ p = cur !== 'bs' ? p + 3 : p < 0 ? 0 : p - p % taille(P) + taille(P); redessine('more'); }
   else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
   else if(a === 'cfg'){

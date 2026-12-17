@@ -106,12 +106,14 @@ export function propositions(narratif, k, s, classes, serieux, rng = Math.random
     narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]));
 }
 
+// Cartes par main : 10, moins si un paquet est trop court pour éviter les doublons.
+export const taille = P => Math.min(10, P.length * Math.min(...P.map(l => l.length)));
 // Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.
-// Un paquet trop maigre pour sa part d'une main de 5 lâche l'ambiance, puis la race. Jamais la classe.
+// Un paquet trop maigre pour sa part d'une main de 10 lâche l'ambiance, puis la race. Jamais la classe.
 export function paquets(backstories, s, {serieux, type}, rng = Math.random){
   const niveaux = [...new Set([Math.floor(serieux), Math.ceil(serieux)])];
   const types = type === 'mix' ? ['quete','petrin'] : [type];
-  const part = Math.ceil(5 / (niveaux.length * types.length));
+  const part = Math.ceil(10 / (niveaux.length * types.length));
   const amb = b => !s.amb || s.amb === 'hasard' || b.ambiances.includes(s.amb);
   const race = b => !s.race || b.races.includes(s.race);
   const score = note(s);

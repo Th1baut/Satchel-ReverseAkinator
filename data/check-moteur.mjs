@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
+import {taille, LATER, apparence, carte, colle, paquets, propositions, classesProposees, racesProposees, etapes, ouverte, precedente, repondre } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -95,22 +95,22 @@ const b = (titre, classes, races, ambiances, type = 'quete') => ({titre, classes
 const lot = (n, ...a) => Array.from({length:n}, (_, i) => b(`${a.join('-')}-${i}`, ...a));
 const tire = (entrees, etat, cfg = {serieux:3, type:'quete'}) => paquets([[], [], entrees, [], []], etat, cfg).flat();
 const moi = {classe:'guerrier', race:'orc', amb:'magie'};
-const exact = lot(5, 'guerrier','orc','magie'), autreAmb = lot(2, 'guerrier','orc','bagarre'), autreRace = lot(3, 'guerrier','elfe','magie'), autreClasse = lot(9, 'barde','orc','magie');
+const exact = lot(10, 'guerrier','orc','magie'), autreAmb = lot(4, 'guerrier','orc','bagarre'), autreRace = lot(6, 'guerrier','elfe','magie'), autreClasse = lot(9, 'barde','orc','magie');
 // assez de matchs exacts : eux seuls
 assert.deepEqual(new Set(tire([...exact, ...autreAmb, ...autreRace, ...autreClasse], moi)), new Set(exact));
 // trop peu : on lâche l'ambiance d'abord, meilleurs matchs en tête, la race tient
-let t = tire([...autreAmb, ...autreRace, ...exact.slice(0, 3)], moi);
-assert.deepEqual(new Set(t), new Set([...exact.slice(0, 3), ...autreAmb]));
-assert.deepEqual(new Set(t.slice(0, 3)), new Set(exact.slice(0, 3)));
+let t = tire([...autreAmb, ...autreRace, ...exact.slice(0, 6)], moi);
+assert.deepEqual(new Set(t), new Set([...exact.slice(0, 6), ...autreAmb]));
+assert.deepEqual(new Set(t.slice(0, 6)), new Set(exact.slice(0, 6)));
 // toujours trop peu : puis la race
 t = tire([...autreRace, exact[0], ...autreAmb], moi);
 assert.equal(t[0], exact[0]);
-assert.deepEqual(new Set(t.slice(1, 3)), new Set(autreAmb));
-assert.deepEqual(new Set(t.slice(3)), new Set(autreRace));
+assert.deepEqual(new Set(t.slice(1, 5)), new Set(autreAmb));
+assert.deepEqual(new Set(t.slice(5)), new Set(autreRace));
 // jamais la classe
 assert.deepEqual(tire(autreClasse, moi), []);
 // hasard : pas de filtre d'ambiance
-assert.equal(tire([...exact, ...autreAmb], {...moi, amb:'hasard'}).length, 7);
+assert.equal(tire([...exact, ...autreAmb], {...moi, amb:'hasard'}).length, 14);
 // type
 const deux = [...lot(6, 'guerrier','orc','magie'), ...lot(6, 'guerrier','orc','magie','petrin')];
 assert.ok(tire(deux, moi).every(x => x.type === 'quete'));
@@ -131,9 +131,9 @@ for (const [amb, q1, q2, q3] of [['bagarre','0','0','1'], ['magie','2','1','0'],
 const bag = {door:'D', q1:'0', q2:'0', q3:'1'};
 assert.ok(new Set(Array.from({length:200}, () => tire(trois, bag)[0])).size > 1);
 // la race choisie après coup passe avant le score
-t = tire([...lot(5, 'guerrier','elfe','bagarre'), ...lot(5, 'guerrier','orc','magie')], {...bag, race:'orc'});
-assert.ok(t.length === 5 && t.every(x => x.races[0] === 'orc'));
-// vraies données : quels que soient classe et réglages, toute main de 5 est sans doublon, en boucle
+t = tire([...lot(10, 'guerrier','elfe','bagarre'), ...lot(10, 'guerrier','orc','magie')], {...bag, race:'orc'});
+assert.ok(t.length === 10 && t.every(x => x.races[0] === 'orc'));
+// vraies données : quels que soient classe et réglages, toute main (10 cartes, moins si un paquet est court) est sans doublon, en boucle
 const BS = [1,2,3,4,5].map(n => json(`backstories/${n}`));
 let mains = 0;
 for (const classe of [undefined, ...CL.map(c => c.id)])
@@ -143,8 +143,8 @@ for (const classe of [undefined, ...CL.map(c => c.id)])
         for (const etat of [{classe, race, amb:'bagarre'}, {...bag, classe, race}]) {
           P = paquets(BS, etat, {serieux, type});
           for (let h = 0; h < 40; h++, mains++) {
-            const main = [0,1,2,3,4].map(i => carte(P, h * 5 + i));
-            assert.equal(new Set(main).size, 5, `${etat.door} ${classe} ${race} ${serieux} ${type}`);
+            const main = [...Array(taille(P)).keys()].map(i => carte(P, h * taille(P) + i));
+            assert.equal(new Set(main).size, taille(P), `${etat.door} ${classe} ${race} ${serieux} ${type}`);
             assert.ok(main.every(x => !classe || x.classes.includes(classe)));
           }
         }
