@@ -421,7 +421,11 @@ function ecranBs(){
 function decide(oui){
   const carteDom = etape.querySelector('.swipe');
   if(!carteDom || carteDom.dataset.busy) return;
-  if(oui) return reponse(p < 0 ? s.bs : carte(P, p));
+  if(oui){
+    const k = cur, a = carteDom.getBoundingClientRect(), c = carteDom.style.getPropertyValue('--c');
+    reponse(p < 0 ? s.bs : carte(P, p));
+    return envoler(a, c, k);
+  }
   carteDom.dataset.busy = 1;
   const suite = () => {
     if(P.length && p >= 0 && p % taille(P) === taille(P) - 1){
@@ -534,6 +538,8 @@ function render(){
   etape.innerHTML = accueil ? '' : ecran(cur);
   if(cur !== last){
     scrollTo(0, 0);
+    if(cur === 'recap' && fete) feux(fete);
+    fete = 0;
     (accueil ? home : etape).querySelector('h1')?.focus({preventScroll:true});
     last = cur;
   }
@@ -556,10 +562,27 @@ function confirme(suite){
   d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; suite(); } };
   d.showModal();
 }
+let fete = 0; // feux d'artifice à l'arrivée sur le récap : 2 au bout du parcours, 1 pour un perso au hasard
 function reponse(v){
   if(retouche){ retoucher(s, cur, v, DATA.classes); retouche = false; cur = 'recap'; return render(); }
   repondre(s, cur, v, DATA);
-  cur = ouverte(s); render();
+  cur = ouverte(s); if(cur === 'recap') fete = 2; render();
+}
+
+// Petits feux d'artifice sur les côtés : n = 1 d'un côté au hasard, 2 des deux côtés.
+function feux(n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cote = Math.random() < .5 ? 0 : 1, cols = ['#f2c14e', '#e4572e', '#4aa3a2', '#b58ad8', '#ededed'];
+  for(let j = 0; j < n; j++) setTimeout(() => {
+    const x = innerWidth * ((j + cote) % 2 ? .85 : .15), y = innerHeight * (.2 + Math.random() * .2), col = cols[Math.floor(Math.random() * cols.length)];
+    for(let i = 0; i < 22; i++){
+      const s = document.createElement('div'), ang = i / 22 * 2 * Math.PI, d = 50 + Math.random() * 30;
+      s.style.cssText = `position:fixed;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:${i % 3 ? col : '#f2c14e'};box-shadow:0 0 6px currentColor;z-index:20;pointer-events:none`;
+      document.body.append(s);
+      s.animate([{transform: `translate(${x}px,${y}px)`, opacity: 1}, {transform: `translate(${x + Math.cos(ang) * d}px,${y + Math.sin(ang) * d}px)`, opacity: 1, offset: .55}, {transform: `translate(${x + Math.cos(ang) * d * 1.1}px,${y + Math.sin(ang) * d * 1.1 + 28}px) scale(0)`, opacity: 0}],
+        {duration: 900 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)'}).finished.then(() => s.remove());
+    }
+  }, j * 260);
 }
 
 // La tuile choisie se replie en rond, file dans la sacoche, l'onglet se lève et des étincelles jaillissent.
@@ -603,7 +626,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.do;
   if(a === 'start'){ s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }
   else if(a === 'surprise'){
-    const go = () => { s = surprendre({}, DATA); cur = 'recap'; last = null; render(); };
+    const go = () => { s = surprendre({}, DATA); cur = 'recap'; last = null; fete = 1; render(); };
     if(Object.keys(s).some(k => k !== 'graine')) confirme(go); else go();
   }
   else if(a === 'relance'){ s = surprendre(s, DATA); redessine('relance'); }
