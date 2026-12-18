@@ -477,11 +477,13 @@ function ecranRecap(){
   }).join('');
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');
+  const vers = new URLSearchParams({classe:cl, espece:ra, historique:montre('hist') ?? ''});
   return `<h1 tabindex="-1">Ta carte de perso</h1>
     <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${nomClasse(cl)}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${nomClasse(cl)}</b><span>${nomRace(ra)}, niveau 1</span>`}${sexe()}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
+      <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}" target="_blank" rel="noopener">Envoyer vers le Minmaxor</a>
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${s.verrous ? `<p class="relance">Tu peux verrouiller les aspects que tu aimes avec les cadenas et ${btn('relance', 'Relancer le reste')}</p>` : ''}</div>`;
 }
