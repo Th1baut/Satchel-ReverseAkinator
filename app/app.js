@@ -16,10 +16,10 @@ const C = { // classe : couleur, emblème (viewBox 100)
  'Roublard':['#e39a4c','<path d="M4 32q46-22 92 0 2 42-28 42-12 0-18-15-6 15-18 15C2 74 2 50 4 32Z"/><ellipse cx="28" cy="46" rx="13" ry="9" fill="#fff"/><ellipse cx="72" cy="46" rx="13" ry="9" fill="#fff"/><path d="M50 29v15" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'],
 };
 const R = { // race : peau, traits du visage, échelle x et y de la tête, échelle du corps
- 'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b',''], 'Elfe':['#dbe8ea','point queue',.935,1], 'Gnome':['#f2a98c','lobe nose stache rideau',.86,.7,.65],
+ 'Aasimar':['#f4d9a6','halo colle'], 'Drakéide':['#5fae8b',''], 'Elfe':['#dbe8ea','queue',.935,1], 'Gnome':['#f2a98c','nose stache rideau',.86,.7,.65],
  'Goliath':['#b9c2cc','marks colle',1.1,1.1,1.1], 'Halfelin':['#eebd9b','mini curls',.75,.75,.65], 'Humain':['#d99a78','hair colle'], 'Nain':['#e8a48f','beard helm colle',.8,.8,.85],
- 'Orc':['#8fae5b','point tusks'], 'Tieffelin':['#e0685f','horns point'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','',.75,.75,.65], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair',1.1,1.1,1.1],
- 'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings point',.5,.5,.5], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','big nose',.86,.7,.65],
+ 'Orc':['#8fae5b','tusks'], 'Tieffelin':['#e0685f','horns'], 'Kobold':['#d8894f|#c25b55|#86a35c|#6795b8','',.75,.75,.65], 'Centaure':['#c28a5e|#94623f|#e6b996|#aaa096','feuille carre hair',1.1,1.1,1.1],
+ 'Fée':['#d9b6f2|#f5b3cf|#a8dcc4|#a9cdf2','wings',.5,.5,.5], 'Tabaxi':['#f0b24f|#d9d3c7|#9aa3b0|#cf7a43','cat snout museau'], 'Gobelin':['#a7c957|#e0a34e|#d98274|#7fb7a5','nose',.86,.7,.65],
 };
 const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau imposée
  'Gnome':'nattes #f0cf63', 'Aasimar':'peau #e9c88f', 'Elfe':'peau #c4cfe2', 'Fée':'cheval #f0cf63', 'Halfelin':'couettes #8f4a26', 'Nain':'tresses #c8552b',
@@ -28,6 +28,16 @@ const F = { // variante féminine : coiffure et sa couleur, ou couleur de peau i
 };
 // ailes de libellule en coordonnées de fig(), attachées dans le dos, sous la ligne des oreilles
 const AILES = '<g fill="#9ad7f0" fill-opacity=".8" stroke="#5fa3bd" stroke-width="1.5">' + [1, -1].map(d => `<g transform="translate(100 0) scale(${d} 1) translate(-100 0)"><ellipse cx="54" cy="172" rx="47" ry="13" transform="rotate(22 100 172)"/><ellipse cx="64" cy="172" rx="37" ry="10" transform="rotate(-9 100 172)"/></g>`).join('') + '</g>';
+// oreilles dessinées à gauche puis mises en miroir : [contour, creux]
+const INTACTE = ['M28 42C20 40 10 36 0 30C4 46 14 62 28 63Z', 'M24 45C18 43 12 40 6 35C10 45 17 55 24 57Z']; // gobelin
+const OREILLES = {
+  Gnome:['M28 43C23 37 18 34 14 35q-3 1-1 5c0 9 5 17 15 17Z', 'M24 45C21 41 18 39 16 39c0 7 3 13 8 14Z'], // chou-fleur
+  Gobelin:['M28 42 19 37 18 43 12 34 0 30Q2 37 6 39L11 44 6 46C10 56 19 62 28 63Z', 'M24 45C18 42 12 39 6 35C11 46 17 54 24 57Z'], // ouvertes, abîmées
+  Tieffelin:['M28 44C23 42 19 39 14 33C15 39 16 43 16 49C16 57 21 62 28 60Z', 'M24 47C22 45 20 44 18 41C18 46 18 55 24 56Z'], // humaines, pointues
+  Orc:['M28 43C23 42 19 40 15 37C16 41 16 45 16 49C16 56 21 62 28 60Z', 'M24 46C22 45 20 44 18 43C18 47 18 55 24 56Z'], // presque humaines, à peine pointues
+  Elfe:['M28 45C21 38 13 25 8 6C8 24 12 43 17 52C20 57 24 59 28 58Z', 'M24 46C19 39 14 30 11 19C12 33 17 48 24 55Z'], // longues et hautes
+  'Fée':['M28 45C23 45 18 44 12 41C13 49 19 57 28 57Z', 'M24 48C21 48 18 47 15 45C17 50 20 53 24 54Z'], // petites, sur les côtés
+};
 function face(race, a = {f:false, v:0}, corps = false){
   let [skin, f, sx = 1, sy = 1] = R[race];
   skin = skin.split('|'); skin = skin[a.v % skin.length];
@@ -44,10 +54,9 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(coiffe === 'afro') p.push(`<g stroke="${poil}" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 8"><path d="M27 32 16 95M22 30 7 86M32 34 26 98M73 32 84 95M78 30 93 86M68 34 74 98" fill="none"/></g><g stroke="${poil}" stroke-opacity=".85" stroke-width="5" stroke-linecap="round" fill="none"><path d="M27 32 16 95M22 30 7 86M32 34 26 98M73 32 84 95M78 30 93 86M68 34 74 98"/></g><path d="M18 46C12 -2 88 -2 82 46Z" fill="${poil}"/>`);
   if(race === 'Drakéide') p.push(['', ' transform="matrix(-1 0 0 1 100 0)"'].map(m => '<path' + m + ' d="M32 28C16 24 5 14 0 -1C13 9 25 10 40 17ZM28 50C15 50 5 44 -2 31C10 37 20 36 30 33Z" fill="#d8cfc0" stroke="#141415" stroke-opacity=".3" stroke-width="1.5" stroke-linejoin="round"/>').join(''));
   if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
-  if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/><path d="M22.4 45.1 9.2 34.1 22.4 52.8ZM77.6 45.1 90.8 34.1 77.6 52.8Z" fill="#141415" fill-opacity=".18"/>`);
-  if(race === 'Tieffelin' && a.f) p.push('<path d="M74 45 99 24 74 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="80" cy="47" r="2.3"/><circle cx="86" cy="39" r="2"/></g>');
-  if(h('lobe')) p.push(['', ' transform="matrix(-1 0 0 1 100 0)"'].map(m => `<g${m}><path d="M28 43C23 37 18 34 14 35q-3 1-1 5c0 9 5 17 15 17Z" fill="${skin}"/><path d="M24 45C21 41 18 39 16 39c0 7 3 13 8 14Z" fill="#141415" fill-opacity=".18"/></g>`).join(''));
-  if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/><path d="M23.8 43.2 8.4 36.6 23.8 54.2ZM76.2 43.2 91.6 36.6 76.2 54.2Z" fill="#141415" fill-opacity=".18"/>`);
+  if(race === 'Tieffelin' && a.f) p.push('<path d="M72 45C79 42 85 36 93 27C91 37 90 45 89 51C87 61 80 66 72 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="86.5" cy="49" r="2"/><circle cx="88" cy="39" r="1.8"/></g>');
+  // gobelin : une seule oreille abîmée, à gauche pour l’homme, à droite pour la femme
+  if(OREILLES[race]) p.push(['', ' transform="matrix(-1 0 0 1 100 0)"'].map((m, i) => { const [d, creux] = race === 'Gobelin' && i === +!a.f ? INTACTE : OREILLES[race]; return `<g${m}><path d="${d}" fill="${skin}"/><path d="${creux}" fill="#141415" fill-opacity=".18"/></g>`; }).join(''));
   if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${a.f && h('cat') ? '#232326' : skin}"/><path d="M29.6 29.7V13.2L42.8 23.1ZM70.4 29.7V13.2L57.2 23.1Z" fill="#e8749f" fill-opacity=".75"/>`);
   const oreilles = (x, rx, ry) => p.push([x, 100 - x].map(cx => `<ellipse cx="${cx}" cy="51" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${cx}" cy="51" rx="${rx * .55}" ry="${ry * .6}" fill="#141415" fill-opacity=".14"/>`).join(''));
   if(h('feuille')) oreilles(18, 12, 15);
@@ -116,7 +125,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(race === 'Humain' && !a.f) p.push('<circle cx="21" cy="63" r="3.2" fill="#c9ced6" stroke="#7d8896" stroke-width=".8"/><circle cx="20" cy="62" r="1" fill="#fff"/>');
   if(race === 'Humain' && a.f) p.push([80, 20].map(x => `<g fill="#f2c14e" stroke="#b8860b" stroke-width="1.8"><path d="M${x} 59v12" fill="none" stroke="#f2c14e" stroke-width="2.5"/><circle cx="${x}" cy="59" r="3"/><path d="M${x} 68q9 12 0 17-9-5 0-17Z"/></g>`).join(''));
   if(race === 'Gobelin' && !a.f) p.push('<path d="M52 21q8 7 12 17M45 23q8 7 12 17M38 25q8 7 12 17" fill="none" stroke="#e59a98" stroke-width="3" stroke-linecap="round"/>');
-  if(race === 'Gobelin' && a.f) p.push('<circle cx="14" cy="54" r="10" fill="none" stroke="#cfd5de" stroke-width="3.5"/>');
+  if(race === 'Gobelin' && a.f) p.push('<circle cx="13" cy="62" r="9" fill="none" stroke="#cfd5de" stroke-width="3.5"/>');
   if(race === 'Gobelin' && a.f) p.push('<path d="M24 42a26 26 0 0 1 52 0C64 29 36 29 24 42Z" fill="#141415"/><g fill="none" stroke-linecap="round"><path d="M31 27C16 32 14 58 16 84M37 22C23 25 22 55 25 96M44 19C30 18 23 27 21 46M69 27C84 32 86 58 84 84M63 22C77 25 78 55 75 96M56 19C70 18 77 27 79 46" stroke="#141415" stroke-width="7.500"/><path d="M31 27C16 32 14 58 16 84M37 22C23 25 22 55 25 96M44 19C30 18 23 27 21 46M69 27C84 32 86 58 84 84M63 22C77 25 78 55 75 96M56 19C70 18 77 27 79 46" stroke="#45454c" stroke-width="7.500" stroke-linecap="butt" stroke-dasharray="1.500 6.500"/></g>');
   return (h('wings') && !corps ? `<g transform="translate(50 84) scale(.56) translate(-100 -172)">${AILES}</g>` : '') + `<g transform="translate(50 88) scale(${sx} ${sy}) translate(-50 -88)">${p.join('')}</g>`;
 }
