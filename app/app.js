@@ -46,7 +46,7 @@ function face(race, a = {f:false, v:0}, corps = false){
   if(h('horns')) p.push('<path d="M30 30C14 20 14 6 22 0c0 12 10 16 20 20ZM70 30c16-10 16-24 8-30 0 12-10 16-20 20Z" fill="#8a8a90"/>');
   if(h('point')) p.push(`<path d="M26 46 2 26l24 34ZM74 46l24-20-24 34Z" fill="${skin}"/><path d="M22.4 45.1 9.2 34.1 22.4 52.8ZM77.6 45.1 90.8 34.1 77.6 52.8Z" fill="#141415" fill-opacity=".18"/>`);
   if(race === 'Tieffelin' && a.f) p.push('<path d="M74 45 99 24 74 61Z" fill="#f2c14e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><g fill="#b8860b"><circle cx="80" cy="47" r="2.3"/><circle cx="86" cy="39" r="2"/></g>');
-  if(h('lobe')) p.push(`<path d="M27 46 13 35l14 21ZM73 46l14-11-14 21Z" fill="${skin}"/><path d="M24.9 45.9 17.2 39.8 24.9 51.4ZM75.1 45.9 82.8 39.8 75.1 51.4Z" fill="#141415" fill-opacity=".18"/>`);
+  if(h('lobe')) p.push(['', ' transform="matrix(-1 0 0 1 100 0)"'].map(m => `<g${m}><path d="M28 43C23 37 18 34 14 35q-3 1-1 5c0 9 5 17 15 17Z" fill="${skin}"/><path d="M24 45C21 41 18 39 16 39c0 7 3 13 8 14Z" fill="#141415" fill-opacity=".18"/></g>`).join(''));
   if(h('big')) p.push(`<path d="M28 42 0 30l28 32ZM72 42l28-12-28 32Z" fill="${skin}"/><path d="M23.8 43.2 8.4 36.6 23.8 54.2ZM76.2 43.2 91.6 36.6 76.2 54.2Z" fill="#141415" fill-opacity=".18"/>`);
   if(h('cat')) p.push(`<path d="m26 36 0-30 24 18ZM74 36V6L50 24Z" fill="${a.f && h('cat') ? '#232326' : skin}"/><path d="M29.6 29.7V13.2L42.8 23.1ZM70.4 29.7V13.2L57.2 23.1Z" fill="#e8749f" fill-opacity=".75"/>`);
   const oreilles = (x, rx, ry) => p.push([x, 100 - x].map(cx => `<ellipse cx="${cx}" cy="51" rx="${rx}" ry="${ry}" fill="${skin}"/><ellipse cx="${cx}" cy="51" rx="${rx * .55}" ry="${ry * .6}" fill="#141415" fill-opacity=".14"/>`).join(''));
@@ -228,6 +228,7 @@ document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeUR
 
 const svg = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" fill="#141415" aria-hidden="true">${body}</svg>`;
 const emb = c => svg(C[c][1]);
+document.querySelector('.logo i').innerHTML = svg(face('Halfelin'), '17 21 66 69');
 const look = r => apparence(s, Object.keys(R).indexOf(r));
 const tete = (r, a = look(r)) => svg(face(r, a));
 
