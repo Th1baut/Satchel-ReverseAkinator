@@ -247,6 +247,14 @@ export function encoder(s){
 const CHOIX = {genre:['h','f','p'], graine:[0,1,2,3,4,5,6,7], door:['A','B','C','D'], a2:['oui','histoire','sais'],
   amb:['bagarre','magie','autre','hasard'], style:['classique','exotique','sais'], faire:['bagarre','magie','autre','aucune'],
   q1:['0','1','2','3'], q2:['0','1','2','3'], q3:['0','1','2','3']};
+// Perso envoyé par le Minmaxor (#classe=…, noms affichés) : on reprend à la backstory. Entrée non fiable, null si inconnu.
+export function depuisMinmaxor(hash, {classes, races, historiques}){
+  const p = new URLSearchParams(hash);
+  const id = (k, l) => { const n = (p.get(k) ?? '').toLowerCase().normalize('NFD').replace(/\p{M}| \(.*/gu, ''); return l.find(e => e.id === n)?.id; };
+  const classe = id('classe', classes), race = id('espece', races), hist = id('historique', historiques);
+  if(!classe || !race || !hist) return null;
+  return {genre:p.get('genre') === 'f' ? 'f' : 'h', door:'A', classe, _classe:classe, a2:'oui', race, hist};
+}
 // Le lien est une entrée non fiable : liste blanche clé par clé, le reste est ignoré. null si rien d'exploitable.
 export function decoder(code, {classes, races, historiques, backstories, narratif}){
   let x;

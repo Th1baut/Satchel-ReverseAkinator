@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, sac, sousClasse, accord, decoder, encoder, taille, tirage, expert, collection, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, sac, sousClasse, accord, decoder, encoder, depuisMinmaxor, taille, tirage, expert, collection, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -298,3 +298,10 @@ for (const v of [undefined, LATER]) assert.equal(sousClasse({classe:'barde', bs:
 assert.equal(sousClasse({bs:b0}, CL), null);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);
+
+// arrivée depuis le Minmaxor : on reprend à la backstory, puis on saute l'historique déjà connu
+const M = {classes:CL, races:RA, historiques:H};
+s = depuisMinmaxor('classe=R%C3%B4deur&espece=Elfe+%28lignage+des+drows%29&historique=Guide&genre=f', M);
+assert.deepEqual([s.classe, s.race, s.hist, s.genre, ouverte(s)], ['rodeur','elfe','guide','f','bs']);
+repondre(s, 'bs', bs, D); assert.equal(ouverte(s), 'trait');
+assert.equal(depuisMinmaxor('classe=Pirate&espece=Orc&historique=Guide', M), null);

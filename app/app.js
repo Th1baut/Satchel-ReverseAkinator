@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, tirage, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, depuisMinmaxor, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, tirage, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -514,10 +514,12 @@ async function copierLien(b){
   setTimeout(() => { label.textContent = 'Copier le lien'; annonce.textContent = ''; }, 2000);
 }
 function ouvrirLien(){
-  const etat = location.hash.startsWith('#p=') && decoder(location.hash.slice(3), DATA);
+  const h = location.hash, minmaxor = h.startsWith('#classe=') && depuisMinmaxor(h.slice(1), DATA);
+  const etat = minmaxor || (h.startsWith('#p=') && decoder(h.slice(3), DATA));
   if(!etat) return;
+  if(minmaxor) etat.graine = Math.floor(Math.random() * 8);
   document.querySelectorAll('dialog[open]').forEach(d => { d.onclose = null; d.close(); });
-  s = etat; retouche = false; cur = 'recap'; last = null; render();
+  s = etat; retouche = false; cur = minmaxor ? ouverte(s) : 'recap'; last = null; render();
 }
 addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
 
