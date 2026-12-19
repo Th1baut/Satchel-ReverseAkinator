@@ -258,6 +258,20 @@ export function depuisMinmaxor(hash, {classes, races, historiques}){
   if(!classe || !race || !hist) return null;
   return {genre:p.get('genre') === 'f' ? 'f' : 'h', door:'A', classe, _classe:classe, a2:'oui', race, hist};
 }
+// Fiche partagée avec le Minmaxor (localStorage) : on n'écrit que nos champs, le reste est gardé.
+export function completer(fiche, s, data, id, defaut){
+  const nom = (l, k) => l.find(e => e.id === s[k])?.nom;
+  // Le nom du code précédent n'est pas un nouveau choix : il n'écrase pas un renommage fait dans le Minmaxor.
+  const avant = fiche?.histoire && decoder(fiche.histoire, data)?.nom;
+  return {...fiche, id,
+    nom: s.nom && s.nom !== avant ? s.nom : fiche?.nom || s.nom || defaut,
+    // Le Minmaxor rejoue son chemin avec la classe d'origine : on la note avant de la changer.
+    ...(fiche?.chemin && !fiche.classeBuild && {classeBuild: fiche.classe}),
+    classe: nom(data.classes, 'classe'), espece: nom(data.races, 'race'),
+    historique: nom(data.historiques, 'hist') ?? fiche?.historique ?? '',
+    fem: s.genre === 'f' || (s.genre !== 'h' && !!fiche?.fem),
+    histoire: encoder(s)};
+}
 // Le lien est une entrée non fiable : liste blanche clé par clé, le reste est ignoré. null si rien d'exploitable.
 export function decoder(code, {classes, races, historiques, backstories, narratif}){
   let x;

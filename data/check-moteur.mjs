@@ -1,7 +1,7 @@
 // node data/check-moteur.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {SAC, sac, sousClasse, accord, decoder, encoder, depuisMinmaxor, taille, tirage, expert, collection, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
+import {SAC, completer, sac, sousClasse, accord, decoder, encoder, depuisMinmaxor, taille, tirage, expert, collection, LATER, apparence, carte, colle, paquets, propositions, scene, classesProposees, racesProposees, etapes, ouverte, precedente, repondre, retoucher, surprendre, verrouiller } from '../app/moteur.js';
 const json = f => JSON.parse(readFileSync(new URL(`../app/data/${f}.json`, import.meta.url), 'utf8'));
 const H = json('historiques'), RA = json('races'), CL = json('classes');
 const NA = [1,2,3,4,5].map(n => json(`narratif/${n}`)), D = {historiques:H, classes:CL, narratif:NA};
@@ -302,6 +302,23 @@ for (const v of [undefined, LATER]) assert.equal(sousClasse({classe:'barde', bs:
 assert.equal(sousClasse({bs:b0}, CL), null);
 
 console.log(`OK : ${branches.length} branches jusqu'au récap, retour, dépendances, ${mains} mains de backstories`);
+
+// fiche partagée avec le Minmaxor : seuls nos champs changent
+{
+  const e = {classe:'barde', race:'nain', hist:H[0].id, genre:'f'};
+  const neuve = completer(undefined, e, DL, 'a1', 'Barde Nain');
+  assert.deepEqual([neuve.id, neuve.nom, neuve.classe, neuve.espece, neuve.historique, neuve.fem], ['a1', 'Barde Nain', 'Barde', 'Nain', H[0].nom, true]);
+  assert.deepEqual(decoder(neuve.histoire, DL), e);
+  const mm = {id:'a1', nom:'Brom', classe:'Guerrier', chemin:[0], choix:{x:1}, retouches:{y:2}, generator:{espece:'Orc'}, fem:true};
+  const f = completer(mm, {...e, genre:'p'}, DL, 'a1', 'Barde Nain');
+  assert.deepEqual([f.nom, f.classe, f.classeBuild, f.chemin, f.choix, f.retouches, f.generator, f.fem], ['Brom', 'Barde', 'Guerrier', [0], mm.choix, mm.retouches, mm.generator, true]);
+  assert.equal(completer(f, {...e, classe:'clerc'}, DL, 'a1', '').classeBuild, 'Guerrier');
+  // un nom choisi ici remplace ; celui d'un ancien code n'écrase pas un renommage du Minmaxor
+  const nomme = completer(f, {...e, nom:'Lia'}, DL, 'a1', '');
+  assert.equal(nomme.nom, 'Lia');
+  assert.equal(completer({...nomme, nom:'Liane'}, {...e, nom:'Lia'}, DL, 'a1', '').nom, 'Liane');
+  assert.equal(completer(nomme, e, DL, 'a1', '').nom, 'Lia');
+}
 
 // arrivée depuis le Minmaxor : on reprend à la backstory, puis on saute l'historique déjà connu
 const M = {classes:CL, races:RA, historiques:H};

@@ -1,4 +1,4 @@
-import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, decoder, encoder, depuisMinmaxor, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, tirage, verrouiller } from './moteur.js';
+import { LATER, QUIZ, SAC, sac, accord, apparence, carte, paquets, propositions, scene, sousClasse, classesProposees, completer, decoder, encoder, depuisMinmaxor, etapes, ouverte, precedente, racesProposees, repondre, retoucher, surprendre, taille, tirage, verrouiller } from './moteur.js';
 
 // Illustrations : uniquement les classes, races et traits de visage de l'éventail et des questions d'aiguillage.
 const C = { // classe : couleur, emblème (viewBox 100)
@@ -472,7 +472,33 @@ const cadenas = k => {
 };
 const SEXES = [['h', 'Homme', 'M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM14.200 9.800 20 4M15 4h5v5'], ['f', 'Femme', 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM12 15v7M9 19h6']];
 const sexe = () => `<div class="sexe" role="group" aria-label="Genre">${SEXES.map(([v, l, d]) => `<button data-genre="${v}" aria-pressed="${s.genre === v}" aria-label="${l}" title="${l}">${icone(d)}</button>`).join('')}</div>`;
+// Base de persos commune avec le Minmaxor : même origine, même clé.
+const CLE = 'minmaxor.persos';
+let idPerso = '', rate = false; // id vide : perso jamais sauvegardé
+const adresse = () => `#p=${encoder(s)}${idPerso ? `&id=${idPerso}` : ''}`;
+function oublie(){
+  idPerso = '';
+  history.replaceState(null, '', location.pathname + location.search);
+}
+// creer = false : met seulement à jour une fiche qui a déjà son histoire. 'oui', 'non' ou 'erreur' (rien n'est écrasé).
+function garder(creer){
+  let l;
+  try { l = JSON.parse(localStorage.getItem(CLE) ?? '[]'); } catch { return 'erreur'; }
+  if(!Array.isArray(l)) return 'erreur';
+  const i = l.findIndex(x => x?.id === idPerso);
+  if(!creer && !l[i]?.histoire) return 'non';
+  const id = idPerso || Date.now().toString(36);
+  const f = completer(l[i], s, DATA, id, `${nomClasse(montre('classe'))} ${nomRace(montre('race'))}`);
+  i < 0 ? l.push(f) : l[i] = f;
+  try { localStorage.setItem(CLE, JSON.stringify(l)); } catch { return 'erreur'; }
+  idPerso = id;
+  history.replaceState(null, '', adresse()); // un rechargement retrouve la même fiche, sans doublon
+  return 'oui';
+}
+
 function ecranRecap(){
+  const garde = idPerso ? garder(false) : 'non', erreur = rate || garde === 'erreur';
+  rate = false;
   const sc3 = sousClasse(s, DATA.classes);
   const niv3 = sc3 ? `<div class="f scene"><div><dt>Au niveau 3</dt><dd><i>${esc(sc3.nom)}</i><br>${esc(sc3.description)}</dd></div></div>` : '';
   const rows = sac(s).filter(k => k !== 'classe' && k !== 'race').map(k => {
@@ -483,13 +509,16 @@ function ecranRecap(){
   const cl = montre('classe'), ra = montre('race');
   const sc = scene(DATA.scenes, s).map(([label, t]) => `<dd><small>${label}</small>${esc(g(t))}</dd>`).join('');
   const vers = new URLSearchParams({classe:cl, espece:ra, historique:montre('hist') ?? ''});
+  if(idPerso) vers.set('id', idPerso);
   return `<h1 tabindex="-1">Ta carte de perso</h1>
     <div class="sheet"><div class="hero" style="--c:${C[cl][0]}">${fig(ra, cl, look(ra))}${s.verrous ? `<div class="lk"><b>${nomClasse(cl)}</b>${cadenas('classe')}<span>${nomRace(ra)}, niveau 1</span>${cadenas('race')}</div>` : `<b>${nomClasse(cl)}</b><span>${nomRace(ra)}, niveau 1</span>`}${sexe()}<button class="name" data-do="nom">Nom<i>${esc(s.nom ?? '')}</i><span class="sr">${s.nom ? 'Changer' : 'Choisir'}</span>${crayon}</button></div>
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
+      ${btn('save', garde === 'oui' ? '✓ Sauvegardé' : 'Sauvegarder')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}"><span>Envoyer vers le <i>Minmaxor</i></span></a>
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
+      ${erreur ? '<p class="echec" role="alert">Sauvegarde impossible : le stockage du navigateur est plein, bloqué ou illisible</p>' : ''}
       ${s.verrous ? `<p class="relance">Tu peux verrouiller les aspects que tu aimes avec les cadenas et ${btn('relance', 'Relancer le reste')}</p>` : ''}</div>`;
 }
 
@@ -518,17 +547,40 @@ async function copierLien(b){
   label.textContent = annonce.textContent = 'Lien copié';
   setTimeout(() => { label.textContent = 'Copier le lien'; annonce.textContent = ''; }, 2000);
 }
-function ouvrirLien(){
-  const h = location.hash, minmaxor = h.startsWith('#classe=') && depuisMinmaxor(h.slice(1), DATA);
-  const etat = minmaxor || (h.startsWith('#p=') && decoder(h.slice(3), DATA));
-  if(!etat) return;
-  if(minmaxor) etat.graine = Math.floor(Math.random() * 8);
-  document.querySelectorAll('dialog[open]').forEach(d => { d.onclose = null; d.close(); });
-  s = etat; regle = false; retouche = false; cur = minmaxor ? ouverte(s) : 'recap'; last = null; render();
+// La fiche enregistrée fait foi : ni une vieille adresse ni une page en cache ne doivent l'écraser.
+function enregistre(id){
+  let f;
+  try { f = JSON.parse(localStorage.getItem(CLE)).find(x => x?.id === id); } catch {}
+  const etat = f?.histoire && decoder(f.histoire, DATA);
+  if(!etat) return null;
+  // Nom et genre ont pu changer dans le Minmaxor.
+  if(f.nom) etat.nom = f.nom;
+  if(f.fem) etat.genre = 'f'; else if(etat.genre === 'f') etat.genre = 'h';
+  return etat;
 }
+function ouvrirLien(){
+  const h = location.hash, recu = new URLSearchParams(h.slice(1));
+  const id = /^[a-z0-9]{1,16}$/.test(recu.get('id') ?? '') ? recu.get('id') : '';
+  const fiche = id && enregistre(id);
+  const minmaxor = !fiche && h.startsWith('#classe=') && depuisMinmaxor(h.slice(1), DATA);
+  const etat = fiche || minmaxor || (h.startsWith('#p=') && decoder(recu.get('p'), DATA));
+  if(!etat) return;
+  idPerso = id;
+  if(minmaxor) etat.graine = Math.floor(Math.random() * 8);
+  montrer(etat, minmaxor ? ouverte(etat) : 'recap');
+}
+function montrer(etat, ecran){
+  document.querySelectorAll('dialog[open]').forEach(d => { d.onclose = null; d.close(); });
+  s = etat; regle = false; retouche = false; cur = ecran; last = null; render();
+}
+// « Précédent » peut rendre la page en cache, avec un perso périmé.
+addEventListener('pageshow', e => {
+  const etat = e.persisted && DATA && idPerso && enregistre(idPerso);
+  if(etat) montrer(etat, 'recap');
+});
 addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
 // Même onglet : le perso reste dans l’adresse, « Précédent » le retrouve.
-document.addEventListener('click', e => { if(e.target.closest('a[href*="/minmaxor/"]')) history.replaceState(null, '', '#p=' + encoder(s)); });
+document.addEventListener('click', e => { if(e.target.closest('a[href*="/minmaxor/"]') && Object.keys(s).length) history.replaceState(null, '', adresse()); });
 
 function ecran(k){
   // le réglage prend la place de l'étape (render y pose le formulaire)
@@ -588,7 +640,7 @@ function render(){
 function confirme(suite){
   const d = document.getElementById('ask');
   d.returnValue = '';
-  d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; regle = false; suite(); } };
+  d.onclose = () => { if(d.returnValue === 'ok'){ oublie(); cfg = {...CFG0}; regle = false; suite(); } };
   d.showModal();
 }
 let fete = 0, dejaFete = false; // feux d'artifice à l'arrivée sur le récap : 2 au bout du parcours, 1 pour un perso au hasard
@@ -655,10 +707,10 @@ document.addEventListener('click', e => {
   const a = b.dataset.do;
   if(a === 'start'){ s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }
   else if(a === 'surprise'){
-    const go = () => { s = surprendre({}, DATA); cur = 'recap'; last = null; fete = 1; render(); };
+    const go = () => { oublie(); s = surprendre({}, DATA); cur = 'recap'; last = null; fete = 1; render(); };
     if(Object.keys(s).some(k => k !== 'graine')) confirme(go); else go();
   }
-  else if(a === 'relance'){ s = surprendre(s, DATA); redessine('relance'); }
+  else if(a === 'relance'){ oublie(); s = surprendre(s, DATA); redessine('relance'); }
   else if(a === 'back'){
     if(retouche){ retouche = false; cur = 'recap'; return render(); }
     if(ouvert) return fermeReglage();
@@ -676,6 +728,11 @@ document.addEventListener('click', e => {
   else if(a === 'resultat'){ retouche = false; cur = 'recap'; render(); }
   else if(a === 'print') print();
   else if(a === 'lien') copierLien(b);
+  else if(a === 'save'){
+    rate = garder(true) !== 'oui';
+    document.getElementById('copie').textContent = rate ? '' : 'Perso sauvegardé';
+    redessine('save');
+  }
   else if(a === 'nom'){
     const l = DATA.noms[s.race];
     noms = (s.genre === 'h' || s.genre === 'f' ? l[s.genre] : [...l.h, ...l.f]).map(n => [Math.random(), n]).sort().map(x => x[1]);

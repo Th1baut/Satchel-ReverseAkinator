@@ -20,6 +20,9 @@ Outil web public qui guide un joueur, question par question, vers un perso DD5 (
 - Commandes npm à faire lancer par Thibaut : `npm.cmd`, jamais `npm`.
 - Utiliser les sous-agents de `.claude/agents/` dès que c'est pertinent, sans demander : `dev` pour implémenter une tâche, `plume` pour le contenu narratif, `deploiement` pour Docker/NAS/domaine.
 
+## Persos partagés avec le Minmaxor
+`localStorage['minmaxor.persos']` (même origine) est lu et écrit par les deux apps : chaque app n'écrit que ses champs (`{...fiche, ...champs}`, après relecture).
+
 ## Specs (résumé)
 - App statique, sans backend, compte ni IA. Docker dès le départ, conteneur séparé du Wiki.
 - En ligne sur `satchel.thibaut-charron.com/charactergenerator` (`dnd.` sera renommé en `satchel.`, Wiki compris), tuile sur le portail à côté de Wikis.
