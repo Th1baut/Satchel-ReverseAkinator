@@ -515,7 +515,6 @@ function ecranRecap(){
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('save', garde === 'oui' ? '✓ Sauvegardé' : 'Sauvegarder')}
-      ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
       <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}"><span>Envoyer vers le <i>Minmaxor</i></span></a>
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${erreur ? '<p class="echec" role="alert">Sauvegarde impossible : le stockage du navigateur est plein, bloqué ou illisible</p>' : ''}
@@ -539,14 +538,6 @@ dNom.addEventListener('submit', e => {
   if(texte) choisirNom(texte); else e.target.libre.focus();
 });
 
-async function copierLien(b){
-  const url = location.origin + location.pathname + '#p=' + encoder(s);
-  try { await navigator.clipboard.writeText(url); }
-  catch { return void prompt('Copie ce lien :', url); }
-  const label = b.querySelector('span'), annonce = document.getElementById('copie');
-  label.textContent = annonce.textContent = 'Lien copié';
-  setTimeout(() => { label.textContent = 'Copier le lien'; annonce.textContent = ''; }, 2000);
-}
 // La fiche enregistrée fait foi : ni une vieille adresse ni une page en cache ne doivent l'écraser.
 function enregistre(id){
   let f;
@@ -727,7 +718,6 @@ document.addEventListener('click', e => {
   else if(a === 'later') reponse(LATER);
   else if(a === 'resultat'){ retouche = false; cur = 'recap'; render(); }
   else if(a === 'print') print();
-  else if(a === 'lien') copierLien(b);
   else if(a === 'save'){
     rate = garder(true) !== 'oui';
     document.getElementById('copie').textContent = rate ? '' : 'Perso sauvegardé';
