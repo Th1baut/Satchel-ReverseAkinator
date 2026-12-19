@@ -248,5 +248,5 @@ a.btn{color:inherit;text-decoration:none}
   ::view-transition-old(root){animation:sortie .45s ease-in-out both;mix-blend-mode:normal}
   ::view-transition-new(root){animation:entree .45s ease-in-out both;mix-blend-mode:normal}
 }
-@keyframes sortie{to{transform:translateX(-100%)}}
-@keyframes entree{from{transform:translateX(100%)}}
+@keyframes sortie{to{transform:translateX(100%)}}
+@keyframes entree{from{transform:translateX(-100%)}}
