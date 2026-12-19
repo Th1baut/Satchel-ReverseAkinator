@@ -233,6 +233,23 @@ const trois = o => Object.keys(o).map(k => [Math.random(), k]).sort().slice(0, 3
 const eventail = trois(C);
 document.querySelector('.fan').innerHTML = trois(R)
   .map((r, i) => `<div style="--c:${C[eventail[i]][0]};transform:rotate(${[-16, 15, 0][i]}deg)">${fig(r, eventail[i], {f:Math.random() < .5, v:Math.random() * 4 | 0})}</div>`).join('');
+// L'éventail se mélange toutes les 3 à 6 s : une des deux cartes du fond passe devant (places[2]).
+const places = [...document.querySelectorAll('.fan div')];
+places.forEach((c, i) => c.style.zIndex = i);
+function melange(){
+  setTimeout(melange, 3000 + Math.random() * 3000);
+  if(document.hidden || document.getElementById('app').hidden || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const i = Math.random() < .5 ? 0 : 1;
+  [places[i], places[2]] = [places[2], places[i]];
+  places.forEach((c, j) => {
+    const avant = c.style.transform, apres = `rotate(${[-16, 15, 0][j]}deg)`;
+    const paquet = `translateY(${j === 2 ? -34 : 0}px) rotate(${[-3, 3, 0][j]}deg)`;
+    c.style.transform = apres;
+    c.animate([{transform: avant}, {transform: paquet, offset: .45}, {transform: apres}], {duration: 700, easing: 'cubic-bezier(.45,.05,.35,1)'});
+    setTimeout(() => c.style.zIndex = j, 315); // l'ordre change quand les cartes sont en paquet
+  });
+}
+setTimeout(melange, 3000 + Math.random() * 3000);
 document.querySelector('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="17 21 66 69" fill="#141415">${face('Halfelin')}</svg>`);
 
 const svg = (body, vb = '0 0 100 100') => `<svg viewBox="${vb}" fill="#141415" aria-hidden="true">${body}</svg>`;

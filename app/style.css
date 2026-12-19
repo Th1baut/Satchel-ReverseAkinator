@@ -50,7 +50,7 @@ a.btn,a.icobtn{color:inherit;text-decoration:none}
 .home .btn.surprise,.home .btn.persos{min-height:52px;font-size:17px}
 .home .btn.persos{margin-top:12px;background:#c3e0f5;color:var(--ink);box-shadow:none}
 @media(hover:hover){.home .btn.persos:hover{background:#d6ebf9}}
-.fan{position:relative;width:300px;height:270px}
+.fan{position:relative;width:300px;height:270px;isolation:isolate}
 .fan div{position:absolute;left:66px;top:12px;width:168px;height:236px;border-radius:18px;padding:12px;background:var(--c);transform-origin:50% 130%;box-shadow:0 8px 24px #0006}
 .fan svg{width:100%;height:100%}
 
@@ -207,7 +207,7 @@ a.btn,a.icobtn{color:inherit;text-decoration:none}
 @media screen and (max-width:480px){
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   header{grid-template-columns:1fr;justify-items:center}
-  header strong,header:has(.nav:not([hidden])) .logo{display:none}
+  header strong{display:none}
   .logo{grid-column:1;gap:8px;font-size:34px}
   .logo svg{width:32px;height:32px}
   header:has(.nav:not([hidden])){border:0}
@@ -215,7 +215,7 @@ a.btn,a.icobtn{color:inherit;text-decoration:none}
   .icobtn{padding:0 10px;font-size:13px}
   .icobtn .i{display:none}
   #etape{overflow-x:clip;padding-bottom:156px}
-  .deck{height:clamp(330px,calc(100dvh - 400px),440px);margin-top:16px}
+  .deck{height:clamp(330px,calc(100dvh - 440px),440px);margin-top:16px}
   .slots{padding:0 2px}
   .slot{flex:1;max-width:40px;height:64px}
   .slot.later{transform:translateY(4px)}
