@@ -386,13 +386,16 @@ function montre(k){
 // Backstory : cartes à garder ou à jeter, par mains de taille(P). p = position dans le tirage, -1 = le choix actuel s'il n'en fait pas partie.
 const NIVEAUX = ['Délire','Loufoque','Décalé','Aventure','Grave'];
 const TYPES = [['petrin','Drôle de pétrin'],['mix','Un peu des deux'],['quete','Quête d’une vie']];
-const CFG0 = {serieux:3, type:'quete'};
+const CFG0 = {serieux:3, type:'mix', hasard:true};
 let cfg = {...CFG0}, P = [], p = 0, ecrire = false;
+let regle = false; // étape « sérieux » validée pour ce perso
+const niveau = () => cfg.hasard ? 0 : cfg.serieux;
+const nomReglage = () => `Sérieux ${cfg.hasard ? 'au hasard' : virgule(cfg.serieux) + '/5'}`;
 const virgule = n => String(n).replace('.', ',');
 const nomType = v => TYPES.find(t => t[0] === v)[1];
 const nomSerieux = v => Number.isInteger(v) ? NIVEAUX[v-1] : `Entre ${NIVEAUX[Math.floor(v)-1].toLowerCase()} et ${NIVEAUX[Math.ceil(v)-1].toLowerCase()}`;
 function tirer(){
-  P = paquets(DATA.backstories, s, cfg);
+  P = paquets(DATA.backstories, s, {serieux:niveau(), type:cfg.type});
   p = 0;
   if(!s.bs || s.bs.own !== undefined) return;
   const n = P.length * Math.max(0, ...P.map(l => l.length));
@@ -411,7 +414,9 @@ function formulaire(k, label, retour){
 function ecranBs(){
   const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
   if(ecrire) return titre + formulaire('bs', 'Écris la tienne', 'Revenir aux cartes');
-  const reglages = btn('cfg', `Sérieux ${virgule(cfg.serieux)}/5 · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
+  // avant la première histoire : le réglage en plein écran (render y pose le formulaire de la popup)
+  if(!regle && !s.bs) return titre + '<div class="panneau"></div>';
+  const reglages = btn('cfg', `${nomReglage()} · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
   const ecris = btn('write', crayon + 'Écris la tienne');
   if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
   const b = p < 0 ? s.bs : carte(P, p), nom = (liste, id) => liste.find(e => e.id === id).nom;
@@ -519,7 +524,7 @@ function ouvrirLien(){
   if(!etat) return;
   if(minmaxor) etat.graine = Math.floor(Math.random() * 8);
   document.querySelectorAll('dialog[open]').forEach(d => { d.onclose = null; d.close(); });
-  s = etat; retouche = false; cur = minmaxor ? ouverte(s) : 'recap'; last = null; render();
+  s = etat; regle = false; retouche = false; cur = minmaxor ? ouverte(s) : 'recap'; last = null; render();
 }
 addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
 
@@ -530,7 +535,7 @@ function ecran(k){
   if(e.mine && ecrire) return `<h1 tabindex="-1">${e.titre}</h1>${formulaire(k, e.mine, 'Revenir aux propositions')}<div class="row">${plusTard}</div>`;
   options = e.options();
   const titre = val(e.titre), sous = val(e.sous), voirTout = val(e.voirTout);
-  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}${e.mine ? btn('cfg', `Sérieux ${virgule(cfg.serieux)}/5${icone(REGLETTES)}`, 'chip') : ''}
+  return `<h1 tabindex="-1">${titre}</h1>${sous ? `<p class="sub">${sous}</p>` : ''}${e.mine ? btn('cfg', nomReglage() + icone(REGLETTES), 'chip') : ''}
     <div class="grid ${val(e.kind)}">${options.map((o, i) => `<button class="tile ${o.cls || ''}" style="--c:${o.c || COL[k]}" data-i="${i}" aria-pressed="${o.pre || s[k] === o.v}">${o.p || ''}<span>${o.l}</span></button>`).join('')}</div>
     ${voirTout ? `<div class="row">${btn('all', voirTout)}</div>` : ''}
     ${e.plusTard ? `<div class="row">${e.mine ? btn('write', crayon + e.mine) + btn('more', '3 autres', 'quiet') : ''}${plusTard}</div>` : ''}
@@ -545,14 +550,17 @@ function render(){
   if(cur !== last){
     tout = false; ecrire = s[cur]?.own !== undefined;
     if(cur === 'bs') tirer();
-    else if(ECRANS[cur]?.mine){ P = propositions(DATA.narratif, cur, s, DATA.classes, cfg.serieux); p = 0; }
+    else if(ECRANS[cur]?.mine){ P = propositions(DATA.narratif, cur, s, DATA.classes, niveau()); p = 0; }
   }
   etape.classList.toggle('fixe', cur === last);
   const accueil = cur === 'home';
   home.hidden = !accueil; etape.hidden = accueil;
   document.querySelector('header .nav').hidden = accueil;
   document.querySelector('.bag').hidden = accueil;
+  dlg.append(reglage); // à l'abri avant de vider l'écran
   etape.innerHTML = accueil ? '' : ecran(cur);
+  const panneau = etape.querySelector('.panneau');
+  if(panneau){ panneau.append(reglage); remplitCfg(); }
   if(cur !== last){
     scrollTo(0, 0);
     if(cur === 'recap' && fete){ feux(fete); dejaFete = true; }
@@ -576,7 +584,7 @@ function render(){
 function confirme(suite){
   const d = document.getElementById('ask');
   d.returnValue = '';
-  d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; suite(); } };
+  d.onclose = () => { if(d.returnValue === 'ok'){ history.replaceState(null, '', location.pathname + location.search); cfg = {...CFG0}; regle = false; suite(); } };
   d.showModal();
 }
 let fete = 0, dejaFete = false; // feux d'artifice à l'arrivée sur le récap : 2 au bout du parcours, 1 pour un perso au hasard
@@ -650,20 +658,14 @@ document.addEventListener('click', e => {
   else if(a === 'back'){
     if(retouche){ retouche = false; cur = 'recap'; return render(); }
     if((cur === 'bs' || ECRANS[cur]?.mine) && ecrire && s[cur]?.own === undefined){ ecrire = false; return redessine('write'); }
+    if(cur === 'bs' && regle && !s.bs){ regle = false; return redessine('back'); }
     cur = precedente(s, cur); render();
   }
   else if(a === 'yes' || a === 'no') decide(a === 'yes');
   else if(a === 'more'){ p = cur !== 'bs' ? tirage(P, p).fin : p < 0 ? 0 : p - p % taille(P) + taille(P); redessine('more'); }
   else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
-  else if(a === 'cfg'){
-    rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0] === cfg.type);
-    // le type ne sert qu'aux backstories
-    rT.parentElement.hidden = cur !== 'bs';
-    document.getElementById('cfg-t').textContent = cur === 'bs' ? 'Quel genre d’histoire ?' : 'Quel genre de propositions ?';
-    dlg.querySelector('.btn').textContent = cur === 'bs' ? 'Voir les histoires' : 'Voir les propositions';
-    montreCfg(); dlg.showModal();
-  }
+  else if(a === 'cfg'){ cfgAvant = {...cfg}; remplitCfg(); dlg.showModal(); }
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'resultat'){ retouche = false; cur = 'recap'; render(); }
@@ -684,24 +686,63 @@ document.addEventListener('click', e => {
   else if(a === 'reset') confirme(() => { s = {}; dejaFete = false; retouche = false; cur = 'home'; render(); });
 });
 
-const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type');
+const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type'), cH = document.getElementById('c-hasard');
+// Un seul formulaire : dans la popup, ou posé dans l'écran « sérieux ».
+const reglage = dlg.querySelector('form');
 let cfgAvant;
 function montreCfg(){
-  cfgAvant ??= {...cfg};
-  document.getElementById('o-serieux').textContent = `${virgule(cfg.serieux)} · ${nomSerieux(cfg.serieux)}`;
+  document.getElementById('o-serieux').textContent = cfg.hasard ? 'Tous les niveaux mélangés' : `${virgule(cfg.serieux)} · ${nomSerieux(cfg.serieux)}`;
   document.getElementById('o-type').textContent = nomType(cfg.type);
+  rS.classList.toggle('eteint', cfg.hasard);
 }
-dlg.addEventListener('input', () => { cfg = {serieux:+rS.value, type:TYPES[rT.value][0]}; montreCfg(); });
+function remplitCfg(){
+  rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0] === cfg.type); cH.checked = cfg.hasard;
+  // le type ne sert qu'aux backstories
+  rT.parentElement.hidden = cur !== 'bs';
+  document.getElementById('cfg-t').textContent = cur === 'bs' ? 'Quel genre d’histoire ?' : 'Quel genre de propositions ?';
+  reglage.querySelector('.btn').textContent = cur === 'bs' ? 'Voir les histoires' : 'Voir les propositions';
+  montreCfg();
+}
+reglage.addEventListener('input', e => {
+  if(e.target === rS) cH.checked = false; // bouger le curseur, c'est choisir un niveau
+  cfg = {serieux:+rS.value, type:TYPES[rT.value][0], hasard:cH.checked};
+  montreCfg();
+});
 dlg.addEventListener('close', () => {
-  if(cfg.serieux !== cfgAvant.serieux || cfg.type !== cfgAvant.type){ P = cur === 'bs' ? paquets(DATA.backstories, s, cfg) : propositions(DATA.narratif, cur, s, DATA.classes, cfg.serieux); p = 0; }
-  cfgAvant = undefined;
+  if(['serieux','type','hasard'].some(k => cfg[k] !== cfgAvant[k])){ if(cur === 'bs') tirer(); else { P = propositions(DATA.narratif, cur, s, DATA.classes, niveau()); p = 0; } }
   redessine('cfg');
 });
+// Validation de l'écran « sérieux » (dans la popup, c'est la fermeture qui agit).
+reglage.addEventListener('submit', e => {
+  if(reglage.parentElement === dlg) return;
+  e.preventDefault();
+  const panneau = reglage.parentElement, a = panneau.getBoundingClientRect();
+  const fantome = panneau.cloneNode(true);
+  fantome.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  regle = true; tirer(); redessine('cfg');
+  glisse(fantome, a);
+});
+// Le panneau validé glisse et rétrécit jusqu'au bouton de réglage, pour montrer où le retrouver.
+function glisse(el, a){
+  const chip = etape.querySelector('[data-do=cfg]');
+  if(!chip || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const b = chip.getBoundingClientRect(), boite = (r, rayon) => ({left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:rayon});
+  el.classList.add('fantome'); el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  document.body.append(el);
+  chip.style.visibility = 'hidden';
+  el.firstElementChild.animate([{opacity:1}, {opacity:0}], {duration:250, fill:'forwards'});
+  el.animate([boite(a, '16px'), boite(b, '10px')], {duration:700, delay:100, easing:'cubic-bezier(.65,0,.35,1)', fill:'both'}).finished
+    .finally(() => {
+      el.remove(); chip.style.visibility = ''; chip.focus({preventScroll:true});
+      chip.animate([{transform:'scale(1)'}, {transform:'scale(1.12)', boxShadow:'0 0 0 3px var(--t1)'}, {transform:'scale(1)'}], {duration:450, easing:'ease-out'});
+    });
+}
 
 etape.addEventListener('input', e => {
   if(e.target.id === 'own') e.target.form.querySelector('.btn').disabled = !e.target.value.trim();
 });
 etape.addEventListener('submit', e => {
+  if(e.target === reglage) return;
   e.preventDefault();
   const texte = e.target.own.value.trim();
   if(texte) reponse(s[cur]?.own === texte ? s[cur] : {own:texte});

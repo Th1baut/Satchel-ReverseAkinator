@@ -119,9 +119,12 @@ const texte = e => Array.isArray(e) ? e[0] : e;
 // Entrée narrative : "texte" ou [texte, tags]. Taguée, elle colle si un tag est la classe, sa famille ou la race.
 export const colle = (e, s, classes) => !Array.isArray(e) ||
   e[1].split(' ').some(t => t === s.classe || t === s.race || t === classes.find(c => c.id === s.classe)?.famille);
+// Niveaux de sérieux à piocher. 0 = au hasard : les 5, dans un ordre mélangé.
+const niveauxDe = (serieux, rng) => serieux ? [...new Set([Math.floor(serieux), Math.ceil(serieux)])]
+  : [1,2,3,4,5].map(n => [rng(), n]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 // Propositions d'une étape narrative : un paquet mélangé par niveau retenu, à lire avec carte().
 export function propositions(narratif, k, s, classes, serieux, rng = Math.random){
-  return [...new Set([Math.floor(serieux), Math.ceil(serieux)])].map(n =>
+  return niveauxDe(serieux, rng).map(n =>
     doser(narratif[n-1][k].filter(e => colle(e, s, classes)).map(e => [rng(), texte(e)]).sort((x, y) => x[0] - y[0]).map(x => x[1]), rng));
 }
 // Sur 5 tirages de 3 : 2 ont un expert, 1 a une collection, les autres traits bouclent autour.
@@ -174,7 +177,7 @@ export const taille = P => Math.min(10, P.length * Math.min(...P.map(l => l.leng
 // Backstories proposées : un paquet par couple (niveau, type) retenu, meilleurs matchs d'abord.
 // Un paquet trop maigre pour sa part d'une main de 10 lâche l'ambiance, puis la race. Jamais la classe.
 export function paquets(backstories, s, {serieux, type}, rng = Math.random){
-  const niveaux = [...new Set([Math.floor(serieux), Math.ceil(serieux)])];
+  const niveaux = niveauxDe(serieux, rng);
   const types = type === 'mix' ? ['quete','petrin'] : [type];
   const part = Math.ceil(10 / (niveaux.length * types.length));
   const amb = b => !s.amb || s.amb === 'hasard' || b.ambiances.includes(s.amb);

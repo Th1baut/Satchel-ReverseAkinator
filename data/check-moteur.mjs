@@ -121,6 +121,10 @@ for (let p = 0; p < 20; p++) assert.equal(carte(P, p).type, p % 2 ? 'petrin' : '
 const n3 = lot(4, 'guerrier','orc','magie'), n4 = lot(11, 'guerrier','orc','magie');
 P = paquets([[], [], n3, n4, []], moi, {serieux:3.5, type:'quete'});
 for (let p = 0; p < 60; p += 2) { assert.ok(n3.includes(carte(P, p))); assert.ok(n4.includes(carte(P, p + 1))); }
+// au hasard (0) : les 5 niveaux mélangés, une main les couvre tous
+const cinq = [1,2,3,4,5].map(() => lot(6, 'guerrier','orc','magie'));
+P = paquets(cinq, moi, {serieux:0, type:'quete'});
+assert.equal(new Set([0,1,2,3,4].map(p => cinq.findIndex(l => l.includes(carte(P, p))))).size, 5);
 // porte D : les points du quiz classent les backstories, sans en écarter, hasard à score égal
 const trois = [...lot(4, 'guerrier','orc','autre'), ...lot(4, 'guerrier','orc','magie'), ...lot(4, 'guerrier','orc','bagarre')];
 for (const [amb, q1, q2, q3] of [['bagarre','0','0','1'], ['magie','2','1','0'], ['autre','1','2','2']]) {
