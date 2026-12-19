@@ -46,6 +46,8 @@ a.btn,a.icobtn{color:inherit;text-decoration:none}
 .home .txt p.error{color:#e8807b}
 .home .btn{min-height:64px;font-size:20px;padding:12px 28px;border-radius:14px}
 .home .btn.surprise,.home .btn.persos{min-height:52px;font-size:17px;margin-top:-8px}
+.home .btn.persos{background:#8a8a8f;color:var(--ink);box-shadow:none}
+@media(hover:hover){.home .btn.persos:hover{background:#9c9ca1}}
 .fan{position:relative;width:300px;height:270px}
 .fan div{position:absolute;left:66px;top:12px;width:168px;height:236px;border-radius:18px;padding:12px;background:var(--c);transform-origin:50% 130%;box-shadow:0 8px 24px #0006}
 .fan svg{width:100%;height:100%}
