@@ -696,7 +696,8 @@ document.addEventListener('click', e => {
   if(b.dataset.genre){ s.genre = b.dataset.genre; render(); return etape.querySelector(`[data-genre=${s.genre}]`).focus({preventScroll:true}); }
   if(b.dataset.lock){ verrouiller(s, b.dataset.lock); render(); return etape.querySelector(`[data-lock=${b.dataset.lock}]`).focus({preventScroll:true}); }
   const a = b.dataset.do;
-  if(a === 'start'){ s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }
+  if(a === 'accueil'){ if(cur !== 'home'){ retouche = false; cur = 'home'; render(); } } // rien n'est effacé
+  else if(a === 'start'){s.graine ??= Math.floor(Math.random() * 8); cur = ouverte(s); render(); }
   else if(a === 'surprise'){
     const go = () => { oublie(); s = surprendre({}, DATA); cur = 'recap'; last = null; fete = 1; render(); };
     if(Object.keys(s).some(k => k !== 'graine')) confirme(go); else go();

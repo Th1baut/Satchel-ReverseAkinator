@@ -14,7 +14,7 @@
 <body>
 <header>
   <strong>Satchel</strong>
-  <span class="logo"><i aria-hidden="true"></i>Il était une fois</span>
+  <button type="button" class="logo" data-do="accueil" title="Retour à l'accueil"><i aria-hidden="true"></i>Il était une fois</button>
   <div class="nav" hidden>
     <button class="icobtn" data-do="back"><svg class="i" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>Étape précédente</button>
     <button class="icobtn" data-do="reset"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Recommencer au début</button>
@@ -27,9 +27,11 @@
       <h1 tabindex="-1">Ton nouveau perso ne sera pas banal</h1>
       <p>Quelques questions, des cartes à garder ou à jeter, et tu repars avec un perso de<br>niveau 1 pour DD5</p>
       <p class="error" role="alert" hidden>Impossible de charger les données du jeu. Vérifie ta connexion et recharge la page.</p>
-      <button class="btn primary" data-do="start" disabled>Créer un nouveau perso !</button>
-      <button class="btn surprise" data-do="surprise" disabled>Perso au hasard</button>
-      <a class="btn persos" href="https://thibaut-charron.com/minmaxor/#persos">🪶 Personnages sauvegardés</a>
+      <div class="choix">
+        <button class="btn primary" data-do="start" disabled>Créer un nouveau perso !</button>
+        <button class="btn surprise" data-do="surprise" disabled>Perso au hasard</button>
+        <a class="btn persos" href="https://thibaut-charron.com/minmaxor/#persos">🪶 Personnages sauvegardés</a>
+      </div>
     </div>
     <div class="fan"></div>
   </div>
