@@ -2,7 +2,7 @@
 :root{--bg:#141415;--card:#19191b;--raised:#232325;--line:#ededed14;--t1:#ededed;--t2:#a1a1a6;--t3:#919197;--ink:#141415;
   --ease:cubic-bezier(.22,1,.36,1);--display:'Grenze Gotisch',Georgia,serif}
 *{box-sizing:border-box;margin:0;caret-color:transparent}
-input,textarea,[contenteditable]{caret-color:auto}
+input:not([type=checkbox],[type=radio],[type=range]),textarea,[contenteditable]{caret-color:auto}
 body{background:var(--bg);color:var(--t1);font:400 16px/1.4 'Bricolage Grotesque',system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--t1);outline-offset:2px}
