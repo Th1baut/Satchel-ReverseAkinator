@@ -242,7 +242,7 @@ const look = r => apparence(s, Object.keys(R).indexOf(r));
 const tete = (r, a = look(r)) => svg(face(r, a));
 
 // Étapes qui remplissent la sacoche : nom, couleur, icône.
-const NOM = {classe:'Classe',race:'Race',bs:'Backstory',hist:'Historique',trait:'Trait',defaut:'Défaut',but:'But',secret:'Secret',physique:'Physique',vetements:'Vêtements',equip:'Équipement'};
+const NOM = {classe:'Classe',race:'Espèce',bs:'Backstory',hist:'Historique',trait:'Trait',defaut:'Défaut',but:'But',secret:'Secret',physique:'Physique',vetements:'Vêtements',equip:'Équipement'};
 const COL = {classe:'#9ad7f0',race:'#f2a98c',bs:'#ff7a6b',hist:'#f2c14e',trait:'#7bb661',defaut:'#e4572e',but:'#6fa8f5',secret:'#b993e8',physique:'#4fc1b0',vetements:'#f08cc0',equip:'#a9b4c2'};
 const ICO = {
  classe:'M12 3 20 6v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z', race:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21a7 7 0 0 1 14 0',
@@ -283,8 +283,8 @@ const classe = () => DATA.classes.find(c => c.id === s.classe);
 const pack = p => [...p.objets, `${p.po} po`].join(', ');
 const proposees = () => classesProposees(s, DATA.races, DATA.classes);
 function indiceClasses(){
-  if(s.door === 'B' && s.style === 'classique') return `Habituelles pour ta race : ${nomRace(montre('race'))}`;
-  if(s.door === 'B' && s.style === 'exotique') return `Inattendues pour ta race : ${nomRace(montre('race'))}`;
+  if(s.door === 'B' && s.style === 'classique') return `Habituelles pour ton espèce : ${nomRace(montre('race'))}`;
+  if(s.door === 'B' && s.style === 'exotique') return `Inattendues pour ton espèce : ${nomRace(montre('race'))}`;
   if(s.door === 'B' && s.faire !== 'aucune') return 'Celles qui font ça bien';
   return `Celles qui collent à « ${g(s.bs.titre)} »`;
 }
@@ -307,11 +307,11 @@ const ECRANS = {
  ]},
  door:{titre:'Tu pars de quoi ?', kind:'duo', options:() => [
    {v:'A', l:'Une classe', c:'#6fa8f5', p:emb('Magicien')},
-   {v:'B', l:'Une race', c:'#7bb661', p:tete('Gobelin')},
+   {v:'B', l:'Une espèce', c:'#7bb661', p:tete('Gobelin')},
    {v:'C', l:'Une histoire', c:'#f2c14e', p:glyph('bs')},
    {v:'D', l:'Aucune idée', c:'#f08cc0', p:svg('<circle cx="50" cy="50" r="48"/><path d="M34 38c0-22 34-22 32 0-1 12-16 12-16 27" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="81" r="7" fill="#fff"/>')},
  ]},
- a2:{titre:'Tu as une idée de race ?', kind:'list', options:() => [
+ a2:{titre:'Tu as une idée d’espèce ?', kind:'list', options:() => [
    {v:'oui', l:'Oui', c:'#7bb661', p:tete('Tabaxi')},
    {v:'histoire', l:'Non, mais une idée d’histoire', c:'#f2c14e', p:glyph('bs')},
    {v:'sais', l:'Je sais pas', c:'#a9b4c2', p:glyph('secret')},
@@ -338,7 +338,7 @@ const ECRANS = {
    options:() => { const p = !tout && proposees();
      return DATA.classes.filter(c => !p || p.includes(c.id) || c.id === s.classe)
        .map(c => ({v:c.id, l:nomClasse(c.nom), c:C[c.nom][0], p:emb(c.nom), pre:p && p.length === 1 && !s.classe})); }},
- race:{titre:'Quelle race ?', kind:() => options.length < 6 ? 'illus few' : 'illus races',
+ race:{titre:'Quelle espèce ?', kind:() => options.length < 6 ? 'illus few' : 'illus races',
    sous:() => !tout && racesProposees(s) ? `Celles qui collent à « ${g(s.bs.titre)} »` : '',
    voirTout:() => !tout && racesProposees(s) && `Voir les ${DATA.races.length}`,
    options:() => { const p = !tout && racesProposees(s);
@@ -516,7 +516,7 @@ function ecranRecap(){
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('save', garde === 'oui' ? '✓ Sauvegardé' : 'Sauvegarder')}
       <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}"><span>Envoyer vers le <i>Minmaxor</i></span></a>
-      <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
+      <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer d’espèce</button>
       ${erreur ? '<p class="echec" role="alert">Sauvegarde impossible : le stockage du navigateur est plein, bloqué ou illisible</p>' : ''}
       ${s.verrous ? `<p class="relance">Tu peux verrouiller les aspects que tu aimes avec les cadenas et ${btn('relance', 'Relancer le reste')}</p>` : ''}</div>`;
 }
