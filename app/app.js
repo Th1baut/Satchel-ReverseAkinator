@@ -488,7 +488,7 @@ function ecranRecap(){
       <dl class="fields">${rows}<div class="f scene"><div><dt>Ma première scène</dt>${sc}</div></div>${niv3}</dl></div>
     <div class="row acts">${btn('print', icone('M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6Z') + 'Imprimer', 'primary')}
       ${btn('lien', icone('M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7') + '<span>Copier le lien</span>')}
-      <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}" target="_blank" rel="noopener">Envoyer vers le Minmaxor</a>
+      <a class="btn" href="https://thibaut-charron.com/minmaxor/#${esc(vers.toString())}"><span>Envoyer vers le <i>Minmaxor</i></span></a>
       <button class="btn" data-edit="classe">Changer de classe</button><button class="btn" data-edit="race">Changer de race</button>
       ${s.verrous ? `<p class="relance">Tu peux verrouiller les aspects que tu aimes avec les cadenas et ${btn('relance', 'Relancer le reste')}</p>` : ''}</div>`;
 }
@@ -527,6 +527,8 @@ function ouvrirLien(){
   s = etat; regle = false; retouche = false; cur = minmaxor ? ouverte(s) : 'recap'; last = null; render();
 }
 addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
+// Même onglet : le perso reste dans l’adresse, « Précédent » le retrouve.
+document.addEventListener('click', e => { if(e.target.closest('a[href*="/minmaxor/"]')) history.replaceState(null, '', '#p=' + encoder(s)); });
 
 function ecran(k){
   if(k === 'bs') return ecranBs();
