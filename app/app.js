@@ -389,6 +389,8 @@ const TYPES = [['petrin','Drôle de pétrin'],['mix','Un peu des deux'],['quete'
 const CFG0 = {serieux:3, type:'mix', hasard:true};
 let cfg = {...CFG0}, P = [], p = 0, ecrire = false;
 let regle = false; // étape « sérieux » validée pour ce perso
+let ouvert = false; // réglage rouvert par son bouton
+const enReglage = () => ouvert || (cur === 'bs' && !regle && !s.bs && !ecrire);
 const niveau = () => cfg.hasard ? 0 : cfg.serieux;
 const nomReglage = () => `Sérieux ${cfg.hasard ? 'au hasard' : virgule(cfg.serieux) + '/5'}`;
 const virgule = n => String(n).replace('.', ',');
@@ -414,8 +416,6 @@ function formulaire(k, label, retour){
 function ecranBs(){
   const titre = '<h1 tabindex="-1">Quelle est ton histoire ?</h1>';
   if(ecrire) return titre + formulaire('bs', 'Écris la tienne', 'Revenir aux cartes');
-  // avant la première histoire : le réglage en plein écran (render y pose le formulaire de la popup)
-  if(!regle && !s.bs) return titre + '<div class="panneau"></div>';
   const reglages = btn('cfg', `${nomReglage()} · ${nomType(cfg.type)}${icone(REGLETTES)}`, 'chip');
   const ecris = btn('write', crayon + 'Écris la tienne');
   if(!P.length && p >= 0) return `${titre}${reglages}<p class="sub">Aucune histoire avec ces réglages</p><div class="row">${ecris}</div>`;
@@ -531,6 +531,8 @@ addEventListener('hashchange', () => { if(DATA) ouvrirLien(); });
 document.addEventListener('click', e => { if(e.target.closest('a[href*="/minmaxor/"]')) history.replaceState(null, '', '#p=' + encoder(s)); });
 
 function ecran(k){
+  // le réglage prend la place de l'étape (render y pose le formulaire)
+  if(enReglage()){ const t = k === 'bs' ? 'Quelle est ton histoire ?' : ECRANS[k].titre; return `<h1 tabindex="-1">${typeof t === 'function' ? t() : t}</h1><div class="panneau"></div>`; }
   if(k === 'bs') return ecranBs();
   if(k === 'recap') return ecranRecap();
   const e = ECRANS[k], val = x => typeof x === 'function' ? x() : x, plusTard = btn('later', 'Je verrai plus tard', 'quiet');
@@ -550,7 +552,7 @@ slots.innerHTML = SAC.map(k => `<button class="slot" style="--c:${COL[k]}" data-
 function render(){
   if(cur !== 'home'){ const L = etapes(s), o = ouverte(s); if(!L.includes(cur) || L.indexOf(cur) > L.indexOf(o)) cur = o; }
   if(cur !== last){
-    tout = false; ecrire = s[cur]?.own !== undefined;
+    tout = false; ouvert = false; cfgAvant = undefined; ecrire = s[cur]?.own !== undefined;
     if(cur === 'bs') tirer();
     else if(ECRANS[cur]?.mine){ P = propositions(DATA.narratif, cur, s, DATA.classes, niveau()); p = 0; }
   }
@@ -559,7 +561,7 @@ function render(){
   home.hidden = !accueil; etape.hidden = accueil;
   document.querySelector('header .nav').hidden = accueil;
   document.querySelector('.bag').hidden = accueil;
-  dlg.append(reglage); // à l'abri avant de vider l'écran
+  reserve.append(reglage); // à l'abri avant de vider l'écran
   etape.innerHTML = accueil ? '' : ecran(cur);
   const panneau = etape.querySelector('.panneau');
   if(panneau){ panneau.append(reglage); remplitCfg(); }
@@ -659,6 +661,7 @@ document.addEventListener('click', e => {
   else if(a === 'relance'){ s = surprendre(s, DATA); redessine('relance'); }
   else if(a === 'back'){
     if(retouche){ retouche = false; cur = 'recap'; return render(); }
+    if(ouvert) return fermeReglage();
     if((cur === 'bs' || ECRANS[cur]?.mine) && ecrire && s[cur]?.own === undefined){ ecrire = false; return redessine('write'); }
     if(cur === 'bs' && regle && !s.bs){ regle = false; return redessine('back'); }
     cur = precedente(s, cur); render();
@@ -667,7 +670,7 @@ document.addEventListener('click', e => {
   else if(a === 'more'){ p = cur !== 'bs' ? tirage(P, p).fin : p < 0 ? 0 : p - p % taille(P) + taille(P); redessine('more'); }
   else if(a === 'write'){ ecrire = true; render(); etape.querySelector('textarea').focus(); }
   else if(a === 'cards'){ ecrire = false; redessine('write'); }
-  else if(a === 'cfg'){ cfgAvant = {...cfg}; remplitCfg(); dlg.showModal(); }
+  else if(a === 'cfg') ouvreReglage(b);
   else if(a === 'all'){ tout = true; render(); etape.querySelector('h1').focus({preventScroll:true}); }
   else if(a === 'later') reponse(LATER);
   else if(a === 'resultat'){ retouche = false; cur = 'recap'; render(); }
@@ -688,9 +691,9 @@ document.addEventListener('click', e => {
   else if(a === 'reset') confirme(() => { s = {}; dejaFete = false; retouche = false; cur = 'home'; render(); });
 });
 
-const dlg = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type'), cH = document.getElementById('c-hasard');
-// Un seul formulaire : dans la popup, ou posé dans l'écran « sérieux ».
-const reglage = dlg.querySelector('form');
+const reserve = document.getElementById('cfg'), rS = document.getElementById('r-serieux'), rT = document.getElementById('r-type'), cH = document.getElementById('c-hasard');
+// Un seul formulaire, rangé dans #cfg quand l'écran de réglage n'est pas affiché.
+const reglage = reserve.querySelector('form');
 let cfgAvant;
 function montreCfg(){
   document.getElementById('o-serieux').textContent = cfg.hasard ? 'Tous les niveaux mélangés' : `${virgule(cfg.serieux)} · ${nomSerieux(cfg.serieux)}`;
@@ -698,6 +701,7 @@ function montreCfg(){
   rS.classList.toggle('eteint', cfg.hasard);
 }
 function remplitCfg(){
+  cfgAvant ??= {...cfg};
   rS.value = cfg.serieux; rT.value = TYPES.findIndex(t => t[0] === cfg.type); cH.checked = cfg.hasard;
   // le type ne sert qu'aux backstories
   rT.parentElement.hidden = cur !== 'bs';
@@ -710,33 +714,38 @@ reglage.addEventListener('input', e => {
   cfg = {serieux:+rS.value, type:TYPES[rT.value][0], hasard:cH.checked};
   montreCfg();
 });
-dlg.addEventListener('close', () => {
-  if(['serieux','type','hasard'].some(k => cfg[k] !== cfgAvant[k])){ if(cur === 'bs') tirer(); else { P = propositions(DATA.narratif, cur, s, DATA.classes, niveau()); p = 0; } }
+function ouvreReglage(chip){
+  const de = chip.getBoundingClientRect();
+  ouvert = true; render();
+  const panneau = reglage.parentElement;
+  glisse(panneau, de, panneau.getBoundingClientRect(), panneau, true);
+}
+function fermeReglage(){
+  const panneau = reglage.parentElement, de = panneau.getBoundingClientRect(), modele = panneau.cloneNode(true);
+  const change = ['serieux','type','hasard'].some(k => cfg[k] !== cfgAvant[k]);
+  regle = true; ouvert = false; cfgAvant = undefined;
+  if(change){ if(cur === 'bs') tirer(); else { P = propositions(DATA.narratif, cur, s, DATA.classes, niveau()); p = 0; } }
   redessine('cfg');
-});
-// Validation de l'écran « sérieux » (dans la popup, c'est la fermeture qui agit).
-reglage.addEventListener('submit', e => {
-  if(reglage.parentElement === dlg) return;
-  e.preventDefault();
-  const panneau = reglage.parentElement, a = panneau.getBoundingClientRect();
-  const fantome = panneau.cloneNode(true);
-  fantome.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-  regle = true; tirer(); redessine('cfg');
-  glisse(fantome, a);
-});
-// Le panneau validé glisse et rétrécit jusqu'au bouton de réglage, pour montrer où le retrouver.
-function glisse(el, a){
   const chip = etape.querySelector('[data-do=cfg]');
-  if(!chip || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const b = chip.getBoundingClientRect(), boite = (r, rayon) => ({left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:rayon});
+  if(chip) glisse(modele, de, chip.getBoundingClientRect(), chip, false);
+}
+reglage.addEventListener('submit', e => { e.preventDefault(); fermeReglage(); });
+// Le panneau et le bouton de réglage se transforment l'un en l'autre, pour montrer où retrouver le réglage.
+function glisse(modele, de, vers, cible, ouvre){
+  const arrivee = () => (ouvre ? cH : cible).focus({preventScroll:true});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return arrivee();
+  const el = modele.cloneNode(true), boite = (r, rayon) => ({left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px', borderRadius:rayon});
+  el.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
   el.classList.add('fantome'); el.setAttribute('aria-hidden', 'true'); el.inert = true;
+  el.firstElementChild.style.width = (ouvre ? vers : de).width - 48 + 'px'; // le contenu ne se réarrange pas en route
   document.body.append(el);
-  chip.style.visibility = 'hidden';
-  el.firstElementChild.animate([{opacity:1}, {opacity:0}], {duration:250, fill:'forwards'});
-  el.animate([boite(a, '16px'), boite(b, '10px')], {duration:700, delay:100, easing:'cubic-bezier(.65,0,.35,1)', fill:'both'}).finished
+  cible.style.visibility = 'hidden';
+  const bouts = [boite(de, ouvre ? '10px' : '16px'), boite(vers, ouvre ? '16px' : '10px')];
+  el.firstElementChild.animate({opacity:ouvre ? [0, 1] : [1, 0]}, {duration:ouvre ? 300 : 150, fill:'both'});
+  el.animate(bouts, {duration:300, easing:'cubic-bezier(.65,0,.35,1)', fill:'both'}).finished
     .finally(() => {
-      el.remove(); chip.style.visibility = ''; chip.focus({preventScroll:true});
-      chip.animate([{transform:'scale(1)'}, {transform:'scale(1.12)', boxShadow:'0 0 0 3px var(--t1)'}, {transform:'scale(1)'}], {duration:450, easing:'ease-out'});
+      el.remove(); cible.style.visibility = ''; arrivee();
+      if(!ouvre) cible.animate([{transform:'scale(1)'}, {transform:'scale(1.1)', boxShadow:'0 0 0 3px var(--t1)'}, {transform:'scale(1)'}], {duration:250, easing:'ease-out'});
     });
 }
 
@@ -772,6 +781,7 @@ etape.addEventListener('pointerdown', e => {
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 });
 document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && ouvert && !document.querySelector('dialog[open]')) return fermeReglage();
   if(cur !== 'bs' || ecrire || document.querySelector('dialog[open]') || e.target.closest?.('textarea,input') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); decide(e.key === 'ArrowRight'); }
 });
